@@ -10,7 +10,7 @@ Goal: a running game shell.
 
 - [x] **001 — Scaffold solution and projects**
   Create `Source/LlmQuest.slnx`, `Source/LlmQuest` (.NET 10, MonoGame DesktopGL, Myra), `Source/LlmQuest.Tests` (xUnit), and the asset folder skeleton (`Assets/Binary/*`, `Assets/Json/*`). `dotnet build` and `dotnet test` succeed.
-- [ ] **002 — Game window boots with Myra**
+- [x] **002 — Game window boots with Myra**
   MonoGame DesktopGL window titled `LLM Quest` (`GameInfo.Title`, 1280x720, resizable) driven by a `Game` subclass, with Myra initialized and rendering a blank/clear screen. Esc closes cleanly.
 
 ## Phase 1 — First playable slice
@@ -18,7 +18,7 @@ Goal: a running game shell.
 Goal: click through one small scene and win. Playability before breadth.
 
 - [ ] **101 — Render a location**
-  Show one background image scaled to fit the window. The location (background path) is loaded from JSON, with the loader unit-tested. Capture the first README screenshot.
+  Add a generated background image for one location, load the location from `Assets/Json/Locations/*.json` (background path resolved against `Assets/Binary/`), and fit the background to the window preserving aspect ratio. Cover the loader and fit math with unit tests. Capture the first README screenshot.
 - [ ] **102 — Verb bar, inventory bar, and narration box**
   Myra UI: verb buttons (Walk, Look, Take, Use, Talk), inventory slots, and a Sierra-style narration text box at the bottom. Clicking a verb selects it.
 - [ ] **103 — Hotspots**

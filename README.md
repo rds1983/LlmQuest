@@ -27,9 +27,9 @@ Screenshots of the current version will be added once the game renders its first
 
 | Project | Size | LOC |
 | --- | ---: | ---: |
-| LlmQuest | 740 B | 27 |
+| LlmQuest | 2,826 B | 99 |
 | LlmQuest.Tests | 898 B | 29 |
-| **Total** | **1,638 B** | **56** |
+| **Total** | **3,724 B** | **128** |
 
 Counts hand-written source/text files only (excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
 
