@@ -23,10 +23,10 @@ Goal: click through one small scene and win. Playability before breadth.
   Introduce a Myra stylesheet and font (follow `Documentation/MyraReference.md`; record assets/licenses in `Licenses/Assets.md`), and use `.xmmp` forms via `myra-export` if practical. Build the bottom UI: verb buttons (Walk, Look, Take, Use, Talk), inventory slots, and a Sierra-style narration text box. Clicking a verb selects it; keep selection state unit-tested.
 - [x] **103 — Hotspots**
   Extend location JSON with hotspots (`id`, `name`, background-pixel bounds, responses per verb with a fallback). Hover shows a highlight + hotspot name; map mouse coordinates through the background fit transform (including letterbox bars) and cover hit-testing with unit tests. Clicking a hotspot with a selected verb writes its response through the narration box; clicks over the HUD or with no verb selected do not trigger hotspot actions.
-- [ ] **104 — Player character and walk-to**
+- [x] **104 — Player character and walk-to**
   Add a generated player sprite placed in the location (position/state in background pixels so it scales and letterboxes with the view). Selecting `Walk` and clicking a hotspot moves the player toward it at a steady, frame-rate-independent speed; on arrival, write the hotspot's walk response to the narration box. Other verbs leave the player in place. Unit-test the movement and arrival math.
 - [ ] **105 — Taking and using items**
-  `Take` puts an item into inventory; selecting an inventory item and clicking a hotspot uses it there.
+  Add item definitions under `Assets/Json/Items/*.json` (`ItemLoader`, with tests) and link hotspots to an obtainable item (`itemId`). `Take` adds the item once and shows it in an inventory slot; clicking a slot selects/deselects the item. With an item selected, clicking a hotspot uses it there: show a hotspot-specific item response if defined, otherwise a fallback "doesn't work" narration. Keep inventory and selection state unit-tested.
 - [ ] **106 — First quest loop**
   A tiny data-driven chain (e.g. look around → take an item → use it on a hotspot → win condition) ending in a victory screen with restart.
 - [ ] **107 — Game states and title screen**

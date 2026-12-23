@@ -17,6 +17,9 @@ public class LlmQuestGame : Game
     public const int WindowWidth = 1280;
     public const int WindowHeight = 720;
 
+    private const string HeroTexturePath = "Images/hero.png";
+    private const float WalkAreaBottom = 660f;
+
     private readonly GraphicsDeviceManager _graphics;
     private AssetManager _assets = null!;
     private SpriteBatch _spriteBatch = null!;
@@ -25,8 +28,12 @@ public class LlmQuestGame : Game
     private AdventureState _state = null!;
     private Location _location = null!;
     private Texture2D _background = null!;
+    private Texture2D _hero = null!;
     private Texture2D _pixel = null!;
+    private PlayerMovement _movement = null!;
     private Hotspot? _hoveredHotspot;
+    private Hotspot? _pendingArrivalHotspot;
+    private bool _flipHero;
     private MouseState _previousMouseState;
 
     public LlmQuestGame()
@@ -64,8 +71,10 @@ public class LlmQuestGame : Game
 
         _location = locations[0];
         _background = _assets.LoadTexture2D(GraphicsDevice, _location.Background);
+        _hero = _assets.LoadTexture2D(GraphicsDevice, HeroTexturePath);
         _pixel = new Texture2D(GraphicsDevice, 1, 1);
         _pixel.SetData(new[] { Color.White });
+        _movement = new PlayerMovement(new Vector2(800f, 660f));
 
         _state = new AdventureState();
         _state.Say(_location.Name);
@@ -78,6 +87,13 @@ public class LlmQuestGame : Game
 
     protected override void Update(GameTime gameTime)
     {
+        var elapsedSeconds = gameTime.ElapsedGameTime.TotalSeconds;
+        if (_movement.Update(elapsedSeconds) && _pendingArrivalHotspot is not null)
+        {
+            _state.Say(_pendingArrivalHotspot.GetResponse(Verb.Walk));
+            _pendingArrivalHotspot = null;
+        }
+
         var mouse = Mouse.GetState();
         var mousePoint = new Point(mouse.X, mouse.Y);
         var viewport = GraphicsDevice.Viewport;
@@ -100,7 +116,19 @@ public class LlmQuestGame : Game
             && _previousMouseState.LeftButton == ButtonState.Released;
         if (leftPressed && hovered is not null && _state.SelectedVerb is Verb verb)
         {
-            _state.Say(hovered.GetResponse(verb));
+            if (verb == Verb.Walk)
+            {
+                var target = new Vector2(
+                    hovered.X + hovered.Width / 2f,
+                    Math.Min(hovered.Y + hovered.Height, WalkAreaBottom));
+                _flipHero = target.X < _movement.Position.X;
+                _movement.MoveTo(target);
+                _pendingArrivalHotspot = hovered;
+            }
+            else
+            {
+                _state.Say(hovered.GetResponse(verb));
+            }
         }
 
         _previousMouseState = mouse;
@@ -138,6 +166,25 @@ public class LlmQuestGame : Game
             _spriteBatch.Draw(_pixel, new Rectangle(mapped.Left, mapped.Top, thickness, mapped.Height), Color.Gold);
             _spriteBatch.Draw(_pixel, new Rectangle(mapped.Right - thickness, mapped.Top, thickness, mapped.Height), Color.Gold);
         }
+
+        if (destination.Width > 0 && destination.Height > 0)
+        {
+            var heroContentRect = new Rectangle(
+                (int)MathF.Round(_movement.Position.X - _hero.Width / 2f),
+                (int)MathF.Round(_movement.Position.Y - _hero.Height),
+                _hero.Width,
+                _hero.Height);
+            var heroDestination = ViewportFit.MapContentRectToViewport(destination, _background.Width, _background.Height, heroContentRect);
+            _spriteBatch.Draw(
+                _hero,
+                heroDestination,
+                null,
+                Color.White,
+                0f,
+                Vector2.Zero,
+                _flipHero ? SpriteEffects.FlipHorizontally : SpriteEffects.None,
+                0f);
+        }
         _spriteBatch.End();
 
         _desktop.Render();
@@ -149,6 +196,7 @@ public class LlmQuestGame : Game
         _desktop.Dispose();
         _spriteBatch.Dispose();
         _pixel.Dispose();
+        _hero.Dispose();
         _background.Dispose();
         _assets.Unload();
         base.UnloadContent();

@@ -16,10 +16,10 @@
 
 - `Program.Main` creates `LlmQuestGame` and calls `Run()`.
 - `LlmQuestGame` is a MonoGame `Game`: it opens a 1280x720 resizable window titled `GameInfo.Title` (`LLM Quest`) with a visible mouse cursor.
-- `LoadContent` initializes Myra (`MyraEnvironment.Game = this`, `MyraAssets.DefaultAssetManager`), creates an XNAssets `AssetManager` rooted at `<app>/Assets/Binary`, loads the UI stylesheet into `Stylesheet.Current`, loads the first location from `<app>/Assets/Json/Locations/*.json`, loads its background texture through the asset manager, creates `AdventureState` (with the location name as the initial narration), and creates the root `Desktop` with `GameHud` as `Desktop.Root`.
-- `Update` reads the mouse, maps window coordinates to background pixels through `ViewportFit.TryGetContentPoint` (ignoring letterbox bars and points over the HUD via `GameHud.IsPointOverHud`), and tracks the hovered hotspot (`Location.FindHotspotAt`, first match wins). A left click with a selected verb calls `Hotspot.GetResponse(verb)` and writes it to `AdventureState.Say(...)`; clicks with no verb selected do nothing. The hovered hotspot's name is sent to `GameHud.SetHoverName`.
-- `Draw` clears to black, scales the background to fit the viewport while preserving aspect ratio (`ViewportFit.Fit`, letterboxed/pillarboxed), draws it with `SpriteBatch`, overlays a gold fill + outline around the hovered hotspot (`ViewportFit.MapContentRectToViewport`), then calls `Desktop.Render()` to draw the HUD on top.
-- Window resizing updates the `GraphicsDeviceManager` backbuffer to match `Window.ClientBounds`; the background refits and the HUD re-lays out on the next frame.
+- `LoadContent` initializes Myra (`MyraEnvironment.Game = this`, `MyraAssets.DefaultAssetManager`), creates an XNAssets `AssetManager` rooted at `<app>/Assets/Binary`, loads the UI stylesheet into `Stylesheet.Current`, loads the first location from `<app>/Assets/Json/Locations/*.json`, loads its background texture and the hero sprite (`Images/hero.png`) through the asset manager, creates `AdventureState` (with the location name as the initial narration) and `PlayerMovement` (hero feet start at background pixel `(800, 660)`), and creates the root `Desktop` with `GameHud` as `Desktop.Root`.
+- `Update` first advances `PlayerMovement` by `gameTime.ElapsedGameTime`; when walking finishes, the pending hotspot's `Walk` response is written to narration. It then reads the mouse, maps window coordinates to background pixels through `ViewportFit.TryGetContentPoint` (ignoring letterbox bars and points over the HUD via `GameHud.IsPointOverHud`), and tracks the hovered hotspot (`Location.FindHotspotAt`, first match wins). A left click with a selected verb on a hotspot: for `Walk`, starts moving the hero to the hotspot's bottom-center (Y clamped to 660) and records it as the arrival hotspot; for other verbs, writes `Hotspot.GetResponse(verb)` to narration without moving. Clicks with no verb selected do nothing. The hovered hotspot's name is sent to `GameHud.SetHoverName`.
+- `Draw` clears to black, scales the background to fit the viewport while preserving aspect ratio (`ViewportFit.Fit`, letterboxed/pillarboxed), draws it with `SpriteBatch`, overlays a gold fill + outline around the hovered hotspot (`ViewportFit.MapContentRectToViewport`), draws the hero sprite anchored at its feet (flipped when walking left), then calls `Desktop.Render()` to draw the HUD on top.
+- Window resizing updates the `GraphicsDeviceManager` backbuffer to match `Window.ClientBounds`; the background, hero, and HUD refit/re-lay out on the next frame.
 - `Esc` exits the game.
 
 ## UI
@@ -70,12 +70,13 @@
   ```
 
 - `Model/AdventureState.cs` holds transient interaction state: the selected `Verb?` (null until a verb is clicked) and `NarrationText`, raising `Changed` when either changes.
+- `Model/PlayerMovement.cs` holds the hero position in background pixels and an optional destination. `Update(elapsedSeconds)` advances toward the destination at `DefaultSpeed` (400 background px/s), clamps overshoot on arrival, clears the destination, and returns `true` exactly on the arrival step; non-positive/NaN elapsed time does nothing.
 - `Rendering/ViewportFit.cs` owns the background-to-window math: `Fit` (scale/letterbox), `TryGetContentPoint` (window pixel → background pixel, false in bars), and `MapContentRectToViewport` (background rect → window rect for drawing).
 
 ## Assets
 
 - `Source/LlmQuest/Assets/Binary/**/*` and `Assets/Json/**/*` are copied next to the built executable (`CopyToOutputDirectory=PreserveNewest`); runtime paths are resolved relative to the output directory.
-- `Assets/Binary/<Type>/` holds binary assets loaded through XNAssets' `AssetManager` (root `Assets/Binary`), one subfolder per type (currently `Images`, `Fonts`, `Atlases/UI`, `UI`, `Sounds`, `Music`).
+- `Assets/Binary/<Type>/` holds binary assets loaded through XNAssets' `AssetManager` (root `Assets/Binary`), one subfolder per type (currently `Images` — backgrounds and `hero.png`, `Fonts`, `Atlases/UI`, `UI`, `Sounds`, `Music`).
 - `Assets/Json/<Type>/` holds JSON game data, one subfolder per type (currently `Locations`, `Items`, `Quests`, `Mechanics`, `Monsters`).
 - `Assets/Source/Images/UI/` holds UI atlas source images; they are only used to regenerate the atlas and are not copied to the output.
 - Asset licenses and attributions are tracked in `Licenses/Assets.md`.
