@@ -93,16 +93,6 @@ public static class QuestLoader
             missingFields.Add("name");
         }
 
-        if (string.IsNullOrWhiteSpace(quest.TargetHotspotId))
-        {
-            missingFields.Add("targetHotspotId");
-        }
-
-        if (string.IsNullOrWhiteSpace(quest.RequiredItemId))
-        {
-            missingFields.Add("requiredItemId");
-        }
-
         if (string.IsNullOrWhiteSpace(quest.VictoryText))
         {
             missingFields.Add("victoryText");

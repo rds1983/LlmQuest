@@ -10,7 +10,7 @@ public class AdventureStateTests
     }
 
     [Fact]
-    public void InitialState_HasNoSelectedVerbOrNarration()
+    public void InitialState_HasNoSelectionInventoryFlagsOrQuest()
     {
         var state = new AdventureState();
 
@@ -19,6 +19,7 @@ public class AdventureStateTests
         Assert.Empty(state.Inventory);
         Assert.Equal(string.Empty, state.NarrationText);
         Assert.False(state.IsQuestCompleted);
+        Assert.Null(state.CompletedQuestId);
     }
 
     [Fact]
@@ -108,49 +109,58 @@ public class AdventureStateTests
     }
 
     [Fact]
-    public void TryTakeItem_AddsItemMarksHotspotTakenAndRaisesChanged()
+    public void AddItem_AddsOnceAndRaisesChanged()
     {
         var state = new AdventureState();
         var item = MakeItem();
         var changedCount = 0;
         state.Changed += (_, _) => changedCount++;
 
-        var taken = state.TryTakeItem("well", item);
+        var added = state.AddItem(item);
+        var addedAgain = state.AddItem(MakeItem());
 
-        Assert.True(taken);
-        Assert.True(state.IsHotspotTaken("well"));
+        Assert.True(added);
+        Assert.False(addedAgain);
         Assert.Single(state.Inventory);
         Assert.Same(item, state.Inventory[0]);
+        Assert.True(state.HasItem("brass-key"));
         Assert.Equal(1, changedCount);
     }
 
     [Fact]
-    public void TryTakeItem_SameHotspotTwice_ReturnsFalseAndDoesNotChange()
+    public void HasItem_IsCaseInsensitive()
     {
         var state = new AdventureState();
-        var item = MakeItem();
-        state.TryTakeItem("well", item);
-        var changedCount = 0;
-        state.Changed += (_, _) => changedCount++;
+        state.AddItem(MakeItem("brass-key", "Brass Key"));
 
-        var takenAgain = state.TryTakeItem("well", item);
-
-        Assert.False(takenAgain);
-        Assert.Single(state.Inventory);
-        Assert.Equal(0, changedCount);
+        Assert.True(state.HasItem("BRASS-KEY"));
+        Assert.False(state.HasItem("rope"));
     }
 
     [Fact]
-    public void TryTakeItem_SameItemFromDifferentHotspot_DoesNotDuplicateInventory()
+    public void RemoveItem_RemovesAndClearsSelectedItem()
+    {
+        var state = new AdventureState();
+        var item = MakeItem();
+        state.AddItem(item);
+        state.SelectItem(item);
+        var changedCount = 0;
+        state.Changed += (_, _) => changedCount++;
+
+        var removed = state.RemoveItem("brass-key");
+
+        Assert.True(removed);
+        Assert.Empty(state.Inventory);
+        Assert.Null(state.SelectedItem);
+        Assert.Equal(1, changedCount);
+    }
+
+    [Fact]
+    public void RemoveItem_MissingItem_ReturnsFalse()
     {
         var state = new AdventureState();
 
-        Assert.True(state.TryTakeItem("well", MakeItem()));
-        Assert.True(state.TryTakeItem("signpost", MakeItem()));
-
-        Assert.Single(state.Inventory);
-        Assert.True(state.IsHotspotTaken("well"));
-        Assert.True(state.IsHotspotTaken("signpost"));
+        Assert.False(state.RemoveItem("missing"));
     }
 
     [Fact]
@@ -198,28 +208,52 @@ public class AdventureStateTests
     }
 
     [Fact]
-    public void CompleteQuest_SetsFlagAndRaisesChangedOnce()
+    public void SetFlag_SetsAndClearsFlag()
     {
         var state = new AdventureState();
         var changedCount = 0;
         state.Changed += (_, _) => changedCount++;
 
-        state.CompleteQuest();
-        state.CompleteQuest();
+        Assert.False(state.HasFlag("well.taken"));
+        Assert.True(state.SetFlag("well.taken"));
+        Assert.True(state.HasFlag("well.taken"));
+        Assert.Equal(1, changedCount);
 
+        Assert.False(state.SetFlag("well.taken"));
+        Assert.Equal(1, changedCount);
+
+        Assert.True(state.SetFlag("well.taken", false));
+        Assert.False(state.HasFlag("well.taken"));
+        Assert.Equal(2, changedCount);
+    }
+
+    [Fact]
+    public void CompleteQuest_SetsCompletedQuestIdOnce()
+    {
+        var state = new AdventureState();
+        var changedCount = 0;
+        state.Changed += (_, _) => changedCount++;
+
+        var completed = state.CompleteQuest("village-key");
+        var completedAgain = state.CompleteQuest("other-quest");
+
+        Assert.True(completed);
+        Assert.False(completedAgain);
+        Assert.Equal("village-key", state.CompletedQuestId);
         Assert.True(state.IsQuestCompleted);
         Assert.Equal(1, changedCount);
     }
 
     [Fact]
-    public void Reset_ClearsStateAndAllowsRetakingItems()
+    public void Reset_ClearsAllState()
     {
         var state = new AdventureState();
         var item = MakeItem();
         state.Say("Village Square.");
-        state.TryTakeItem("well", item);
+        state.AddItem(item);
         state.SelectItem(item);
-        state.CompleteQuest();
+        state.SetFlag("well.taken");
+        state.CompleteQuest("village-key");
         var changedCount = 0;
         state.Changed += (_, _) => changedCount++;
 
@@ -229,11 +263,12 @@ public class AdventureStateTests
         Assert.Null(state.SelectedItem);
         Assert.Null(state.SelectedVerb);
         Assert.Equal(string.Empty, state.NarrationText);
+        Assert.False(state.HasFlag("well.taken"));
         Assert.False(state.IsQuestCompleted);
-        Assert.False(state.IsHotspotTaken("well"));
+        Assert.Null(state.CompletedQuestId);
         Assert.Equal(1, changedCount);
 
-        Assert.True(state.TryTakeItem("well", item));
-        Assert.Single(state.Inventory);
+        Assert.True(state.AddItem(item));
+        Assert.True(state.SetFlag("well.taken"));
     }
 }

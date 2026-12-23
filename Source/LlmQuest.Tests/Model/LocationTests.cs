@@ -14,7 +14,6 @@ public class LocationTests
             Y = y,
             Width = width,
             Height = height,
-            DefaultResponse = "Nothing happens.",
         };
     }
 

@@ -3,7 +3,7 @@ namespace LlmQuest.Model;
 public sealed class AdventureState
 {
     private readonly List<Item> _inventory = new();
-    private readonly HashSet<string> _takenHotspots = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _flags = new(StringComparer.OrdinalIgnoreCase);
 
     public Verb? SelectedVerb { get; private set; }
 
@@ -13,7 +13,9 @@ public sealed class AdventureState
 
     public string NarrationText { get; private set; } = string.Empty;
 
-    public bool IsQuestCompleted { get; private set; }
+    public string? CompletedQuestId { get; private set; }
+
+    public bool IsQuestCompleted => CompletedQuestId is not null;
 
     public event EventHandler? Changed;
 
@@ -44,50 +46,96 @@ public sealed class AdventureState
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    public bool IsHotspotTaken(string hotspotId)
+    public bool HasItem(string itemId)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(hotspotId);
-        return _takenHotspots.Contains(hotspotId);
-    }
-
-    public bool TryTakeItem(string hotspotId, Item item)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(hotspotId);
-        ArgumentNullException.ThrowIfNull(item);
-
-        if (!_takenHotspots.Add(hotspotId))
+        if (string.IsNullOrWhiteSpace(itemId))
         {
             return false;
         }
 
-        if (!_inventory.Any(existing => string.Equals(existing.Id, item.Id, StringComparison.OrdinalIgnoreCase)))
+        return _inventory.Any(item => string.Equals(item.Id, itemId, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public bool AddItem(Item item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        if (HasItem(item.Id))
         {
-            _inventory.Add(item);
+            return false;
+        }
+
+        _inventory.Add(item);
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    public bool RemoveItem(string itemId)
+    {
+        if (string.IsNullOrWhiteSpace(itemId))
+        {
+            return false;
+        }
+
+        var index = _inventory.FindIndex(item => string.Equals(item.Id, itemId, StringComparison.OrdinalIgnoreCase));
+        if (index < 0)
+        {
+            return false;
+        }
+
+        var removed = _inventory[index];
+        _inventory.RemoveAt(index);
+        if (SelectedItem is not null
+            && string.Equals(SelectedItem.Id, removed.Id, StringComparison.OrdinalIgnoreCase))
+        {
+            SelectedItem = null;
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
         return true;
     }
 
-    public void CompleteQuest()
+    public bool HasFlag(string flagId)
     {
-        if (IsQuestCompleted)
+        ArgumentException.ThrowIfNullOrWhiteSpace(flagId);
+        return _flags.Contains(flagId);
+    }
+
+    public bool SetFlag(string flagId, bool value = true)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(flagId);
+
+        var changed = value ? _flags.Add(flagId) : _flags.Remove(flagId);
+        if (changed)
         {
-            return;
+            Changed?.Invoke(this, EventArgs.Empty);
         }
 
-        IsQuestCompleted = true;
+        return changed;
+    }
+
+    public bool CompleteQuest(string questId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(questId);
+
+        if (CompletedQuestId is not null)
+        {
+            return false;
+        }
+
+        CompletedQuestId = questId;
         Changed?.Invoke(this, EventArgs.Empty);
+        return true;
     }
 
     public void Reset()
     {
         _inventory.Clear();
-        _takenHotspots.Clear();
+        _flags.Clear();
         SelectedVerb = null;
         SelectedItem = null;
         NarrationText = string.Empty;
-        IsQuestCompleted = false;
+        CompletedQuestId = null;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

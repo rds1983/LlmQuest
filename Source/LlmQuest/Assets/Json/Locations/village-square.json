@@ -10,14 +10,48 @@
       "y": 120,
       "width": 235,
       "height": 520,
-      "defaultResponse": "Nothing happens.",
-      "responses": {
-        "walk": "You walk beneath the old oak's broad branches.",
-        "look": "A sturdy oak tree. Its leaves rustle in the evening breeze.",
-        "take": "The oak is far too large to take.",
-        "use": "You rest a hand against the rough bark.",
-        "talk": "The wind in the leaves seems to whisper back, but forms no words."
-      }
+      "interactions": [
+        {
+          "conditions": [
+            { "type": "verb", "verb": "walk" }
+          ],
+          "effects": [
+            { "type": "say", "text": "You walk beneath the old oak's broad branches." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "look" }
+          ],
+          "effects": [
+            { "type": "say", "text": "A sturdy oak tree. Its leaves rustle in the evening breeze." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "take" }
+          ],
+          "effects": [
+            { "type": "say", "text": "The oak is far too large to take." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "use" }
+          ],
+          "effects": [
+            { "type": "say", "text": "You rest a hand against the rough bark." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "talk" }
+          ],
+          "effects": [
+            { "type": "say", "text": "The wind in the leaves seems to whisper back, but forms no words." }
+          ]
+        }
+      ]
     },
     {
       "id": "well",
@@ -26,15 +60,60 @@
       "y": 430,
       "width": 300,
       "height": 280,
-      "defaultResponse": "Nothing happens.",
-      "itemId": "brass-key",
-      "responses": {
-        "walk": "You walk over to the old well.",
-        "look": "The old stone well. Dark water glints far below, and a rope hangs from the crossbeam.",
-        "take": "You reach into the bucket and fish out a small brass key.",
-        "use": "You lower the bucket. It comes back up brimming with cold, clear water.",
-        "talk": "Your voice echoes down into the well. Nobody answers."
-      }
+      "interactions": [
+        {
+          "conditions": [
+            { "type": "verb", "verb": "take" },
+            { "type": "flag", "flagId": "village-square.well.taken", "value": false }
+          ],
+          "effects": [
+            { "type": "say", "text": "You reach into the bucket and fish out a small brass key." },
+            { "type": "giveItem", "itemId": "brass-key" },
+            { "type": "setFlag", "flagId": "village-square.well.taken" }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "take" },
+            { "type": "flag", "flagId": "village-square.well.taken", "value": true }
+          ],
+          "effects": [
+            { "type": "say", "text": "There is nothing more to take here." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "walk" }
+          ],
+          "effects": [
+            { "type": "say", "text": "You walk over to the old well." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "look" }
+          ],
+          "effects": [
+            { "type": "say", "text": "The old stone well. Dark water glints far below, and a rope hangs from the crossbeam." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "use" }
+          ],
+          "effects": [
+            { "type": "say", "text": "You lower the bucket. It comes back up brimming with cold, clear water." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "talk" }
+          ],
+          "effects": [
+            { "type": "say", "text": "Your voice echoes down into the well. Nobody answers." }
+          ]
+        }
+      ]
     },
     {
       "id": "signpost",
@@ -43,12 +122,32 @@
       "y": 585,
       "width": 175,
       "height": 200,
-      "defaultResponse": "Nothing happens.",
-      "responses": {
-        "walk": "You step up to the signpost.",
-        "look": "A weathered wooden signpost. The lettering has faded away.",
-        "take": "The signpost is planted firmly in the ground."
-      }
+      "interactions": [
+        {
+          "conditions": [
+            { "type": "verb", "verb": "walk" }
+          ],
+          "effects": [
+            { "type": "say", "text": "You step up to the signpost." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "look" }
+          ],
+          "effects": [
+            { "type": "say", "text": "A weathered wooden signpost. The lettering has faded away." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "take" }
+          ],
+          "effects": [
+            { "type": "say", "text": "The signpost is planted firmly in the ground." }
+          ]
+        }
+      ]
     },
     {
       "id": "lamp",
@@ -57,12 +156,32 @@
       "y": 530,
       "width": 95,
       "height": 250,
-      "defaultResponse": "Nothing happens.",
-      "responses": {
-        "walk": "You walk over to the street lamp.",
-        "look": "A brass street lamp with a glass lantern. Its flame burns steadily.",
-        "use": "The lantern is warm, but the wick is out of reach."
-      }
+      "interactions": [
+        {
+          "conditions": [
+            { "type": "verb", "verb": "walk" }
+          ],
+          "effects": [
+            { "type": "say", "text": "You walk over to the street lamp." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "look" }
+          ],
+          "effects": [
+            { "type": "say", "text": "A brass street lamp with a glass lantern. Its flame burns steadily." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "use" }
+          ],
+          "effects": [
+            { "type": "say", "text": "The lantern is warm, but the wick is out of reach." }
+          ]
+        }
+      ]
     },
     {
       "id": "cottage",
@@ -71,15 +190,41 @@
       "y": 255,
       "width": 480,
       "height": 420,
-      "defaultResponse": "Nothing happens.",
-      "responses": {
-        "walk": "You walk to the cottage door. It is latched from the inside.",
-        "look": "A cozy timber-framed cottage. Warm light glows in its windows.",
-        "talk": "You knock politely. No one answers."
-      },
-      "itemResponses": {
-        "brass-key": "The brass key turns in the cottage lock with a soft click. The door swings open!"
-      }
+      "interactions": [
+        {
+          "conditions": [
+            { "type": "selectedItem", "itemId": "brass-key" }
+          ],
+          "effects": [
+            { "type": "say", "text": "The brass key turns in the cottage lock with a soft click. The door swings open!" },
+            { "type": "completeQuest", "questId": "village-key" }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "walk" }
+          ],
+          "effects": [
+            { "type": "say", "text": "You walk to the cottage door. It is latched from the inside." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "look" }
+          ],
+          "effects": [
+            { "type": "say", "text": "A cozy timber-framed cottage. Warm light glows in its windows." }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "talk" }
+          ],
+          "effects": [
+            { "type": "say", "text": "You knock politely. No one answers." }
+          ]
+        }
+      ]
     }
   ]
 }

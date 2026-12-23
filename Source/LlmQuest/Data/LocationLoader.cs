@@ -134,11 +134,6 @@ public static class LocationLoader
                 missingFields.Add("name");
             }
 
-            if (string.IsNullOrWhiteSpace(hotspot.DefaultResponse))
-            {
-                missingFields.Add("defaultResponse");
-            }
-
             if (missingFields.Count > 0)
             {
                 var label = string.IsNullOrWhiteSpace(hotspot.Id) ? "a hotspot" : $"hotspot '{hotspot.Id}'";
@@ -155,36 +150,144 @@ public static class LocationLoader
                 throw new InvalidDataException($"Hotspot '{hotspot.Id}' must have x,y >= 0 and width,height > 0.");
             }
 
-            if (hotspot.Responses is null)
+            ValidateInteractions(hotspot);
+        }
+    }
+
+    private static void ValidateInteractions(Hotspot hotspot)
+    {
+        if (hotspot.Interactions is null)
+        {
+            throw new InvalidDataException($"Hotspot '{hotspot.Id}' has invalid 'interactions' (expected an array).");
+        }
+
+        for (var ruleIndex = 0; ruleIndex < hotspot.Interactions.Count; ruleIndex++)
+        {
+            var rule = hotspot.Interactions[ruleIndex];
+            if (rule is null)
             {
-                throw new InvalidDataException($"Hotspot '{hotspot.Id}' has invalid 'responses' (expected an object).");
+                throw new InvalidDataException($"Hotspot '{hotspot.Id}' has a null interaction rule at index {ruleIndex}.");
             }
 
-            foreach (var pair in hotspot.Responses)
+            if (rule.Conditions is null || rule.Conditions.Count == 0)
             {
-                if (string.IsNullOrWhiteSpace(pair.Value))
+                throw new InvalidDataException($"Hotspot '{hotspot.Id}' rule {ruleIndex} must have at least one condition.");
+            }
+
+            if (rule.Effects is null || rule.Effects.Count == 0)
+            {
+                throw new InvalidDataException($"Hotspot '{hotspot.Id}' rule {ruleIndex} must have at least one effect.");
+            }
+
+            foreach (var condition in rule.Conditions)
+            {
+                ValidateCondition(hotspot.Id, ruleIndex, condition);
+            }
+
+            foreach (var effect in rule.Effects)
+            {
+                ValidateEffect(hotspot.Id, ruleIndex, effect);
+            }
+        }
+    }
+
+    private static void ValidateCondition(string hotspotId, int ruleIndex, RuleCondition? condition)
+    {
+        if (condition is null)
+        {
+            throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} contains a null condition.");
+        }
+
+        switch (condition.Type)
+        {
+            case ConditionKind.Verb:
+                if (condition.Verb is null)
                 {
-                    throw new InvalidDataException($"Hotspot '{hotspot.Id}' has an empty response for verb '{pair.Key.ToString().ToLowerInvariant()}'.");
+                    throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has a 'verb' condition without a verb.");
                 }
-            }
+                break;
 
-            if (hotspot.ItemId is not null && string.IsNullOrWhiteSpace(hotspot.ItemId))
-            {
-                throw new InvalidDataException($"Hotspot '{hotspot.Id}' has an empty 'itemId'.");
-            }
-
-            if (hotspot.ItemResponses is null)
-            {
-                throw new InvalidDataException($"Hotspot '{hotspot.Id}' has invalid 'itemResponses' (expected an object).");
-            }
-
-            foreach (var pair in hotspot.ItemResponses)
-            {
-                if (string.IsNullOrWhiteSpace(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
+            case ConditionKind.SelectedItem:
+            case ConditionKind.HasItem:
+                if (string.IsNullOrWhiteSpace(condition.ItemId))
                 {
-                    throw new InvalidDataException($"Hotspot '{hotspot.Id}' has an empty item response entry.");
+                    throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has a '{condition.Type.Value.ToString().ToLowerInvariant()}' condition without itemId.");
                 }
-            }
+                break;
+
+            case ConditionKind.Flag:
+                if (string.IsNullOrWhiteSpace(condition.FlagId))
+                {
+                    throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has a 'flag' condition without flagId.");
+                }
+                break;
+
+            case null:
+                throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has a condition without a type.");
+
+            default:
+                throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has unknown condition type '{condition.Type}'.");
+        }
+    }
+
+    private static void ValidateEffect(string hotspotId, int ruleIndex, RuleEffect? effect)
+    {
+        if (effect is null)
+        {
+            throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} contains a null effect.");
+        }
+
+        switch (effect.Type)
+        {
+            case EffectKind.Say:
+                if (string.IsNullOrWhiteSpace(effect.Text))
+                {
+                    throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has a 'say' effect without text.");
+                }
+                break;
+
+            case EffectKind.GiveItem:
+            case EffectKind.TakeItem:
+                if (string.IsNullOrWhiteSpace(effect.ItemId))
+                {
+                    throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has a '{effect.Type.Value.ToString().ToLowerInvariant()}' effect without itemId.");
+                }
+                break;
+
+            case EffectKind.SetFlag:
+            case EffectKind.ClearFlag:
+                if (string.IsNullOrWhiteSpace(effect.FlagId))
+                {
+                    throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has a '{effect.Type.Value.ToString().ToLowerInvariant()}' effect without flagId.");
+                }
+                break;
+
+            case EffectKind.CompleteQuest:
+                if (string.IsNullOrWhiteSpace(effect.QuestId))
+                {
+                    throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has a 'completeQuest' effect without questId.");
+                }
+                break;
+
+            case EffectKind.GoToLocation:
+                if (string.IsNullOrWhiteSpace(effect.LocationId))
+                {
+                    throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has a 'goToLocation' effect without locationId.");
+                }
+                break;
+
+            case EffectKind.PlaySound:
+                if (string.IsNullOrWhiteSpace(effect.SoundId))
+                {
+                    throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has a 'playSound' effect without soundId.");
+                }
+                break;
+
+            case null:
+                throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has an effect without a type.");
+
+            default:
+                throw new InvalidDataException($"Hotspot '{hotspotId}' rule {ruleIndex} has unknown effect type '{effect.Type}'.");
         }
     }
 }

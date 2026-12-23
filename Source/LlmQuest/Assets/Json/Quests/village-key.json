@@ -2,7 +2,5 @@
   "id": "village-key",
   "name": "The Cottage Key",
   "description": "Find the key to the cottage and open its door.",
-  "targetHotspotId": "cottage",
-  "requiredItemId": "brass-key",
   "victoryText": "The cottage door swings open. Warm firelight spills out to welcome you home. You have completed your first quest!"
 }

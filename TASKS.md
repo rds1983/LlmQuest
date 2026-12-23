@@ -38,10 +38,10 @@ Goal: content grows in JSON without engine changes.
 
 - [x] **201 — Game data architecture and schema**
   Settle the `Data/` vs `Source/LlmQuest/Assets/Json/` split and document it (e.g. `Documentation/Data.md`). Formalize JSON schemas for locations, hotspots, items, and quests (schema files + validation, or documented schemas) with unit tests, and move the cross-reference checks currently inside `LlmQuestGame` (hotspot item ids, quest references) into a testable data validation pass.
-- [ ] **202 — Conditions and effects engine**
+- [x] **202 — Conditions and effects engine**
   Add a fully unit-tested declarative rules engine: conditions (selected verb, selected item, has item, flag set, and a stat comparison wired once stats exist in Phase 3) and effects (say, give/take item, set flag, clear flag, complete quest, go-to-location placeholder for 203, play-sound hook for 207). Add flags to `AdventureState`, port existing hotspot responses/take/item use and the village-key quest onto rules, update JSON schemas/validation, and keep current gameplay behavior identical.
 - [ ] **203 — Multiple locations and navigation**
-  Load all locations into a catalog, add data-driven exits/transitions between 3+ locations (covering the go-to-location effect), track the current location, and keep per-location state (taken hotspots, flags) while exploring. Unit-test exit resolution and catalog loading.
+  Load all locations into a catalog keyed by id and wire the `goToLocation` effect through `InteractionEngine` to switch the current location (swap background texture, reset the hero to the location's start position, clear hover/pending). Add optional location `startX`/`startY` (background pixels), 2+ new generated backgrounds and location JSONs (3+ locations total) connected by rule-based exits, and keep shared exploration state (flags, inventory, completed quest) across visits. Validate `goToLocation` references, unit-test catalog loading/exit resolution/state persistence, and verify navigation manually.
 - [ ] **204 — Dialogue**
   `Talk` opens NPC conversations with choice buttons, conditional branches, flag changes, and narration, using a data-driven dialogue format (NPCs linked to hotspots) and a Myra dialogue form per `Documentation/MyraReference.md`. Data-driven and tested.
 - [ ] **205 — Save and load**

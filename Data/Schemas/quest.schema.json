@@ -16,19 +16,11 @@
       "type": "string",
       "minLength": 1
     },
-    "targetHotspotId": {
-      "type": "string",
-      "minLength": 1
-    },
-    "requiredItemId": {
-      "type": "string",
-      "minLength": 1
-    },
     "victoryText": {
       "type": "string",
       "minLength": 1
     }
   },
-  "required": ["id", "name", "targetHotspotId", "requiredItemId", "victoryText"],
+  "required": ["id", "name", "victoryText"],
   "additionalProperties": false
 }

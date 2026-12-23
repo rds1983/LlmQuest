@@ -71,15 +71,40 @@ public class SchemaValidationTests
     }
 
     [Fact]
-    public void HotspotSchema_RejectsBadVerbKeysBoundsAndUnknownProperties()
+    public void HotspotSchema_AcceptsValidRulesAndRejectsBadValues()
     {
         var schemas = BuildSchemas();
 
-        AssertValid(schemas.Hotspot, """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"defaultResponse":"Nothing."}""", "valid hotspot");
-        AssertInvalid(schemas.Hotspot, """{"id":"h","name":"H","x":0,"y":0,"width":0,"height":10,"defaultResponse":"Nothing."}""");
-        AssertInvalid(schemas.Hotspot, """{"id":"h","name":"H","x":-1,"y":0,"width":10,"height":10,"defaultResponse":"Nothing."}""");
-        AssertInvalid(schemas.Hotspot, """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"defaultResponse":"Nothing.","responses":{"dance":"No."}}""");
-        AssertInvalid(schemas.Hotspot, """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"defaultResponse":"Nothing.","extra":1}""");
+        AssertValid(schemas.Hotspot, """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10}""", "valid hotspot");
+        AssertValid(
+            schemas.Hotspot,
+            """
+            {"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"interactions":[
+              {"conditions":[{"type":"verb","verb":"look"}],"effects":[{"type":"say","text":"Hello."}]},
+              {"conditions":[{"type":"selectedItem","itemId":"brass-key"},{"type":"flag","flagId":"open","value":false}],
+               "effects":[{"type":"giveItem","itemId":"brass-key"},{"type":"completeQuest","questId":"village-key"}]}
+            ]}
+            """,
+            "valid hotspot with interactions");
+
+        AssertInvalid(schemas.Hotspot, """{"id":"h","name":"H","x":0,"y":0,"width":0,"height":10}""");
+        AssertInvalid(schemas.Hotspot, """{"id":"h","name":"H","x":-1,"y":0,"width":10,"height":10}""");
+        AssertInvalid(schemas.Hotspot, """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"defaultResponse":"Nothing."}""");
+        AssertInvalid(
+            schemas.Hotspot,
+            """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"interactions":[{"conditions":[{"type":"verb","verb":"dance"}],"effects":[{"type":"say","text":"Hi."}]}]}""");
+        AssertInvalid(
+            schemas.Hotspot,
+            """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"interactions":[{"conditions":[{"type":"dance"}],"effects":[{"type":"say","text":"Hi."}]}]}""");
+        AssertInvalid(
+            schemas.Hotspot,
+            """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"interactions":[{"conditions":[{"type":"verb","verb":"look"}],"effects":[{"type":"dance"}]}]}""");
+        AssertInvalid(
+            schemas.Hotspot,
+            """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"interactions":[{"conditions":[],"effects":[{"type":"say","text":"Hi."}]}]}""");
+        AssertInvalid(
+            schemas.Hotspot,
+            """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"interactions":[{"conditions":[{"type":"verb","verb":"look"}],"effects":[]}]}""");
     }
 
     [Fact]
@@ -97,8 +122,9 @@ public class SchemaValidationTests
     {
         var schemas = BuildSchemas();
 
-        AssertInvalid(schemas.Quest, """{"id":"q","name":"Q","targetHotspotId":"h","requiredItemId":"i"}""");
-        AssertInvalid(schemas.Quest, """{"id":"q","name":"Q","targetHotspotId":"h","requiredItemId":"i","victoryText":"Done.","extra":1}""");
+        AssertValid(schemas.Quest, """{"id":"q","name":"Q","victoryText":"Done."}""", "valid quest");
+        AssertInvalid(schemas.Quest, """{"id":"q","name":"Q"}""");
+        AssertInvalid(schemas.Quest, """{"id":"q","name":"Q","victoryText":"Done.","requiredItemId":"brass-key"}""");
     }
 
     private static Schemas BuildSchemas()

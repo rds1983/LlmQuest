@@ -10,7 +10,38 @@ public class GameDataValidatorTests
         return new Item { Id = id, Name = name };
     }
 
-    private static Hotspot MakeHotspot(string id = "well", string? itemId = null, params string[] itemResponseIds)
+    private static RuleCondition VerbCondition(Verb verb) => new() { Type = ConditionKind.Verb, Verb = verb };
+
+    private static RuleCondition SelectedItemCondition(string itemId) =>
+        new() { Type = ConditionKind.SelectedItem, ItemId = itemId };
+
+    private static RuleCondition HasItemCondition(string itemId) =>
+        new() { Type = ConditionKind.HasItem, ItemId = itemId };
+
+    private static RuleEffect SayEffect(string text) => new() { Type = EffectKind.Say, Text = text };
+
+    private static RuleEffect GiveItemEffect(string itemId) =>
+        new() { Type = EffectKind.GiveItem, ItemId = itemId };
+
+    private static RuleEffect TakeItemEffect(string itemId) =>
+        new() { Type = EffectKind.TakeItem, ItemId = itemId };
+
+    private static RuleEffect CompleteQuestEffect(string questId) =>
+        new() { Type = EffectKind.CompleteQuest, QuestId = questId };
+
+    private static RuleEffect GoToLocationEffect(string locationId) =>
+        new() { Type = EffectKind.GoToLocation, LocationId = locationId };
+
+    private static InteractionRule MakeRule(IEnumerable<RuleCondition> conditions, IEnumerable<RuleEffect> effects)
+    {
+        return new InteractionRule
+        {
+            Conditions = conditions.ToList(),
+            Effects = effects.ToList(),
+        };
+    }
+
+    private static Hotspot MakeHotspot(string id = "well", params InteractionRule[] rules)
     {
         return new Hotspot
         {
@@ -20,31 +51,27 @@ public class GameDataValidatorTests
             Y = 0,
             Width = 10,
             Height = 10,
-            DefaultResponse = "Nothing.",
-            ItemId = itemId,
-            ItemResponses = itemResponseIds.ToDictionary(itemResponseId => itemResponseId, _ => "Response."),
+            Interactions = rules.ToList(),
         };
     }
 
-    private static Location MakeLocation(params Hotspot[] hotspots)
+    private static Location MakeLocation(string id = "village", params Hotspot[] hotspots)
     {
         return new Location
         {
-            Id = "village",
-            Name = "Village",
+            Id = id,
+            Name = id,
             Background = "Images/village.png",
             Hotspots = hotspots.ToList(),
         };
     }
 
-    private static Quest MakeQuest(string requiredItemId = "brass-key", string targetHotspotId = "well")
+    private static Quest MakeQuest(string id = "village-key")
     {
         return new Quest
         {
-            Id = "village-key",
+            Id = id,
             Name = "The Cottage Key",
-            TargetHotspotId = targetHotspotId,
-            RequiredItemId = requiredItemId,
             VictoryText = "Done.",
         };
     }
@@ -52,70 +79,111 @@ public class GameDataValidatorTests
     [Fact]
     public void Validate_ValidData_DoesNotThrow()
     {
-        var locations = new[] { MakeLocation(MakeHotspot("well", "brass-key", "brass-key")) };
-        var items = new[] { MakeItem() };
-        var quests = new[] { MakeQuest() };
+        var location = MakeLocation(
+            "village",
+            MakeHotspot(
+                "well",
+                MakeRule(
+                    new RuleCondition[] { SelectedItemCondition("brass-key"), HasItemCondition("brass-key") },
+                    new RuleEffect[]
+                    {
+                        SayEffect("Done."),
+                        GiveItemEffect("brass-key"),
+                        TakeItemEffect("brass-key"),
+                        CompleteQuestEffect("village-key"),
+                    })));
+        var secondLocation = MakeLocation(
+            "cellar",
+            MakeHotspot(
+                "door",
+                MakeRule(new RuleCondition[] { VerbCondition(Verb.Walk) }, new RuleEffect[] { GoToLocationEffect("village") })));
 
-        GameDataValidator.Validate(locations, items, quests);
+        GameDataValidator.Validate(
+            new[] { location, secondLocation },
+            new[] { MakeItem() },
+            new[] { MakeQuest() });
     }
 
     [Fact]
-    public void Validate_HotspotUnknownItemId_ThrowsInvalidDataException()
+    public void Validate_ConditionUnknownItem_ThrowsInvalidDataException()
     {
-        var locations = new[] { MakeLocation(MakeHotspot("well", itemId: "missing-item")) };
+        var location = MakeLocation(
+            "village",
+            MakeHotspot(
+                "well",
+                MakeRule(new RuleCondition[] { SelectedItemCondition("missing-item") }, new RuleEffect[] { SayEffect("Hi.") })));
 
         var ex = Assert.Throws<InvalidDataException>(() =>
-            GameDataValidator.Validate(locations, new[] { MakeItem() }, Array.Empty<Quest>()));
+            GameDataValidator.Validate(new[] { location }, new[] { MakeItem() }, new[] { MakeQuest() }));
 
         Assert.Contains("well", ex.Message);
         Assert.Contains("missing-item", ex.Message);
     }
 
     [Fact]
-    public void Validate_HotspotUnknownItemResponseKey_ThrowsInvalidDataException()
+    public void Validate_HasItemConditionUnknownItem_ThrowsInvalidDataException()
     {
-        var locations = new[] { MakeLocation(MakeHotspot("well", itemResponseIds: "missing-item")) };
+        var location = MakeLocation(
+            "village",
+            MakeHotspot(
+                "well",
+                MakeRule(new RuleCondition[] { HasItemCondition("missing-item") }, new RuleEffect[] { SayEffect("Hi.") })));
 
         var ex = Assert.Throws<InvalidDataException>(() =>
-            GameDataValidator.Validate(locations, new[] { MakeItem() }, Array.Empty<Quest>()));
+            GameDataValidator.Validate(new[] { location }, new[] { MakeItem() }, new[] { MakeQuest() }));
 
-        Assert.Contains("well", ex.Message);
+        Assert.Contains("missing-item", ex.Message);
+    }
+
+    [Theory]
+    [InlineData(EffectKind.GiveItem)]
+    [InlineData(EffectKind.TakeItem)]
+    public void Validate_ItemEffectUnknownItem_ThrowsInvalidDataException(EffectKind effectKind)
+    {
+        var effect = new RuleEffect { Type = effectKind, ItemId = "missing-item" };
+        var location = MakeLocation(
+            "village",
+            MakeHotspot(
+                "well",
+                MakeRule(new RuleCondition[] { VerbCondition(Verb.Take) }, new RuleEffect[] { effect })));
+
+        var ex = Assert.Throws<InvalidDataException>(() =>
+            GameDataValidator.Validate(new[] { location }, new[] { MakeItem() }, new[] { MakeQuest() }));
+
         Assert.Contains("missing-item", ex.Message);
     }
 
     [Fact]
-    public void Validate_QuestUnknownItem_ThrowsInvalidDataException()
+    public void Validate_CompleteQuestUnknownQuest_ThrowsInvalidDataException()
     {
-        var locations = new[] { MakeLocation(MakeHotspot("well")) };
-        var quests = new[] { MakeQuest(requiredItemId: "missing-item") };
+        var location = MakeLocation(
+            "village",
+            MakeHotspot(
+                "well",
+                MakeRule(
+                    new RuleCondition[] { VerbCondition(Verb.Use) },
+                    new RuleEffect[] { CompleteQuestEffect("missing-quest") })));
 
         var ex = Assert.Throws<InvalidDataException>(() =>
-            GameDataValidator.Validate(locations, new[] { MakeItem() }, quests));
+            GameDataValidator.Validate(new[] { location }, new[] { MakeItem() }, new[] { MakeQuest() }));
 
-        Assert.Contains("village-key", ex.Message);
-        Assert.Contains("missing-item", ex.Message);
+        Assert.Contains("missing-quest", ex.Message);
     }
 
     [Fact]
-    public void Validate_QuestUnknownHotspot_ThrowsInvalidDataException()
+    public void Validate_GoToLocationUnknownLocation_ThrowsInvalidDataException()
     {
-        var locations = new[] { MakeLocation(MakeHotspot("well")) };
-        var quests = new[] { MakeQuest(targetHotspotId: "missing-hotspot") };
+        var location = MakeLocation(
+            "village",
+            MakeHotspot(
+                "well",
+                MakeRule(
+                    new RuleCondition[] { VerbCondition(Verb.Walk) },
+                    new RuleEffect[] { GoToLocationEffect("missing-location") })));
 
         var ex = Assert.Throws<InvalidDataException>(() =>
-            GameDataValidator.Validate(locations, new[] { MakeItem() }, quests));
+            GameDataValidator.Validate(new[] { location }, new[] { MakeItem() }, new[] { MakeQuest() }));
 
-        Assert.Contains("village-key", ex.Message);
-        Assert.Contains("missing-hotspot", ex.Message);
-    }
-
-    [Fact]
-    public void Validate_QuestTargetsHotspotInAnyLocation()
-    {
-        var first = MakeLocation(MakeHotspot("well"));
-        var second = MakeLocation(MakeHotspot("cottage"));
-        var quests = new[] { MakeQuest(targetHotspotId: "cottage") };
-
-        GameDataValidator.Validate(new[] { first, second }, new[] { MakeItem() }, quests);
+        Assert.Contains("missing-location", ex.Message);
     }
 }

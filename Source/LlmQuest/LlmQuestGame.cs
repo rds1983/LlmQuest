@@ -31,6 +31,7 @@ public class LlmQuestGame : Game
     private Location _location = null!;
     private Quest _quest = null!;
     private Dictionary<string, Item> _items = null!;
+    private InteractionEngine _interactions = null!;
     private Dictionary<string, Texture2D> _itemIcons = null!;
     private Texture2D _background = null!;
     private Texture2D _hero = null!;
@@ -92,6 +93,7 @@ public class LlmQuestGame : Game
 
         GameDataValidator.Validate(locations, items, quests);
         _quest = quests[0];
+        _interactions = new InteractionEngine(_items);
 
         _itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in _items.Values)
@@ -124,72 +126,59 @@ public class LlmQuestGame : Game
             var elapsedSeconds = gameTime.ElapsedGameTime.TotalSeconds;
             if (_movement.Update(elapsedSeconds) && _pendingArrivalHotspot is not null)
             {
-                _state.Say(_pendingArrivalHotspot.GetResponse(Verb.Walk));
+                var arrivedHotspot = _pendingArrivalHotspot;
                 _pendingArrivalHotspot = null;
+                ExecuteInteraction(arrivedHotspot, Verb.Walk, selectedItem: null);
             }
 
-            var mouse = Mouse.GetState();
-            var mousePoint = new Point(mouse.X, mouse.Y);
-            var viewport = GraphicsDevice.Viewport;
-            var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
-
-            Hotspot? hovered = null;
-            if (!_hud.IsPointOverHud(mousePoint)
-                && ViewportFit.TryGetContentPoint(destination, _background.Width, _background.Height, mousePoint, out var contentPoint))
+            if (_flow.Mode == GameMode.Playing)
             {
-                hovered = _location.FindHotspotAt(contentPoint.X, contentPoint.Y);
-            }
+                var mouse = Mouse.GetState();
+                var mousePoint = new Point(mouse.X, mouse.Y);
+                var viewport = GraphicsDevice.Viewport;
+                var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
 
-            if (hovered != _hoveredHotspot)
-            {
-                _hoveredHotspot = hovered;
-                _hud.SetHoverName(hovered?.Name);
-            }
-
-            var leftPressed = mouse.LeftButton == ButtonState.Pressed
-                && _previousMouseState.LeftButton == ButtonState.Released;
-            if (leftPressed && hovered is not null)
-            {
-                if (_state.SelectedItem is Item selectedItem)
+                Hotspot? hovered = null;
+                if (!_hud.IsPointOverHud(mousePoint)
+                    && ViewportFit.TryGetContentPoint(destination, _background.Width, _background.Height, mousePoint, out var contentPoint))
                 {
-                    _state.Say(hovered.GetItemResponse(selectedItem));
-                    if (_quest.Matches(selectedItem.Id, hovered.Id))
-                    {
-                        _state.CompleteQuest();
-                        _flow.CompleteQuest();
-                        ShowVictory();
-                    }
+                    hovered = _location.FindHotspotAt(contentPoint.X, contentPoint.Y);
                 }
-                else if (_state.SelectedVerb is Verb verb)
+
+                if (hovered != _hoveredHotspot)
                 {
-                    if (verb == Verb.Walk)
+                    _hoveredHotspot = hovered;
+                    _hud.SetHoverName(hovered?.Name);
+                }
+
+                var leftPressed = mouse.LeftButton == ButtonState.Pressed
+                    && _previousMouseState.LeftButton == ButtonState.Released;
+                if (leftPressed && hovered is not null)
+                {
+                    if (_state.SelectedItem is Item selectedItem)
                     {
-                        var target = new Vector2(
-                            hovered.X + hovered.Width / 2f,
-                            Math.Min(hovered.Y + hovered.Height, WalkAreaBottom));
-                        _flipHero = target.X < _movement.Position.X;
-                        _movement.MoveTo(target);
-                        _pendingArrivalHotspot = hovered;
+                        ExecuteInteraction(hovered, verb: null, selectedItem);
                     }
-                    else if (verb == Verb.Take && hovered.ItemId is not null)
+                    else if (_state.SelectedVerb is Verb verb)
                     {
-                        if (_items.TryGetValue(hovered.ItemId, out var item) && _state.TryTakeItem(hovered.Id, item))
+                        if (verb == Verb.Walk)
                         {
-                            _state.Say(hovered.GetResponse(Verb.Take));
+                            var target = new Vector2(
+                                hovered.X + hovered.Width / 2f,
+                                Math.Min(hovered.Y + hovered.Height, WalkAreaBottom));
+                            _flipHero = target.X < _movement.Position.X;
+                            _movement.MoveTo(target);
+                            _pendingArrivalHotspot = hovered;
                         }
                         else
                         {
-                            _state.Say("There is nothing more to take here.");
+                            ExecuteInteraction(hovered, verb, selectedItem: null);
                         }
                     }
-                    else
-                    {
-                        _state.Say(hovered.GetResponse(verb));
-                    }
                 }
-            }
 
-            _previousMouseState = mouse;
+                _previousMouseState = mouse;
+            }
         }
 
         var keyboardState = Keyboard.GetState();
@@ -275,6 +264,22 @@ public class LlmQuestGame : Game
         }
         _assets.Unload();
         base.UnloadContent();
+    }
+
+    private void ExecuteInteraction(Hotspot hotspot, Verb? verb, Item? selectedItem)
+    {
+        var wasCompleted = _state.IsQuestCompleted;
+        var matched = _interactions.TryExecute(hotspot.Interactions, _state, verb, selectedItem);
+        if (!matched)
+        {
+            _state.Say(InteractionEngine.GetFallbackNarration(selectedItem, hotspot.Name));
+        }
+
+        if (!wasCompleted && _state.IsQuestCompleted)
+        {
+            _flow.CompleteQuest();
+            ShowVictory();
+        }
     }
 
     private void ShowTitle()
