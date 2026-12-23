@@ -10,4 +10,5 @@ public enum EffectKind
     CompleteQuest,
     GoToLocation,
     PlaySound,
+    StartDialogue,
 }

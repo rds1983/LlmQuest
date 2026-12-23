@@ -186,4 +186,166 @@ public class GameDataValidatorTests
 
         Assert.Contains("missing-location", ex.Message);
     }
+
+    [Fact]
+    public void Validate_StartDialogueUnknownDialogue_ThrowsInvalidDataException()
+    {
+        var startDialogue = new RuleEffect { Type = EffectKind.StartDialogue, DialogueId = "missing-dialogue" };
+        var location = MakeLocation(
+            "village",
+            MakeHotspot(
+                "spirit",
+                MakeRule(new RuleCondition[] { VerbCondition(Verb.Talk) }, new RuleEffect[] { startDialogue })));
+
+        var ex = Assert.Throws<InvalidDataException>(() =>
+            GameDataValidator.Validate(
+                new[] { location },
+                new[] { MakeItem() },
+                new[] { MakeQuest() },
+                Array.Empty<Dialogue>()));
+
+        Assert.Contains("missing-dialogue", ex.Message);
+    }
+
+    [Fact]
+    public void Validate_StartDialogueKnownDialogue_DoesNotThrow()
+    {
+        var dialogue = new Dialogue
+        {
+            Id = "hearth-spirit",
+            Start = "greeting",
+            Nodes = new List<DialogueNode>
+            {
+                new()
+                {
+                    Id = "greeting",
+                    Speaker = "Hearth Spirit",
+                    Text = "Hello.",
+                    Choices = new List<DialogueChoice> { new() { Text = "Bye" } },
+                },
+            },
+        };
+        var startDialogue = new RuleEffect { Type = EffectKind.StartDialogue, DialogueId = "hearth-spirit" };
+        var location = MakeLocation(
+            "village",
+            MakeHotspot(
+                "hearth",
+                MakeRule(new RuleCondition[] { VerbCondition(Verb.Talk) }, new RuleEffect[] { startDialogue })));
+
+        GameDataValidator.Validate(
+            new[] { location },
+            new[] { MakeItem() },
+            new[] { MakeQuest() },
+            new[] { dialogue });
+    }
+
+    [Fact]
+    public void Validate_DialogueNodeEffectUnknownItem_ThrowsInvalidDataException()
+    {
+        var dialogue = new Dialogue
+        {
+            Id = "d",
+            Start = "a",
+            Nodes = new List<DialogueNode>
+            {
+                new()
+                {
+                    Id = "a",
+                    Speaker = "S",
+                    Text = "Hi.",
+                    Effects = new List<RuleEffect> { GiveItemEffect("missing-item") },
+                    Choices = new List<DialogueChoice> { new() { Text = "Bye" } },
+                },
+            },
+        };
+
+        var ex = Assert.Throws<InvalidDataException>(() =>
+            GameDataValidator.Validate(
+                new[] { MakeLocation("village") },
+                new[] { MakeItem() },
+                new[] { MakeQuest() },
+                new[] { dialogue }));
+
+        Assert.Contains("d", ex.Message);
+        Assert.Contains("missing-item", ex.Message);
+    }
+
+    [Fact]
+    public void Validate_DialogueChoiceConditionUnknownItem_ThrowsInvalidDataException()
+    {
+        var dialogue = new Dialogue
+        {
+            Id = "d",
+            Start = "a",
+            Nodes = new List<DialogueNode>
+            {
+                new()
+                {
+                    Id = "a",
+                    Speaker = "S",
+                    Text = "Hi.",
+                    Choices = new List<DialogueChoice>
+                    {
+                        new()
+                        {
+                            Text = "Key",
+                            Conditions = new List<RuleCondition> { HasItemCondition("missing-item") },
+                        },
+                    },
+                },
+            },
+        };
+
+        var ex = Assert.Throws<InvalidDataException>(() =>
+            GameDataValidator.Validate(
+                new[] { MakeLocation("village") },
+                new[] { MakeItem() },
+                new[] { MakeQuest() },
+                new[] { dialogue }));
+
+        Assert.Contains("missing-item", ex.Message);
+    }
+
+    [Fact]
+    public void Validate_DialogueValidReferences_DoesNotThrow()
+    {
+        var dialogue = new Dialogue
+        {
+            Id = "d",
+            Start = "a",
+            Nodes = new List<DialogueNode>
+            {
+                new()
+                {
+                    Id = "a",
+                    Speaker = "S",
+                    Text = "Hi.",
+                    Effects = new List<RuleEffect>
+                    {
+                        GiveItemEffect("brass-key"),
+                        CompleteQuestEffect("village-key"),
+                        GoToLocationEffect("village"),
+                    },
+                    Choices = new List<DialogueChoice>
+                    {
+                        new()
+                        {
+                            Text = "More",
+                            Conditions = new List<RuleCondition> { HasItemCondition("brass-key") },
+                            Effects = new List<RuleEffect>
+                            {
+                                new() { Type = EffectKind.SetFlag, FlagId = "spoken" },
+                            },
+                        },
+                    },
+                },
+            },
+        };
+
+        GameDataValidator.Validate(
+            new[] { MakeLocation("village") },
+            new[] { MakeItem() },
+            new[] { MakeQuest() },
+            new[] { dialogue });
+    }
 }

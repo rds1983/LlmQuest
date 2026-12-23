@@ -13,9 +13,12 @@ public class InteractionEngineTests
         };
     }
 
-    private static InteractionEngine MakeEngine(Action<string>? playSound = null, Action<string>? goToLocation = null)
+    private static InteractionEngine MakeEngine(
+        Action<string>? playSound = null,
+        Action<string>? goToLocation = null,
+        Action<string>? startDialogue = null)
     {
-        return new InteractionEngine(MakeItems(), playSound, goToLocation);
+        return new InteractionEngine(MakeItems(), playSound, goToLocation, startDialogue);
     }
 
     private static RuleCondition VerbCondition(Verb verb) => new() { Type = ConditionKind.Verb, Verb = verb };
@@ -51,6 +54,9 @@ public class InteractionEngineTests
 
     private static RuleEffect PlaySoundEffect(string soundId) =>
         new() { Type = EffectKind.PlaySound, SoundId = soundId };
+
+    private static RuleEffect StartDialogueEffect(string dialogueId) =>
+        new() { Type = EffectKind.StartDialogue, DialogueId = dialogueId };
 
     private static InteractionRule Rule(IEnumerable<RuleCondition> conditions, IEnumerable<RuleEffect> effects)
     {
@@ -239,14 +245,29 @@ public class InteractionEngineTests
     }
 
     [Fact]
-    public void TryExecute_WithoutHooks_IgnoresLocationAndSoundEffects()
+    public void TryExecute_StartDialogueEffect_InvokesHook()
+    {
+        var state = new AdventureState();
+        string? startedDialogue = null;
+        var engine = MakeEngine(startDialogue: id => startedDialogue = id);
+        var rules = new[]
+        {
+            Rule(new[] { VerbCondition(Verb.Talk) }, new[] { StartDialogueEffect("hearth-spirit") }),
+        };
+
+        Assert.True(engine.TryExecute(rules, state, Verb.Talk, null));
+        Assert.Equal("hearth-spirit", startedDialogue);
+    }
+
+    [Fact]
+    public void TryExecute_WithoutHooks_IgnoresLocationSoundAndDialogueEffects()
     {
         var state = new AdventureState();
         var rules = new[]
         {
             Rule(
                 new[] { VerbCondition(Verb.Walk) },
-                new[] { GoToLocationEffect("market"), PlaySoundEffect("door-creak") }),
+                new[] { GoToLocationEffect("market"), PlaySoundEffect("door-creak"), StartDialogueEffect("hearth-spirit") }),
         };
 
         Assert.True(MakeEngine().TryExecute(rules, state, Verb.Walk, null));

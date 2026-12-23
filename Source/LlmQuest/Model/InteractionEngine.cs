@@ -5,16 +5,19 @@ public sealed class InteractionEngine
     private readonly IReadOnlyDictionary<string, Item> _items;
     private readonly Action<string>? _playSound;
     private readonly Action<string>? _goToLocation;
+    private readonly Action<string>? _startDialogue;
 
     public InteractionEngine(
         IReadOnlyDictionary<string, Item> items,
         Action<string>? playSound = null,
-        Action<string>? goToLocation = null)
+        Action<string>? goToLocation = null,
+        Action<string>? startDialogue = null)
     {
         ArgumentNullException.ThrowIfNull(items);
         _items = items;
         _playSound = playSound;
         _goToLocation = goToLocation;
+        _startDialogue = startDialogue;
     }
 
     public bool TryExecute(IReadOnlyList<InteractionRule> rules, AdventureState state, Verb? verb, Item? selectedItem)
@@ -134,6 +137,10 @@ public sealed class InteractionEngine
 
             case EffectKind.PlaySound:
                 _playSound?.Invoke(effect.SoundId ?? string.Empty);
+                break;
+
+            case EffectKind.StartDialogue:
+                _startDialogue?.Invoke(effect.DialogueId ?? string.Empty);
                 break;
 
             default:

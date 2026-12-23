@@ -15,4 +15,6 @@ public sealed class RuleEffect
     public string? LocationId { get; init; }
 
     public string? SoundId { get; init; }
+
+    public string? DialogueId { get; init; }
 }

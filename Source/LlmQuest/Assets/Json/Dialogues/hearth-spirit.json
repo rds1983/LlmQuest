@@ -1,0 +1,69 @@
+{
+  "id": "hearth-spirit",
+  "start": "greeting",
+  "nodes": [
+    {
+      "id": "greeting",
+      "speaker": "Hearth Spirit",
+      "text": "You're finally here. I am the spirit of this hearth, bound to the old cottage.",
+      "effects": [
+        { "type": "setFlag", "flagId": "hearth-spirit-met" }
+      ],
+      "choices": [
+        {
+          "text": "Who bound you here?",
+          "next": "bound"
+        },
+        {
+          "text": "What should I do now?",
+          "next": "advice"
+        },
+        {
+          "text": "You mentioned the key opens more than one door...",
+          "conditions": [
+            { "type": "flag", "flagId": "hearth-advice-heard", "value": true }
+          ],
+          "next": "more-doors"
+        },
+        {
+          "text": "I have the brass key.",
+          "conditions": [
+            { "type": "hasItem", "itemId": "brass-key" }
+          ],
+          "next": "key"
+        },
+        {
+          "text": "Farewell.",
+          "next": null
+        }
+      ]
+    },
+    {
+      "id": "bound",
+      "speaker": "Hearth Spirit",
+      "text": "Long ago a traveller sealed me here to guard the cottage until its rightful key returned.",
+      "next": "greeting"
+    },
+    {
+      "id": "advice",
+      "speaker": "Hearth Spirit",
+      "text": "The old well hides more than water. Look closely at what others overlook.",
+      "effects": [
+        { "type": "setFlag", "flagId": "hearth-advice-heard" }
+      ],
+      "next": "greeting"
+    },
+    {
+      "id": "more-doors",
+      "speaker": "Hearth Spirit",
+      "text": "The brass key opens the cottage, yes. But every lock teaches you something about the hand that turned it.",
+      "next": "greeting"
+    },
+    {
+      "id": "key",
+      "speaker": "Hearth Spirit",
+      "text": "Then the door stands open, and my watch is nearly done. Thank you, traveller.",
+      "next": "greeting"
+    }
+  ]
+}

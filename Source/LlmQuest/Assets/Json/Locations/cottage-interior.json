@@ -57,7 +57,7 @@
         {
           "conditions": [ { "type": "verb", "verb": "talk" } ],
           "effects": [
-            { "type": "say", "text": "The fire pops and crackles in reply." }
+            { "type": "startDialogue", "dialogueId": "hearth-spirit" }
           ]
         }
       ]

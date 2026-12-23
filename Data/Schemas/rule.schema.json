@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llmquest.example/schemas/rule.schema.json",
+  "title": "Interaction rules",
+  "$defs": {
+    "condition": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": ["verb", "selectedItem", "hasItem", "flag"]
+        },
+        "verb": {
+          "enum": ["walk", "look", "take", "use", "talk"]
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "flagId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": ["say", "giveItem", "takeItem", "setFlag", "clearFlag", "completeQuest", "goToLocation", "playSound", "startDialogue"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "flagId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "questId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "soundId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dialogueId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "conditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        }
+      },
+      "required": ["conditions", "effects"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -52,6 +52,13 @@ public class SchemaValidationTests
     }
 
     [Fact]
+    public void ShippedDialogues_ConformToDialogueSchema()
+    {
+        var schemas = BuildSchemas();
+        AssertDirectoryValid("Dialogues", schemas.Dialogue);
+    }
+
+    [Fact]
     public void LocationSchema_RejectsMissingRequiredFieldsAndUnknownProperties()
     {
         var schemas = BuildSchemas();
@@ -140,12 +147,40 @@ public class SchemaValidationTests
         AssertInvalid(schemas.Quest, """{"id":"q","name":"Q","victoryText":"Done.","requiredItemId":"brass-key"}""");
     }
 
+    [Fact]
+    public void DialogueSchema_AcceptsValidDialogueAndRejectsInvalid()
+    {
+        var schemas = BuildSchemas();
+
+        AssertValid(
+            schemas.Dialogue,
+            """
+            {"id":"d","start":"a","nodes":[{"id":"a","speaker":"S","text":"Hi",
+              "effects":[{"type":"setFlag","flagId":"f"}],
+              "choices":[
+                {"text":"Bye","next":null},
+                {"text":"More","conditions":[{"type":"hasItem","itemId":"brass-key"}],
+                 "effects":[{"type":"giveItem","itemId":"brass-key"}],"next":"a"}
+              ]}]}
+            """,
+            "valid dialogue");
+
+        AssertInvalid(schemas.Dialogue, """{"id":"d","start":"a","nodes":[]}""");
+        AssertInvalid(schemas.Dialogue, """{"id":"d","start":"a"}""");
+        AssertInvalid(schemas.Dialogue, """{"id":"d","start":"a","nodes":[{"id":"a","speaker":"S"}]}""");
+        AssertInvalid(schemas.Dialogue, """{"id":"d","start":"a","nodes":[{"id":"a","speaker":"S","text":"Hi","choices":[{}]}]}""");
+        AssertInvalid(schemas.Dialogue, """{"id":"d","start":"a","nodes":[{"id":"a","speaker":"S","text":"Hi","extra":1}]}""");
+        AssertInvalid(schemas.Dialogue, """{"id":"d","start":"a","nodes":[{"id":"a","speaker":"S","text":"Hi","choices":[{"text":"Bye","conditions":[{"type":"dance"}]}]}]}""");
+    }
+
     private static Schemas BuildSchemas()
     {
         var schemasDirectory = Path.Combine(TestDataDirectory, "Schemas");
         var registry = new SchemaRegistry();
         var options = new BuildOptions { SchemaRegistry = registry };
 
+        var rule = JsonSchema.FromFile(Path.Combine(schemasDirectory, "rule.schema.json"), options);
+        registry.Register(rule);
         var hotspot = JsonSchema.FromFile(Path.Combine(schemasDirectory, "hotspot.schema.json"), options);
         registry.Register(hotspot);
         var location = JsonSchema.FromFile(Path.Combine(schemasDirectory, "location.schema.json"), options);
@@ -154,8 +189,10 @@ public class SchemaValidationTests
         registry.Register(item);
         var quest = JsonSchema.FromFile(Path.Combine(schemasDirectory, "quest.schema.json"), options);
         registry.Register(quest);
+        var dialogue = JsonSchema.FromFile(Path.Combine(schemasDirectory, "dialogue.schema.json"), options);
+        registry.Register(dialogue);
 
-        return new Schemas(location, hotspot, item, quest);
+        return new Schemas(location, hotspot, item, quest, dialogue);
     }
 
     private static void AssertDirectoryValid(string category, JsonSchema schema)
@@ -190,5 +227,5 @@ public class SchemaValidationTests
         Assert.False(result.IsValid, $"Expected schema validation to fail for: {json}");
     }
 
-    private sealed record Schemas(JsonSchema Location, JsonSchema Hotspot, JsonSchema Item, JsonSchema Quest);
+    private sealed record Schemas(JsonSchema Location, JsonSchema Hotspot, JsonSchema Item, JsonSchema Quest, JsonSchema Dialogue);
 }

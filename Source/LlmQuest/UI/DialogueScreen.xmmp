@@ -1,0 +1,10 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="DialogueScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#000000AA">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="1000" Spacing="12" Padding="24" Background="#1E2235">
+      <Label Id="_labelSpeaker" HorizontalAlignment="Left" TextColor="Gold" />
+      <Label Id="_labelText" HorizontalAlignment="Left" Wrap="true" Width="940" />
+      <VerticalStackPanel Id="_panelChoices" HorizontalAlignment="Center" Spacing="8" />
+    </VerticalStackPanel>
+  </Panel>
+</Project>

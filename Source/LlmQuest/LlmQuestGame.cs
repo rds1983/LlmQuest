@@ -27,12 +27,14 @@ public class LlmQuestGame : Game
     private SpriteBatch _spriteBatch = null!;
     private Desktop _desktop = null!;
     private GameHud _hud = null!;
+    private DialogueScreen? _dialogueScreen;
     private AdventureState _state = null!;
     private LocationCatalog _catalog = null!;
     private Dictionary<string, Texture2D> _backgrounds = null!;
     private Location _location = null!;
     private Quest _quest = null!;
     private Dictionary<string, Item> _items = null!;
+    private Dictionary<string, Dialogue> _dialogues = null!;
     private InteractionEngine _interactions = null!;
     private Dictionary<string, Texture2D> _itemIcons = null!;
     private Texture2D _background = null!;
@@ -95,9 +97,17 @@ public class LlmQuestGame : Game
             throw new InvalidOperationException($"No quests found in '{questsDirectory}'.");
         }
 
-        GameDataValidator.Validate(locations, items, quests);
+        var dialoguesDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Dialogues");
+        var dialogues = DialogueLoader.LoadDirectory(dialoguesDirectory);
+        _dialogues = new Dictionary<string, Dialogue>(StringComparer.OrdinalIgnoreCase);
+        foreach (var dialogue in dialogues)
+        {
+            _dialogues[dialogue.Id] = dialogue;
+        }
+
+        GameDataValidator.Validate(locations, items, quests, dialogues);
         _quest = quests[0];
-        _interactions = new InteractionEngine(_items, goToLocation: TravelToLocation);
+        _interactions = new InteractionEngine(_items, goToLocation: TravelToLocation, startDialogue: StartDialogue);
 
         _itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in _items.Values)
@@ -131,7 +141,7 @@ public class LlmQuestGame : Game
 
     protected override void Update(GameTime gameTime)
     {
-        if (_flow.Mode == GameMode.Playing)
+        if (_flow.Mode == GameMode.Playing && _dialogueScreen is null)
         {
             var elapsedSeconds = gameTime.ElapsedGameTime.TotalSeconds;
             if (_movement.Update(elapsedSeconds) && _pendingArrivalHotspot is not null)
@@ -141,7 +151,7 @@ public class LlmQuestGame : Game
                 ExecuteInteraction(arrivedHotspot, Verb.Walk, selectedItem: null);
             }
 
-            if (_flow.Mode == GameMode.Playing)
+            if (_flow.Mode == GameMode.Playing && _dialogueScreen is null)
             {
                 var mouse = Mouse.GetState();
                 var mousePoint = new Point(mouse.X, mouse.Y);
@@ -198,7 +208,11 @@ public class LlmQuestGame : Game
 
         if (escapePressed)
         {
-            if (_flow.Mode == GameMode.Title)
+            if (_dialogueScreen is not null)
+            {
+                CloseDialogue();
+            }
+            else if (_flow.Mode == GameMode.Title)
             {
                 Exit();
             }
@@ -277,6 +291,37 @@ public class LlmQuestGame : Game
         }
         _assets.Unload();
         base.UnloadContent();
+    }
+
+    private void StartDialogue(string dialogueId)
+    {
+        if (!_dialogues.TryGetValue(dialogueId, out var dialogue))
+        {
+            throw new InvalidOperationException($"Cannot start unknown dialogue '{dialogueId}'.");
+        }
+
+        _hoveredHotspot = null;
+        _pendingArrivalHotspot = null;
+        _hud.SetHoverName(null);
+        var runner = new DialogueRunner(dialogue, _state, _interactions);
+        _dialogueScreen = new DialogueScreen(runner, CloseDialogue);
+        _desktop.Root = _dialogueScreen;
+    }
+
+    private void CloseDialogue()
+    {
+        if (_dialogueScreen is null)
+        {
+            return;
+        }
+
+        _dialogueScreen = null;
+        _desktop.Root = _hud;
+        if (_state.IsQuestCompleted && _flow.Mode == GameMode.Playing)
+        {
+            _flow.CompleteQuest();
+            ShowVictory();
+        }
     }
 
     private void TravelToLocation(string locationId)
