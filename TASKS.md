@@ -1,0 +1,89 @@
+# LLM Quest — Roadmap
+
+Task list for LLM Quest. Work the first unchecked task unless the developer directs otherwise. See `AGENTS.md` for the full workflow.
+
+Status: `[ ]` pending · `[x]` done (confirmed by the developer). Completed tasks are marked in place.
+
+## Phase 0 — Bootstrap
+
+Goal: a running game shell.
+
+- [ ] **001 — Scaffold solution and projects**
+  Create `Source/LlmQuest.slnx`, `Source/LlmQuest` (.NET 10, MonoGame DesktopGL, Myra), `Source/LlmQuest.Tests` (xUnit), and the asset folder skeleton (`Assets/Binary/*`, `Assets/Json/*`). `dotnet build` and `dotnet test` succeed.
+- [ ] **002 — Game window boots with Myra**
+  MonoGame window (1280x720, resizable) that opens, renders a blank Myra screen, and closes cleanly.
+
+## Phase 1 — First playable slice
+
+Goal: click through one small scene and win. Playability before breadth.
+
+- [ ] **101 — Render a location**
+  Show one background image scaled to fit the window. The location (background path) is loaded from JSON, with the loader unit-tested.
+- [ ] **102 — Verb bar, inventory bar, and narration box**
+  Myra UI: verb buttons (Walk, Look, Take, Use, Talk), inventory slots, and a Sierra-style narration text box at the bottom. Clicking a verb selects it.
+- [ ] **103 — Hotspots**
+  Clickable regions defined in JSON for the location. Hover highlight + name; clicking with a verb produces a response through the narration box.
+- [ ] **104 — Player character and walk-to**
+  Player sprite on screen. `Walk` + hotspot moves the player to the hotspot and triggers its arrival interaction.
+- [ ] **105 — Taking and using items**
+  `Take` puts an item into inventory; selecting an inventory item and clicking a hotspot uses it there.
+- [ ] **106 — First quest loop**
+  A tiny data-driven chain (e.g. look around → take an item → use it on a hotspot → win condition) ending in a victory screen with restart.
+- [ ] **107 — Game states and title screen**
+  Title → Playing → Victory state machine. Myra title screen with New Game / Quit; Esc returns to title or quits cleanly.
+
+## Phase 2 — Data-driven world and adventure systems
+
+Goal: content grows in JSON without engine changes.
+
+- [ ] **201 — Game data architecture and schema**
+  Decide and document how root `Data/` and `Source/LlmQuest/Assets/Json/` split responsibility. Define and validate JSON schemas for locations, hotspots, items, and quests, with unit tests.
+- [ ] **202 — Conditions and effects engine**
+  Declarative interaction rules: conditions (has item, flag, stat check) and effects (say, give/take item, set flag, play sound, go to location), fully unit-tested.
+- [ ] **203 — Multiple locations and navigation**
+  Exits/transitions between 3+ locations; location state (items taken, flags) persists while exploring.
+- [ ] **204 — Dialogue**
+  `Talk` opens NPC conversations with choice buttons, conditional branches, flag changes, and narration. Data-driven and tested.
+- [ ] **205 — Save and load**
+  Versioned JSON save of player, inventory, flags, and visited state; Continue/New Game in the title screen; tested round-trip.
+- [ ] **206 — Settings**
+  Window mode, music/SFX volume, persisted settings file.
+- [ ] **207 — Music, sound effects, and ambient audio**
+  Background music per location, SFX for interactions/pickups, volume respected. Assets in `Assets/Binary/` with licenses recorded in `Licenses/`.
+- [ ] **208 — Journal / quest log**
+  Myra panel listing active and completed objectives.
+
+## Phase 3 — Quest for Glory-style RPG mechanics
+
+- [ ] **301 — Character creation**
+  Name and archetype (Warrior/Mage/Rogue-style), starting stats/skills, persisted in saves.
+- [ ] **302 — Stats and skill checks**
+  Attributes/skills model and check resolution (random with modifiers); HUD showing HP and key stats.
+- [ ] **303 — Turn-based combat**
+  Encounter state: attack / spell / item / flee; monster stats from JSON; victory/defeat outcomes with rewards.
+- [ ] **304 — Monsters and encounters**
+  Bestiary data, location encounter triggers, XP and money rewards.
+- [ ] **305 — Spells and abilities**
+  Mana pool, learnable spells with exploration and combat effects.
+- [ ] **306 — Progression**
+  Experience/levels, skill improvement, character sheet UI.
+- [ ] **307 — Economy**
+  Coins, shop UI, buy/sell items.
+
+## Phase 4 — Content and polish
+
+- [ ] **401 — Mini adventure content pass**
+  3+ locations, NPCs, a multi-step quest, one combat encounter, and a real ending. Playable start to finish.
+- [ ] **402 — Art and audio polish**
+  Consistent generated/downloaded assets; attributions recorded in `Licenses/`.
+- [ ] **403 — UX polish**
+  Cursors, hover feedback, transitions, tooltips, and handling of missing/invalid data.
+- [ ] **404 — Full playtest and bugfix pass**
+  Complete walkthrough plus edge cases; fix findings; add regression tests.
+- [ ] **405 — CI and packaging**
+  GitHub Actions build/test workflow; publishable build; README run instructions verified.
+
+## Phase 5 — Exploratory (optional)
+
+- [ ] **501 — LLM-driven narration spike**
+  Evaluate optional LLM integration for dynamic descriptions/dialogue. Off the critical path; only pursue if the developer confirms.
