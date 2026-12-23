@@ -1,3 +1,6 @@
+using AssetManagementBase;
+using LlmQuest.Data;
+using LlmQuest.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -12,7 +15,10 @@ public class LlmQuestGame : Game
     public const int WindowHeight = 720;
 
     private readonly GraphicsDeviceManager _graphics;
+    private AssetManager _assets = null!;
+    private SpriteBatch _spriteBatch = null!;
     private Desktop _desktop = null!;
+    private Texture2D _background = null!;
 
     public LlmQuestGame()
     {
@@ -34,6 +40,20 @@ public class LlmQuestGame : Game
         base.LoadContent();
 
         MyraEnvironment.Game = this;
+
+        var assetsRoot = Path.Combine(AppContext.BaseDirectory, "Assets", "Binary");
+        _assets = AssetManager.CreateFileAssetManager(assetsRoot);
+        MyraAssets.DefaultAssetManager = _assets;
+
+        var locationsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Locations");
+        var locations = LocationLoader.LoadDirectory(locationsDirectory);
+        if (locations.Count == 0)
+        {
+            throw new InvalidOperationException($"No locations found in '{locationsDirectory}'.");
+        }
+
+        _background = _assets.LoadTexture2D(GraphicsDevice, locations[0].Background);
+        _spriteBatch = new SpriteBatch(GraphicsDevice);
         _desktop = new Desktop();
     }
 
@@ -50,14 +70,26 @@ public class LlmQuestGame : Game
     protected override void Draw(GameTime gameTime)
     {
         GraphicsDevice.Clear(Color.Black);
-        _desktop.Render();
 
+        var viewport = GraphicsDevice.Viewport;
+        var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
+        if (destination.Width > 0 && destination.Height > 0)
+        {
+            _spriteBatch.Begin(samplerState: SamplerState.LinearClamp);
+            _spriteBatch.Draw(_background, destination, Color.White);
+            _spriteBatch.End();
+        }
+
+        _desktop.Render();
         base.Draw(gameTime);
     }
 
     protected override void UnloadContent()
     {
         _desktop.Dispose();
+        _spriteBatch.Dispose();
+        _background.Dispose();
+        _assets.Unload();
         base.UnloadContent();
     }
 

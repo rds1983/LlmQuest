@@ -17,10 +17,10 @@ Goal: a running game shell.
 
 Goal: click through one small scene and win. Playability before breadth.
 
-- [ ] **101 — Render a location**
+- [x] **101 — Render a location**
   Add a generated background image for one location, load the location from `Assets/Json/Locations/*.json` (background path resolved against `Assets/Binary/`), and fit the background to the window preserving aspect ratio. Cover the loader and fit math with unit tests. Capture the first README screenshot.
 - [ ] **102 — Verb bar, inventory bar, and narration box**
-  Myra UI: verb buttons (Walk, Look, Take, Use, Talk), inventory slots, and a Sierra-style narration text box at the bottom. Clicking a verb selects it.
+  Introduce a Myra stylesheet and font (follow `Documentation/MyraReference.md`; record assets/licenses in `Licenses/Assets.md`), and use `.xmmp` forms via `myra-export` if practical. Build the bottom UI: verb buttons (Walk, Look, Take, Use, Talk), inventory slots, and a Sierra-style narration text box. Clicking a verb selects it; keep selection state unit-tested.
 - [ ] **103 — Hotspots**
   Clickable regions defined in JSON for the location. Hover highlight + name; clicking with a verb produces a response through the narration box.
 - [ ] **104 — Player character and walk-to**
@@ -30,7 +30,7 @@ Goal: click through one small scene and win. Playability before breadth.
 - [ ] **106 — First quest loop**
   A tiny data-driven chain (e.g. look around → take an item → use it on a hotspot → win condition) ending in a victory screen with restart.
 - [ ] **107 — Game states and title screen**
-  Title → Playing → Victory state machine. Myra title screen with New Game / Quit; Esc returns to title or quits cleanly.
+  Title → Playing → Victory state machine. Myra title screen with New Game / Quit using the MainMenu pattern in `Documentation/MyraReference.md`; Esc returns to title or quits cleanly.
 
 ## Phase 2 — Data-driven world and adventure systems
 
@@ -45,9 +45,9 @@ Goal: content grows in JSON without engine changes.
 - [ ] **204 — Dialogue**
   `Talk` opens NPC conversations with choice buttons, conditional branches, flag changes, and narration. Data-driven and tested.
 - [ ] **205 — Save and load**
-  Versioned JSON save of player, inventory, flags, and visited state; Continue/New Game in the title screen; tested round-trip.
+  Versioned JSON save of player, inventory, flags, and visited state; Continue/New Game in the title screen; tested round-trip. Follow the `SaveStore` / `SaveSelectScreen` / `SaveNameScreen` patterns in `Documentation/MyraReference.md`.
 - [ ] **206 — Settings**
-  Window mode, music/SFX volume, persisted settings file.
+  Window mode, music/SFX volume, persisted settings file. Reuse the dialogs/settings patterns in `Documentation/MyraReference.md`.
 - [ ] **207 — Music, sound effects, and ambient audio**
   Background music per location, SFX for interactions/pickups, volume respected. Assets in `Assets/Binary/` with licenses recorded in `Licenses/`.
 - [ ] **208 — Journal / quest log**

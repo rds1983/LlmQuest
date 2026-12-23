@@ -21,15 +21,15 @@ dotnet test Source/LlmQuest.slnx
 
 ## Screenshots
 
-Screenshots of the current version will be added once the game renders its first scene (task 101).
+![Village Square](Documentation/images/village-square.png)
 
 ## Code Metrics
 
 | Project | Size | LOC |
 | --- | ---: | ---: |
-| LlmQuest | 2,826 B | 99 |
-| LlmQuest.Tests | 898 B | 29 |
-| **Total** | **3,724 B** | **128** |
+| LlmQuest | 8,699 B | 261 |
+| LlmQuest.Tests | 6,477 B | 170 |
+| **Total** | **15,176 B** | **431** |
 
 Counts hand-written source/text files only (excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
 
