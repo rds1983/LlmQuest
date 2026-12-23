@@ -13,7 +13,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Assets/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets/Binary/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets/Json/**/*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -19,10 +19,10 @@ Goal: click through one small scene and win. Playability before breadth.
 
 - [x] **101 — Render a location**
   Add a generated background image for one location, load the location from `Assets/Json/Locations/*.json` (background path resolved against `Assets/Binary/`), and fit the background to the window preserving aspect ratio. Cover the loader and fit math with unit tests. Capture the first README screenshot.
-- [ ] **102 — Verb bar, inventory bar, and narration box**
+- [x] **102 — Verb bar, inventory bar, and narration box**
   Introduce a Myra stylesheet and font (follow `Documentation/MyraReference.md`; record assets/licenses in `Licenses/Assets.md`), and use `.xmmp` forms via `myra-export` if practical. Build the bottom UI: verb buttons (Walk, Look, Take, Use, Talk), inventory slots, and a Sierra-style narration text box. Clicking a verb selects it; keep selection state unit-tested.
 - [ ] **103 — Hotspots**
-  Clickable regions defined in JSON for the location. Hover highlight + name; clicking with a verb produces a response through the narration box.
+  Extend location JSON with hotspots (`id`, `name`, background-pixel bounds, responses per verb with a fallback). Hover shows a highlight + hotspot name; map mouse coordinates through the background fit transform (including letterbox bars) and cover hit-testing with unit tests. Clicking a hotspot with a selected verb writes its response through the narration box; clicks over the HUD or with no verb selected do not trigger hotspot actions.
 - [ ] **104 — Player character and walk-to**
   Player sprite on screen. `Walk` + hotspot moves the player to the hotspot and triggers its arrival interaction.
 - [ ] **105 — Taking and using items**

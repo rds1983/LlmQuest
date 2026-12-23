@@ -1,11 +1,14 @@
 using AssetManagementBase;
 using LlmQuest.Data;
+using LlmQuest.Model;
 using LlmQuest.Rendering;
+using LlmQuest.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Myra;
 using Myra.Graphics2D.UI;
+using Myra.Graphics2D.UI.Styles;
 
 namespace LlmQuest;
 
@@ -18,6 +21,7 @@ public class LlmQuestGame : Game
     private AssetManager _assets = null!;
     private SpriteBatch _spriteBatch = null!;
     private Desktop _desktop = null!;
+    private AdventureState _state = null!;
     private Texture2D _background = null!;
 
     public LlmQuestGame()
@@ -44,6 +48,7 @@ public class LlmQuestGame : Game
         var assetsRoot = Path.Combine(AppContext.BaseDirectory, "Assets", "Binary");
         _assets = AssetManager.CreateFileAssetManager(assetsRoot);
         MyraAssets.DefaultAssetManager = _assets;
+        Stylesheet.Current = _assets.LoadStylesheet("UI/styles.xmms");
 
         var locationsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Locations");
         var locations = LocationLoader.LoadDirectory(locationsDirectory);
@@ -52,9 +57,13 @@ public class LlmQuestGame : Game
             throw new InvalidOperationException($"No locations found in '{locationsDirectory}'.");
         }
 
-        _background = _assets.LoadTexture2D(GraphicsDevice, locations[0].Background);
+        var location = locations[0];
+        _background = _assets.LoadTexture2D(GraphicsDevice, location.Background);
+        _state = new AdventureState();
+        _state.Say(location.Name);
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _desktop = new Desktop();
+        _desktop.Root = new GameHud(_state);
     }
 
     protected override void Update(GameTime gameTime)

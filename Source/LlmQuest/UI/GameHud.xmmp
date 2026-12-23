@@ -1,0 +1,38 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="GameHud" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel>
+    <Panel Id="_panelBottom" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Background="#1E2235F0" Padding="10, 8">
+      <VerticalStackPanel HorizontalAlignment="Stretch" Spacing="6">
+        <HorizontalStackPanel HorizontalAlignment="Stretch" Spacing="8">
+          <Button Id="_buttonWalk">
+            <Label Text="Walk" />
+          </Button>
+          <Button Id="_buttonLook">
+            <Label Text="Look" />
+          </Button>
+          <Button Id="_buttonTake">
+            <Label Text="Take" />
+          </Button>
+          <Button Id="_buttonUse">
+            <Label Text="Use" />
+          </Button>
+          <Button Id="_buttonTalk">
+            <Label Text="Talk" />
+          </Button>
+          <Label Text="Inventory" VerticalAlignment="Center" Padding="16, 0, 0, 0" />
+          <HorizontalStackPanel Id="_panelInventory" Spacing="4" VerticalAlignment="Center">
+            <Panel Background="#2B3148" Width="44" Height="44" />
+            <Panel Background="#2B3148" Width="44" Height="44" />
+            <Panel Background="#2B3148" Width="44" Height="44" />
+            <Panel Background="#2B3148" Width="44" Height="44" />
+            <Panel Background="#2B3148" Width="44" Height="44" />
+            <Panel Background="#2B3148" Width="44" Height="44" />
+          </HorizontalStackPanel>
+        </HorizontalStackPanel>
+        <Panel Id="_narrationBox" HorizontalAlignment="Stretch" Background="#111420" Padding="12, 10" Height="88">
+          <Label Id="_labelNarration" HorizontalAlignment="Stretch" VerticalAlignment="Top" Wrap="true" />
+        </Panel>
+      </VerticalStackPanel>
+    </Panel>
+  </Panel>
+</Project>

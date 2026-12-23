@@ -12,3 +12,7 @@ Every asset used in LLM Quest (art, audio, fonts, etc.) must have an entry in th
 | --- | --- | --- | --- | --- | --- |
 | `Binary/Images/village-square.png` | Image | Generated | LLM Quest contributors | MIT | 1600×900 village square background generated for task 101. |
 | `Documentation/images/village-square.png` | Screenshot | Generated | LLM Quest contributors | MIT | Gameplay screenshot captured from the running build for `README.md`; refresh after notable visual changes. |
+| `Binary/Fonts/VT323-Regular.ttf` | Font | Downloaded | VT323 Project Authors (Peter Hull) | SIL Open Font License 1.1 | Pixel-style UI font from Google Fonts (`https://github.com/google/fonts/tree/main/ofl/vt323`). Full license text: `Licenses/Texts/VT323-OFL.txt`. |
+| `Source/Images/UI/*.png` | Image (atlas source) | Generated | Pathfinder Quest contributors | MIT | Ten pixel-art UI source images (9-slice button/panel/textfield/select, checkbox, cursor, selection) copied from the PathfinderQuest reference project. |
+| `Binary/Atlases/UI/ui-atlas.png` + `.xmat` | Image (generated atlas) | Generated | LLM Quest contributors | MIT | Packed from `Source/Images/UI/*.png` with `myratexpack` (256×128, padding 1) for the Myra stylesheet. |
+| `Binary/UI/styles.xmms` | Stylesheet | Generated | Pathfinder Quest / LLM Quest contributors | MIT | Myra UI stylesheet (colors, fonts, and 9-slice regions), adapted from the PathfinderQuest reference project. |

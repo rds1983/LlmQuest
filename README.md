@@ -27,11 +27,11 @@ dotnet test Source/LlmQuest.slnx
 
 | Project | Size | LOC |
 | --- | ---: | ---: |
-| LlmQuest | 8,699 B | 261 |
-| LlmQuest.Tests | 6,477 B | 170 |
-| **Total** | **15,176 B** | **431** |
+| LlmQuest | 21,314 B | 592 |
+| LlmQuest.Tests | 8,556 B | 237 |
+| **Total** | **29,870 B** | **829** |
 
-Counts hand-written source/text files only (excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
+Counts source/data files in project directories (`.cs`, `.csproj`, `.xmmp`, `.xmms`, `.json`; excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
 
 ## Project Structure
 

@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas Image="ui-atlas.png">
+  <NinePatchRegion Id="button-down" Left="1" Top="1" Width="24" Height="24" NinePatchLeft="8" NinePatchTop="8" NinePatchRight="8" NinePatchBottom="8" />
+  <NinePatchRegion Id="button-over" Left="27" Top="1" Width="24" Height="24" NinePatchLeft="8" NinePatchTop="8" NinePatchRight="8" NinePatchBottom="8" />
+  <NinePatchRegion Id="button" Left="53" Top="1" Width="24" Height="24" NinePatchLeft="8" NinePatchTop="8" NinePatchRight="8" NinePatchBottom="8" />
+  <TextureRegion Id="checkbox-checked" Left="79" Top="1" Width="24" Height="24" />
+  <TextureRegion Id="checkbox" Left="105" Top="1" Width="24" Height="24" />
+  <TextureRegion Id="cursor" Left="131" Top="1" Width="2" Height="24" />
+  <NinePatchRegion Id="panel" Left="135" Top="1" Width="24" Height="24" NinePatchLeft="8" NinePatchTop="8" NinePatchRight="8" NinePatchBottom="8" />
+  <NinePatchRegion Id="select" Left="161" Top="1" Width="24" Height="24" NinePatchLeft="8" NinePatchTop="8" NinePatchRight="8" NinePatchBottom="8" />
+  <TextureRegion Id="selection" Left="187" Top="1" Width="8" Height="8" />
+  <NinePatchRegion Id="textfield" Left="197" Top="1" Width="24" Height="24" NinePatchLeft="6" NinePatchTop="6" NinePatchRight="6" NinePatchBottom="6" />
+</TextureAtlas>
