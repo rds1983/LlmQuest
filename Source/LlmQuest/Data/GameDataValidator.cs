@@ -8,7 +8,8 @@ public static class GameDataValidator
 		IReadOnlyList<Location> locations,
 		IReadOnlyCollection<Item> items,
 		IReadOnlyList<Quest> quests,
-		IReadOnlyList<Dialogue>? dialogues = null)
+		IReadOnlyList<Dialogue>? dialogues = null,
+		AudioCatalog? audio = null)
 	{
 		ArgumentNullException.ThrowIfNull(locations);
 		ArgumentNullException.ThrowIfNull(items);
@@ -22,12 +23,18 @@ public static class GameDataValidator
 
 		foreach (var location in locations)
 		{
+			if (audio is not null && !string.IsNullOrWhiteSpace(location.Music) && !audio.HasMusic(location.Music))
+			{
+				throw new InvalidDataException(
+					$"Location '{location.Id}' references unknown music '{location.Music}'.");
+			}
+
 			foreach (var hotspot in location.Hotspots)
 			{
 				var context = $"Hotspot '{hotspot.Id}'";
 				foreach (var rule in hotspot.Interactions)
 				{
-					ValidateRuleReferences(rule, context, itemIds, questIds, locationIds, dialogueIds);
+					ValidateRuleReferences(rule, context, itemIds, questIds, locationIds, dialogueIds, audio);
 				}
 			}
 		}
@@ -40,12 +47,20 @@ public static class GameDataValidator
 
 				foreach (var effect in node.Effects)
 				{
-					ValidateEffectReferences(effect, nodeContext, itemIds, questIds, locationIds, dialogueIds);
+					ValidateEffectReferences(effect, nodeContext, itemIds, questIds, locationIds, dialogueIds, audio);
 				}
 
 				foreach (var choice in node.Choices)
 				{
-					ValidateRuleReferences(choice.Conditions, choice.Effects, $"{nodeContext} choice", itemIds, questIds, locationIds, dialogueIds);
+					ValidateRuleReferences(
+						choice.Conditions,
+						choice.Effects,
+						$"{nodeContext} choice",
+						itemIds,
+						questIds,
+						locationIds,
+						dialogueIds,
+						audio);
 				}
 			}
 		}
@@ -57,9 +72,10 @@ public static class GameDataValidator
 		IReadOnlySet<string> itemIds,
 		IReadOnlySet<string> questIds,
 		IReadOnlySet<string> locationIds,
-		IReadOnlySet<string> dialogueIds)
+		IReadOnlySet<string> dialogueIds,
+		AudioCatalog? audio)
 	{
-		ValidateRuleReferences(rule.Conditions, rule.Effects, context, itemIds, questIds, locationIds, dialogueIds);
+		ValidateRuleReferences(rule.Conditions, rule.Effects, context, itemIds, questIds, locationIds, dialogueIds, audio);
 	}
 
 	private static void ValidateRuleReferences(
@@ -69,7 +85,8 @@ public static class GameDataValidator
 		IReadOnlySet<string> itemIds,
 		IReadOnlySet<string> questIds,
 		IReadOnlySet<string> locationIds,
-		IReadOnlySet<string> dialogueIds)
+		IReadOnlySet<string> dialogueIds,
+		AudioCatalog? audio)
 	{
 		foreach (var condition in conditions)
 		{
@@ -83,7 +100,7 @@ public static class GameDataValidator
 
 		foreach (var effect in effects)
 		{
-			ValidateEffectReferences(effect, context, itemIds, questIds, locationIds, dialogueIds);
+			ValidateEffectReferences(effect, context, itemIds, questIds, locationIds, dialogueIds, audio);
 		}
 	}
 
@@ -93,7 +110,8 @@ public static class GameDataValidator
 		IReadOnlySet<string> itemIds,
 		IReadOnlySet<string> questIds,
 		IReadOnlySet<string> locationIds,
-		IReadOnlySet<string> dialogueIds)
+		IReadOnlySet<string> dialogueIds,
+		AudioCatalog? audio)
 	{
 		switch (effect.Type)
 		{
@@ -127,6 +145,14 @@ public static class GameDataValidator
 				{
 					throw new InvalidDataException(
 						$"{context} effect references unknown dialogue '{effect.DialogueId}'.");
+				}
+				break;
+
+			case EffectKind.PlaySound:
+				if (audio is not null && !audio.HasSound(effect.SoundId))
+				{
+					throw new InvalidDataException(
+						$"{context} effect references unknown sound '{effect.SoundId}'.");
 				}
 				break;
 		}

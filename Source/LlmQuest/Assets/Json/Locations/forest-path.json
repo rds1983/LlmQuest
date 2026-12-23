@@ -2,6 +2,7 @@
   "id": "forest-path",
   "name": "Forest Path",
   "background": "Images/forest-path.png",
+  "music": "Music/forest-path.wav",
   "startX": 800,
   "startY": 660,
   "hotspots": [
@@ -53,6 +54,7 @@
           ],
           "effects": [
             { "type": "say", "text": "You fit the brass key into the latch and slip inside the cottage." },
+            { "type": "playSound", "soundId": "door-unlock" },
             { "type": "setFlag", "flagId": "cottage-unlocked" },
             { "type": "goToLocation", "locationId": "cottage-interior" }
           ]

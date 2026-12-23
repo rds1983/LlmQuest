@@ -1,4 +1,5 @@
 using AssetManagementBase;
+using LlmQuest.Audio;
 using LlmQuest.Data;
 using LlmQuest.Model;
 using LlmQuest.Rendering;
@@ -18,11 +19,14 @@ public class LlmQuestGame : Game
 	public const int WindowHeight = 720;
 
 	private const string HeroTexturePath = "Images/hero.png";
+	private const string TitleMusicPath = "Music/title.wav";
 	private const string StartingLocationId = "village-square";
 	private const float WalkAreaBottom = 660f;
 
 	private readonly GraphicsDeviceManager _graphics;
 	private readonly GameFlow _flow = new();
+	private readonly TextWriter? _audioLog;
+	private AudioManager? _audio;
 	private AssetManager _assets = null!;
 	private SpriteBatch _spriteBatch = null!;
 	private Desktop _desktop = null!;
@@ -56,8 +60,9 @@ public class LlmQuestGame : Game
 	private MouseState _previousMouseState;
 	private KeyboardState _previousKeyboardState;
 
-	public LlmQuestGame()
+	public LlmQuestGame(TextWriter? audioLog = null)
 	{
+		_audioLog = audioLog;
 		_settingsStore = new SettingsStore(Path.Combine(AppContext.BaseDirectory, "settings.json"));
 		_settings = _settingsStore.Load();
 
@@ -87,9 +92,11 @@ public class LlmQuestGame : Game
 		MyraEnvironment.Game = this;
 
 		var assetsRoot = Path.Combine(AppContext.BaseDirectory, "Assets", "Binary");
+		var audioCatalog = AudioCatalog.Scan(assetsRoot);
 		_assets = AssetManager.CreateFileAssetManager(assetsRoot);
 		MyraAssets.DefaultAssetManager = _assets;
 		Stylesheet.Current = _assets.LoadStylesheet("UI/styles.xmms");
+		_audio = new AudioManager(new MonoGameAudioBackend(_assets, _audioLog), _settings);
 
 		var locationsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Locations");
 		var locations = LocationLoader.LoadDirectory(locationsDirectory);
@@ -129,9 +136,13 @@ public class LlmQuestGame : Game
 			_quests[quest.Id] = quest;
 		}
 
-		GameDataValidator.Validate(locations, items, quests, dialogues);
+		GameDataValidator.Validate(locations, items, quests, dialogues, audioCatalog);
 		_quest = quests[0];
-		_interactions = new InteractionEngine(_items, goToLocation: TravelToLocation, startDialogue: StartDialogue);
+		_interactions = new InteractionEngine(
+			_items,
+			playSound: PlaySound,
+			goToLocation: TravelToLocation,
+			startDialogue: StartDialogue);
 		_saveStore = new SaveStore(Path.Combine(AppContext.BaseDirectory, "Saves"));
 
 		_itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
@@ -318,6 +329,8 @@ public class LlmQuestGame : Game
 
 	protected override void UnloadContent()
 	{
+		_audio?.Dispose();
+		_audio = null;
 		_desktop.Dispose();
 		_spriteBatch.Dispose();
 		_pixel.Dispose();
@@ -332,6 +345,16 @@ public class LlmQuestGame : Game
 		}
 		_assets.Unload();
 		base.UnloadContent();
+	}
+
+	private void PlaySound(string soundId)
+	{
+		_audio?.PlaySound(soundId);
+	}
+
+	private void PlayLocationMusic(Location location)
+	{
+		_audio?.PlayMusic(location.Music);
 	}
 
 	private void StartDialogue(string dialogueId)
@@ -379,6 +402,7 @@ public class LlmQuestGame : Game
 		_pendingArrivalHotspot = null;
 		_flipHero = false;
 		_hud.SetHoverName(null);
+		PlayLocationMusic(_location);
 	}
 
 	private void ExecuteInteraction(Hotspot hotspot, Verb? verb, Item? selectedItem)
@@ -407,6 +431,7 @@ public class LlmQuestGame : Game
 	private void ShowTitle()
 	{
 		ClearModals();
+		_audio?.PlayMusic(TitleMusicPath);
 		var hasSaves = _saveStore.GetLatestReadable() is not null;
 		_desktop.Root = new TitleScreen(
 			hasSaves,
@@ -453,6 +478,7 @@ public class LlmQuestGame : Game
 	private void ApplySettings(GameSettings settings)
 	{
 		_settings = settings;
+		_audio?.ApplySettings(settings);
 		ApplyDisplayMode(settings.Fullscreen);
 		_settingsStore.Save(settings);
 	}
@@ -608,6 +634,7 @@ public class LlmQuestGame : Game
 		_location = _catalog.Get(save.LocationId);
 		_background = _backgrounds[_location.Id];
 		_movement = new PlayerMovement(new Vector2(save.HeroX, save.HeroY));
+		PlayLocationMusic(_location);
 		_hoveredHotspot = null;
 		_pendingArrivalHotspot = null;
 		_flipHero = false;
@@ -653,6 +680,7 @@ public class LlmQuestGame : Game
 		_quest = _quests.Values.First();
 		_location = _catalog.Get(StartingLocationId);
 		_background = _backgrounds[_location.Id];
+		PlayLocationMusic(_location);
 		_state.Say(_location.Name);
 		_movement = new PlayerMovement(_location.GetStartPosition(_background.Width, _background.Height));
 		_hoveredHotspot = null;
@@ -680,6 +708,7 @@ public class LlmQuestGame : Game
 	private void ShowVictory()
 	{
 		ClearModals();
+		_audio?.StopMusic();
 		_hoveredHotspot = null;
 		_pendingArrivalHotspot = null;
 		_hud.SetHoverName(null);

@@ -11,24 +11,24 @@ All schemas are strict (`additionalProperties: false`), require non-empty string
 
 ## Categories
 
-- `Assets/Json/Locations/` — one location per file: `id`, `name`, `background` (path relative to `Assets/Binary`), optional `startX`/`startY` (hero spawn in background pixels; both or neither, non-negative), optional `hotspots` array. Each hotspot: `id`, `name`, background-pixel bounds (`x`, `y`, `width`, `height`), optional `interactions` rules.
+- `Assets/Json/Locations/` — one location per file: `id`, `name`, `background` (path relative to `Assets/Binary`), optional `music` (WAV path relative to `Assets/Binary`), optional `startX`/`startY` (hero spawn in background pixels; both or neither, non-negative), optional `hotspots` array. Each hotspot: `id`, `name`, background-pixel bounds (`x`, `y`, `width`, `height`), optional `interactions` rules.
   - A rule has ordered `conditions` (at least one; all must match) and ordered `effects` (at least one; applied in order).
   - Condition types: `verb` (`verb`: `walk`/`look`/`take`/`use`/`talk`), `selectedItem` (`itemId`), `hasItem` (`itemId`), `flag` (`flagId`, optional `value` default `true`).
-  - Effect types: `say` (`text`), `giveItem` / `takeItem` (`itemId`), `setFlag` / `clearFlag` (`flagId`), `completeQuest` (`questId`), `goToLocation` (`locationId`), `playSound` (`soundId`, hook for task 207), `startDialogue` (`dialogueId`).
+  - Effect types: `say` (`text`), `giveItem` / `takeItem` (`itemId`), `setFlag` / `clearFlag` (`flagId`), `completeQuest` (`questId`), `goToLocation` (`locationId`), `playSound` (`soundId`, mapped to `Sounds/<soundId>.wav`), `startDialogue` (`dialogueId`).
   - Rules are evaluated in order; the first matching rule runs. If none match, the fallback narration is `"Nothing happens."`, or `"The {Item} doesn't work on the {Hotspot}."` when an inventory item is selected.
 - `Assets/Json/Dialogues/` — one conversation per file: `id`, `start` (entry node id), and `nodes` array. Each node has `id`, `speaker`, `text`, optional `next`, optional `effects` (applied when the node is entered), and optional `choices`. A node must define `next` or at least one choice. Each choice has `text`, optional `next` (null = end), optional `conditions` (using the same rule conditions), and optional `effects` (applied before navigating). Node ids and all `start`/`next` references are validated; `startDialogue` effects are not allowed inside dialogues. At runtime, choices whose conditions fail are hidden, linear nodes show Continue/Leave, and node/choice effects apply through the same `InteractionEngine` (`AdventureState` flags/items/quests).
 - `Assets/Json/Items/` — one item per file: `id`, `name`, optional `description`, optional `icon` (path relative to `Assets/Binary`).
 - `Assets/Json/Quests/` — one quest per file: `id`, `name`, `victoryText`, optional `description`. Quest completion happens through a `completeQuest` rule effect.
 
-Runtime user state lives outside `Assets/Json`: save files go under `<app>/Saves/` and settings in `<app>/settings.json` (see [Architecture.md](Architecture.md) sections "Save Games" and "Settings").
+Runtime user state lives outside `Assets/Json`: save files go under `<app>/Saves/`, settings in `<app>/settings.json`, and audio assets in `<app>/Assets/Binary/Music` and `Sounds` (see [Architecture.md](Architecture.md) sections "Save Games", "Settings", and "Audio").
 
 See [Architecture.md](Architecture.md) for the full model/runtime description.
 
 ## Loading and Validation
 
 1. **Category loaders** (`LocationLoader`, `ItemLoader`, `QuestLoader`, `DialogueLoader` in `LlmQuest.Data`) read every `*.json` in a category directory in file-path order, accept comments/trailing commas/case-insensitive names, reject duplicate ids and missing required fields, and validate each rule's per-kind condition/effect fields via the shared `RuleValidator`. Failures throw `InvalidDataException` with file path context.
-2. **Cross-reference validation** runs through `GameDataValidator.Validate(locations, items, quests, dialogues)`: condition item ids, `giveItem`/`takeItem` item ids, `completeQuest` quest ids, `goToLocation` location ids, and `startDialogue` dialogue ids (and dialogue node/choice effect/condition references) must exist in the loaded data. `LlmQuestGame.LoadContent` calls it at startup.
-3. **Schema validation** is covered by `SchemaValidationTests` using `JsonSchema.Net`: every shipped content file is validated against its category schema (and every hotspot against `hotspot.schema.json`), plus negative schema tests. Test builds copy `Data/Schemas` and `Assets/Json` into `TestData/` via `LlmQuest.Tests.csproj` content links.
+2. **Cross-reference validation** runs through `GameDataValidator.Validate(locations, items, quests, dialogues, audioCatalog)`: condition item ids, `giveItem`/`takeItem` item ids, `completeQuest` quest ids, `goToLocation` location ids, and `startDialogue` dialogue ids (and dialogue node/choice effect/condition references) must exist in the loaded data; when an `AudioCatalog` is supplied, location `music` paths and `playSound` sound ids must exist too. `LlmQuestGame.LoadContent` calls it at startup.
+3. **Schema validation** is covered by `SchemaValidationTests` using `JsonSchema.Net`: every shipped content file is validated against its category schema (and every hotspot against `hotspot.schema.json`), plus negative schema tests. Test builds copy `Data/Schemas`, `Assets/Json`, and WAV audio into `TestData/` via `LlmQuest.Tests.csproj` content links.
 
 ## Adding a Data Category
 

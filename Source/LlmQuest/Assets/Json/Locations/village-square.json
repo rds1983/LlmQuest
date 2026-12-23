@@ -2,6 +2,7 @@
   "id": "village-square",
   "name": "Village Square",
   "background": "Images/village-square.png",
+  "music": "Music/village-square.wav",
   "startX": 800,
   "startY": 660,
   "hotspots": [
@@ -70,6 +71,7 @@
           ],
           "effects": [
             { "type": "say", "text": "You reach into the bucket and fish out a small brass key." },
+            { "type": "playSound", "soundId": "pickup" },
             { "type": "giveItem", "itemId": "brass-key" },
             { "type": "setFlag", "flagId": "village-square.well.taken" }
           ]
@@ -200,6 +202,7 @@
           ],
           "effects": [
             { "type": "say", "text": "The brass key turns in the cottage lock with a soft click. The door swings open!" },
+            { "type": "playSound", "soundId": "door-unlock" },
             { "type": "completeQuest", "questId": "village-key" },
             { "type": "setFlag", "flagId": "cottage-unlocked" },
             { "type": "goToLocation", "locationId": "cottage-interior" }

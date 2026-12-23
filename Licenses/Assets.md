@@ -15,6 +15,13 @@ Every asset used in LLM Quest (art, audio, fonts, etc.) must have an entry in th
 | `Binary/Images/cottage-interior.png` | Image | Generated | LLM Quest contributors | MIT | 1600×900 cottage interior background generated for task 203. |
 | `Binary/Images/hero.png` | Image | Generated | LLM Quest contributors | MIT | 96×140 transparent player sprite generated for task 104. |
 | `Binary/Images/Items/brass-key.png` | Image | Generated | LLM Quest contributors | MIT | 40×40 transparent inventory icon for the Brass Key generated for task 105. |
+| `Binary/Music/title.wav` | Audio (WAV) | Generated | LLM Quest contributors | MIT | 8 s looping title theme synthesized procedurally for task 207 (22050 Hz mono 16-bit PCM). |
+| `Binary/Music/village-square.wav` | Audio (WAV) | Generated | LLM Quest contributors | MIT | 8 s looping Village Square music synthesized procedurally for task 207 (22050 Hz mono 16-bit PCM). |
+| `Binary/Music/forest-path.wav` | Audio (WAV) | Generated | LLM Quest contributors | MIT | 8 s looping Forest Path ambient music synthesized procedurally for task 207 (22050 Hz mono 16-bit PCM). |
+| `Binary/Music/cottage-interior.wav` | Audio (WAV) | Generated | LLM Quest contributors | MIT | 8 s looping cottage music synthesized procedurally for task 207 (22050 Hz mono 16-bit PCM). |
+| `Binary/Sounds/pickup.wav` | Audio (WAV) | Generated | LLM Quest contributors | MIT | Short item-pickup chime synthesized procedurally for task 207. |
+| `Binary/Sounds/door-unlock.wav` | Audio (WAV) | Generated | LLM Quest contributors | MIT | Short door-unlock thunk/click/chime synthesized procedurally for task 207. |
+| `Binary/Sounds/fire-pop.wav` | Audio (WAV) | Generated | LLM Quest contributors | MIT | Short fireplace crackle/pop synthesized procedurally for task 207. |
 | `Documentation/images/title.png` | Screenshot | Generated | LLM Quest contributors | MIT | Title screen screenshot captured from the running build for `README.md`; refresh after notable visual changes. |
 | `Documentation/images/dialogue.png` | Screenshot | Generated | LLM Quest contributors | MIT | Gameplay screenshot (Hearth Spirit dialogue) captured from the running build for `README.md`; refresh after notable visual changes. |
 | `Binary/Fonts/VT323-Regular.ttf` | Font | Downloaded | VT323 Project Authors (Peter Hull) | SIL Open Font License 1.1 | Pixel-style UI font from Google Fonts (`https://github.com/google/fonts/tree/main/ofl/vt323`). Full license text: `Licenses/Texts/VT323-OFL.txt`. |

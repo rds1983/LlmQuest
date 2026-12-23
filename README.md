@@ -19,6 +19,12 @@ dotnet run --project Source/LlmQuest
 dotnet test Source/LlmQuest.slnx
 ```
 
+Record audio events (music playback/volume changes, SFX triggers) for debugging:
+
+```sh
+dotnet run --project Source/LlmQuest -- --audio-log audio.log
+```
+
 ## Screenshots
 
 ![Title screen](Documentation/images/title.png)
@@ -28,9 +34,9 @@ dotnet test Source/LlmQuest.slnx
 
 | Project | Size | LOC |
 | --- | ---: | ---: |
-| LlmQuest | 149,194 B | 4,729 |
-| LlmQuest.Tests | 123,266 B | 3,591 |
-| **Total** | **272,460 B** | **8,320** |
+| LlmQuest | 158,374 B | 5,049 |
+| LlmQuest.Tests | 136,590 B | 3,969 |
+| **Total** | **294,964 B** | **9,018** |
 
 Counts source/data files in project directories (`.cs`, `.csproj`, `.xmmp`, `.xmms`, `.json`; excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
 

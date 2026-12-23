@@ -307,6 +307,109 @@ public class GameDataValidatorTests
 	}
 
 	[Fact]
+	public void Validate_LocationMusicKnown_DoesNotThrow()
+	{
+		var location = MakeLocationWithAudio("village", "Music/village-square.wav");
+
+		GameDataValidator.Validate(
+			new[] { location },
+			new[] { MakeItem() },
+			new[] { MakeQuest() },
+			Array.Empty<Dialogue>(),
+			MakeAudioCatalog());
+	}
+
+	[Fact]
+	public void Validate_LocationMusicUnknown_ThrowsInvalidDataException()
+	{
+		var location = MakeLocationWithAudio("village", "Music/missing.wav");
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			GameDataValidator.Validate(
+				new[] { location },
+				new[] { MakeItem() },
+				new[] { MakeQuest() },
+				Array.Empty<Dialogue>(),
+				MakeAudioCatalog()));
+
+		Assert.Contains("missing.wav", ex.Message);
+	}
+
+	[Fact]
+	public void Validate_PlaySoundKnown_DoesNotThrow()
+	{
+		var location = MakeLocationWithAudio(
+			"village",
+			null,
+			MakeHotspot(
+				"well",
+				MakeRule(
+					new RuleCondition[] { VerbCondition(Verb.Take) },
+					new RuleEffect[] { PlaySoundEffect("pickup") })));
+
+		GameDataValidator.Validate(
+			new[] { location },
+			new[] { MakeItem() },
+			new[] { MakeQuest() },
+			Array.Empty<Dialogue>(),
+			MakeAudioCatalog());
+	}
+
+	[Fact]
+	public void Validate_PlaySoundUnknown_ThrowsInvalidDataException()
+	{
+		var location = MakeLocationWithAudio(
+			"village",
+			null,
+			MakeHotspot(
+				"well",
+				MakeRule(
+					new RuleCondition[] { VerbCondition(Verb.Take) },
+					new RuleEffect[] { PlaySoundEffect("missing-sound") })));
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			GameDataValidator.Validate(
+				new[] { location },
+				new[] { MakeItem() },
+				new[] { MakeQuest() },
+				Array.Empty<Dialogue>(),
+				MakeAudioCatalog()));
+
+		Assert.Contains("missing-sound", ex.Message);
+	}
+
+	[Fact]
+	public void Validate_DialogueNodePlaySoundUnknown_ThrowsInvalidDataException()
+	{
+		var dialogue = new Dialogue
+		{
+			Id = "d",
+			Start = "a",
+			Nodes = new List<DialogueNode>
+			{
+				new()
+				{
+					Id = "a",
+					Speaker = "S",
+					Text = "Hi.",
+					Effects = new List<RuleEffect> { PlaySoundEffect("missing-sound") },
+					Choices = new List<DialogueChoice> { new() { Text = "Bye" } },
+				},
+			},
+		};
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			GameDataValidator.Validate(
+				new[] { MakeLocation("village") },
+				new[] { MakeItem() },
+				new[] { MakeQuest() },
+				new[] { dialogue },
+				MakeAudioCatalog()));
+
+		Assert.Contains("missing-sound", ex.Message);
+	}
+
+	[Fact]
 	public void Validate_DialogueValidReferences_DoesNotThrow()
 	{
 		var dialogue = new Dialogue
@@ -347,5 +450,25 @@ public class GameDataValidatorTests
 			new[] { MakeItem() },
 			new[] { MakeQuest() },
 			new[] { dialogue });
+	}
+
+	private static AudioCatalog MakeAudioCatalog()
+	{
+		return new AudioCatalog(new[] { "Music/village-square.wav" }, new[] { "pickup" });
+	}
+
+	private static RuleEffect PlaySoundEffect(string soundId) =>
+		new() { Type = EffectKind.PlaySound, SoundId = soundId };
+
+	private static Location MakeLocationWithAudio(string id, string? music, params Hotspot[] hotspots)
+	{
+		return new Location
+		{
+			Id = id,
+			Name = id,
+			Background = "Images/village.png",
+			Music = music,
+			Hotspots = hotspots.ToList(),
+		};
 	}
 }

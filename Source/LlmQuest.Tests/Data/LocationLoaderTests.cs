@@ -57,6 +57,33 @@ public class LocationLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Parse_WithoutMusic_LeavesMusicNull()
+	{
+		var location = LocationLoader.Parse(
+			"""{"id":"village-square","name":"Village Square","background":"Images/village-square.png"}""");
+
+		Assert.Null(location.Music);
+	}
+
+	[Fact]
+	public void Parse_WithMusic_ReadsMusicPath()
+	{
+		var location = LocationLoader.Parse(
+			"""{"id":"village-square","name":"Village Square","background":"Images/village-square.png","music":"Music/village-square.wav"}""");
+
+		Assert.Equal("Music/village-square.wav", location.Music);
+	}
+
+	[Fact]
+	public void Parse_EmptyMusic_ThrowsInvalidDataException()
+	{
+		var ex = Assert.Throws<InvalidDataException>(() => LocationLoader.Parse(
+			"""{"id":"village-square","name":"Village Square","background":"Images/village-square.png","music":"   "}"""));
+
+		Assert.Contains("music", ex.Message);
+	}
+
+	[Fact]
 	public void Parse_AllowsCaseInsensitiveNamesCommentsAndTrailingCommas()
 	{
 		var location = LocationLoader.Parse(

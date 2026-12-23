@@ -82,6 +82,19 @@ public class SchemaValidationTests
 	}
 
 	[Fact]
+	public void LocationSchema_AcceptsMusicAndRejectsInvalidValues()
+	{
+		var schemas = BuildSchemas();
+
+		AssertValid(
+			schemas.Location,
+			"""{"id":"a","name":"A","background":"b.png","music":"Music/village-square.wav"}""",
+			"location with music");
+		AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","music":""}""");
+		AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","music":123}""");
+	}
+
+	[Fact]
 	public void LocationSchema_RejectsInvalidHotspot()
 	{
 		var schemas = BuildSchemas();

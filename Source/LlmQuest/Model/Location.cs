@@ -10,6 +10,8 @@ public sealed class Location
 
 	public string Background { get; init; } = string.Empty;
 
+	public string? Music { get; init; }
+
 	public int? StartX { get; init; }
 
 	public int? StartY { get; init; }

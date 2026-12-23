@@ -105,6 +105,11 @@ public static class LocationLoader
 			throw new InvalidDataException($"Location is missing required field(s): {string.Join(", ", missingFields)}.");
 		}
 
+		if (location.Music is not null && string.IsNullOrWhiteSpace(location.Music))
+		{
+			throw new InvalidDataException("Location 'music' must not be empty.");
+		}
+
 		if (location.StartX.HasValue != location.StartY.HasValue)
 		{
 			throw new InvalidDataException("Location must specify both 'startX' and 'startY', or neither.");

@@ -55,4 +55,5 @@ Findings from `D:\Projects\PathfinderQuest`, our reference project for working w
 - Command-line options parsed by a small `GameLaunchOptions.Parse(args)` class.
 - Logging via NLog to console and `logs/`.
 - JSON data loading with dedicated loaders + validation and unit tests (`JsonDataLoader`, `GameDataLoader`, `SaveStore`).
+- XNAssets `AssetManager.LoadSoundEffect(path)` loads and caches MonoGame `SoundEffect`s (WAV) from the same rooted asset manager used for textures/fonts; LLM Quest's audio backend uses it for music loops (`SoundEffectInstance`, `IsLooped`) and SFX (`SoundEffect.Play`).
 - Startup flow: `Game1`/`Game` loads JSON + assets, initializes Myra, and picks the initial screen (menu or direct-to-save via `--save NAME`).

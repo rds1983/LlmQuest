@@ -2,6 +2,7 @@
   "id": "cottage-interior",
   "name": "The Cottage",
   "background": "Images/cottage-interior.png",
+  "music": "Music/cottage-interior.wav",
   "startX": 900,
   "startY": 660,
   "hotspots": [
@@ -51,7 +52,8 @@
         {
           "conditions": [ { "type": "verb", "verb": "use" } ],
           "effects": [
-            { "type": "say", "text": "You hold your hands to the fire and soak in the warmth." }
+            { "type": "say", "text": "You hold your hands to the fire and soak in the warmth." },
+            { "type": "playSound", "soundId": "fire-pop" }
           ]
         },
         {
