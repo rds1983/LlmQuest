@@ -21,6 +21,14 @@ public sealed class AdventureState
 
 	public Character? Character { get; private set; }
 
+	public int Health { get; private set; }
+
+	public int Mana { get; private set; }
+
+	public int MaxHealth => Character is null ? 0 : CharacterResources.MaxHealth(Character.Attributes);
+
+	public int MaxMana => Character is null ? 0 : CharacterResources.MaxMana(Character.Attributes);
+
 	public event EventHandler? Changed;
 
 	public void SelectVerb(Verb verb)
@@ -137,6 +145,107 @@ public sealed class AdventureState
 		ArgumentNullException.ThrowIfNull(character);
 
 		Character = character;
+		Health = MaxHealth;
+		Mana = MaxMana;
+		Changed?.Invoke(this, EventArgs.Empty);
+	}
+
+	public bool ApplyDamage(int amount)
+	{
+		ValidateAmount(amount, nameof(amount));
+		RequireCharacter();
+
+		if (amount == 0)
+		{
+			return false;
+		}
+
+		var next = Math.Max(0, Health - amount);
+		if (next == Health)
+		{
+			return false;
+		}
+
+		Health = next;
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
+
+	public bool Heal(int amount)
+	{
+		ValidateAmount(amount, nameof(amount));
+		RequireCharacter();
+
+		if (amount == 0)
+		{
+			return false;
+		}
+
+		var next = Math.Min(MaxHealth, Health + amount);
+		if (next == Health)
+		{
+			return false;
+		}
+
+		Health = next;
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
+
+	public bool SpendMana(int amount)
+	{
+		ValidateAmount(amount, nameof(amount));
+		RequireCharacter();
+
+		if (amount > Mana)
+		{
+			return false;
+		}
+
+		if (amount == 0)
+		{
+			return true;
+		}
+
+		Mana -= amount;
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
+
+	public bool RestoreMana(int amount)
+	{
+		ValidateAmount(amount, nameof(amount));
+		RequireCharacter();
+
+		if (amount == 0)
+		{
+			return false;
+		}
+
+		var next = Math.Min(MaxMana, Mana + amount);
+		if (next == Mana)
+		{
+			return false;
+		}
+
+		Mana = next;
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
+
+	public void SetResources(int health, int mana)
+	{
+		RequireCharacter();
+
+		var clampedHealth = Math.Clamp(health, 0, MaxHealth);
+		var clampedMana = Math.Clamp(mana, 0, MaxMana);
+		if (clampedHealth == Health && clampedMana == Mana)
+		{
+			return;
+		}
+
+		Health = clampedHealth;
+		Mana = clampedMana;
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
 
@@ -149,7 +258,25 @@ public sealed class AdventureState
 		NarrationText = string.Empty;
 		CompletedQuestId = null;
 		Character = null;
+		Health = 0;
+		Mana = 0;
 		Changed?.Invoke(this, EventArgs.Empty);
+	}
+
+	private static void ValidateAmount(int amount, string parameterName)
+	{
+		if (amount < 0)
+		{
+			throw new ArgumentOutOfRangeException(parameterName, "Amount must be non-negative.");
+		}
+	}
+
+	private void RequireCharacter()
+	{
+		if (Character is null)
+		{
+			throw new InvalidOperationException("A character is required for resource operations.");
+		}
 	}
 
 	public void Say(string text)

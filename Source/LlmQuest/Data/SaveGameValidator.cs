@@ -27,7 +27,20 @@ public static class SaveGameValidator
 			throw new InvalidDataException("Save is missing required field 'character'.");
 		}
 
-		CharacterValidator.Validate(save.Character);
+		var character = save.Character;
+		CharacterValidator.Validate(character);
+
+		if (save.Health is int health && (health < 0 || health > CharacterResources.MaxHealth(character.Attributes)))
+		{
+			throw new InvalidDataException(
+				$"Save 'health' must be between 0 and {CharacterResources.MaxHealth(character.Attributes)}.");
+		}
+
+		if (save.Mana is int mana && (mana < 0 || mana > CharacterResources.MaxMana(character.Attributes)))
+		{
+			throw new InvalidDataException(
+				$"Save 'mana' must be between 0 and {CharacterResources.MaxMana(character.Attributes)}.");
+		}
 
 		if (string.IsNullOrWhiteSpace(save.LocationId))
 		{

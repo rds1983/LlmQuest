@@ -64,4 +64,47 @@ public class CharacterTests
 	{
 		Assert.Throws<ArgumentNullException>(() => Character.Create("Ada", null!));
 	}
+
+	[Fact]
+	public void CharacterResources_DeriveMaxHealthAndManaFromAttributes()
+	{
+		var attributes = new CharacterAttributes { Vitality = 12, Intelligence = 7 };
+
+		Assert.Equal(60, CharacterResources.MaxHealth(attributes));
+		Assert.Equal(21, CharacterResources.MaxMana(attributes));
+		Assert.Throws<ArgumentNullException>(() => CharacterResources.MaxHealth(null!));
+		Assert.Throws<ArgumentNullException>(() => CharacterResources.MaxMana(null!));
+	}
+
+	[Fact]
+	public void CharacterAttributesAndSkills_GetMapsKinds()
+	{
+		var attributes = new CharacterAttributes
+		{
+			Strength = 1,
+			Agility = 2,
+			Intelligence = 3,
+			Vitality = 4,
+			Charisma = 5,
+		};
+		Assert.Equal(1, attributes.Get(AttributeKind.Strength));
+		Assert.Equal(2, attributes.Get(AttributeKind.Agility));
+		Assert.Equal(3, attributes.Get(AttributeKind.Intelligence));
+		Assert.Equal(4, attributes.Get(AttributeKind.Vitality));
+		Assert.Equal(5, attributes.Get(AttributeKind.Charisma));
+		Assert.Throws<ArgumentOutOfRangeException>(() => attributes.Get((AttributeKind)99));
+
+		var skills = new CharacterSkills
+		{
+			Combat = 6,
+			Magic = 7,
+			Stealth = 8,
+			Lockpicking = 9,
+		};
+		Assert.Equal(6, skills.Get(SkillKind.Combat));
+		Assert.Equal(7, skills.Get(SkillKind.Magic));
+		Assert.Equal(8, skills.Get(SkillKind.Stealth));
+		Assert.Equal(9, skills.Get(SkillKind.Lockpicking));
+		Assert.Throws<ArgumentOutOfRangeException>(() => skills.Get((SkillKind)99));
+	}
 }

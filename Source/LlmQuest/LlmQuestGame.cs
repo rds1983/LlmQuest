@@ -701,6 +701,8 @@ public class LlmQuestGame : Game
 			Version = SaveGame.CurrentVersion,
 			SavedAt = DateTimeOffset.UtcNow,
 			Character = _state.Character,
+			Health = _state.Health,
+			Mana = _state.Mana,
 			LocationId = _location.Id,
 			HeroX = _movement.Position.X,
 			HeroY = _movement.Position.Y,

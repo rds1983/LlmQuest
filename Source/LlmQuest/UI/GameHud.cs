@@ -77,7 +77,8 @@ public partial class GameHud
 
 	public bool IsPointOverHud(Point point)
 	{
-		return _panelBottom.ContainsGlobalPoint(point);
+		return _panelBottom.ContainsGlobalPoint(point)
+			|| (_panelCharacter.Visible && _panelCharacter.ContainsGlobalPoint(point));
 	}
 
 	private void Refresh()
@@ -89,6 +90,33 @@ public partial class GameHud
 
 		_labelNarration.Text = _state.NarrationText;
 		RefreshInventory();
+		RefreshCharacter();
+	}
+
+	private void RefreshCharacter()
+	{
+		var character = _state.Character;
+		_panelCharacter.Visible = character is not null;
+		if (character is null)
+		{
+			return;
+		}
+
+		_labelCharacterName.Text = $"{character.Name} the {FormatArchetype(character.ArchetypeId)}";
+		_labelResources.Text = $"HP {_state.Health}/{_state.MaxHealth}    MP {_state.Mana}/{_state.MaxMana}";
+		_labelAttributes.Text = $"STR {character.Attributes.Strength}  AGI {character.Attributes.Agility}  INT {character.Attributes.Intelligence}  VIT {character.Attributes.Vitality}  CHA {character.Attributes.Charisma}";
+		_labelSkills.Text = $"Combat {character.Skills.Combat}  Magic {character.Skills.Magic}  Stealth {character.Skills.Stealth}  Lockpicking {character.Skills.Lockpicking}";
+	}
+
+	private static string FormatArchetype(string archetypeId)
+	{
+		if (string.IsNullOrWhiteSpace(archetypeId))
+		{
+			return "Adventurer";
+		}
+
+		var trimmed = archetypeId.Trim();
+		return char.ToUpperInvariant(trimmed[0]) + trimmed[1..];
 	}
 
 	private void RefreshInventory()

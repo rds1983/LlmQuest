@@ -10,6 +10,10 @@ public sealed class SaveGame
 
 	public Character? Character { get; init; }
 
+	public int? Health { get; init; }
+
+	public int? Mana { get; init; }
+
 	public string LocationId { get; init; } = string.Empty;
 
 	public float HeroX { get; init; }

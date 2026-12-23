@@ -21,6 +21,10 @@ public class AdventureStateTests
 		Assert.False(state.IsQuestCompleted);
 		Assert.Null(state.CompletedQuestId);
 		Assert.Null(state.Character);
+		Assert.Equal(0, state.Health);
+		Assert.Equal(0, state.Mana);
+		Assert.Equal(0, state.MaxHealth);
+		Assert.Equal(0, state.MaxMana);
 	}
 
 	[Fact]
@@ -43,6 +47,138 @@ public class AdventureStateTests
 		var state = new AdventureState();
 
 		Assert.Throws<ArgumentNullException>(() => state.SetCharacter(null!));
+	}
+
+	private static Character MakeResourceCharacter()
+	{
+		return Character.Create("Aria", new Archetype
+		{
+			Id = "mage",
+			Name = "Mage",
+			Attributes = new CharacterAttributes
+			{
+				Strength = 7,
+				Agility = 9,
+				Intelligence = 10,
+				Vitality = 10,
+				Charisma = 11,
+			},
+			Skills = new CharacterSkills
+			{
+				Combat = 3,
+				Magic = 14,
+				Stealth = 3,
+				Lockpicking = 5,
+			},
+		});
+	}
+
+	[Fact]
+	public void SetCharacter_InitializesHealthAndManaToDerivedMaximums()
+	{
+		var state = new AdventureState();
+
+		state.SetCharacter(MakeResourceCharacter());
+
+		Assert.Equal(50, state.MaxHealth);
+		Assert.Equal(30, state.MaxMana);
+		Assert.Equal(50, state.Health);
+		Assert.Equal(30, state.Mana);
+	}
+
+	[Fact]
+	public void ResourceOperations_ClampAndRaiseChanged()
+	{
+		var state = new AdventureState();
+		state.SetCharacter(MakeResourceCharacter());
+		var changedCount = 0;
+		state.Changed += (_, _) => changedCount++;
+
+		Assert.True(state.ApplyDamage(10));
+		Assert.Equal(40, state.Health);
+		Assert.Equal(1, changedCount);
+
+		Assert.True(state.ApplyDamage(100));
+		Assert.Equal(0, state.Health);
+		Assert.Equal(2, changedCount);
+
+		Assert.False(state.ApplyDamage(5));
+		Assert.Equal(0, state.Health);
+		Assert.Equal(2, changedCount);
+
+		Assert.True(state.Heal(20));
+		Assert.Equal(20, state.Health);
+		Assert.Equal(3, changedCount);
+
+		Assert.True(state.Heal(100));
+		Assert.Equal(50, state.Health);
+		Assert.Equal(4, changedCount);
+
+		Assert.False(state.Heal(1));
+		Assert.Equal(4, changedCount);
+
+		Assert.False(state.SpendMana(31));
+		Assert.Equal(30, state.Mana);
+		Assert.Equal(4, changedCount);
+
+		Assert.True(state.SpendMana(10));
+		Assert.Equal(20, state.Mana);
+		Assert.Equal(5, changedCount);
+
+		Assert.True(state.SpendMana(20));
+		Assert.Equal(0, state.Mana);
+		Assert.Equal(6, changedCount);
+
+		Assert.True(state.SpendMana(0));
+		Assert.Equal(6, changedCount);
+
+		Assert.True(state.RestoreMana(15));
+		Assert.Equal(15, state.Mana);
+		Assert.Equal(7, changedCount);
+
+		Assert.True(state.RestoreMana(100));
+		Assert.Equal(30, state.Mana);
+		Assert.Equal(8, changedCount);
+
+		Assert.False(state.RestoreMana(1));
+		Assert.Equal(8, changedCount);
+
+		state.SetResources(10, 5);
+		Assert.Equal(10, state.Health);
+		Assert.Equal(5, state.Mana);
+		Assert.Equal(9, changedCount);
+
+		state.SetResources(999, 999);
+		Assert.Equal(50, state.Health);
+		Assert.Equal(30, state.Mana);
+		Assert.Equal(10, changedCount);
+
+		state.SetResources(50, 30);
+		Assert.Equal(10, changedCount);
+	}
+
+	[Fact]
+	public void ResourceOperations_NegativeAmounts_ThrowArgumentOutOfRangeException()
+	{
+		var state = new AdventureState();
+		state.SetCharacter(MakeResourceCharacter());
+
+		Assert.Throws<ArgumentOutOfRangeException>(() => state.ApplyDamage(-1));
+		Assert.Throws<ArgumentOutOfRangeException>(() => state.Heal(-1));
+		Assert.Throws<ArgumentOutOfRangeException>(() => state.SpendMana(-1));
+		Assert.Throws<ArgumentOutOfRangeException>(() => state.RestoreMana(-1));
+	}
+
+	[Fact]
+	public void ResourceOperations_WithoutCharacter_ThrowInvalidOperationException()
+	{
+		var state = new AdventureState();
+
+		Assert.Throws<InvalidOperationException>(() => state.ApplyDamage(1));
+		Assert.Throws<InvalidOperationException>(() => state.Heal(1));
+		Assert.Throws<InvalidOperationException>(() => state.SpendMana(1));
+		Assert.Throws<InvalidOperationException>(() => state.RestoreMana(1));
+		Assert.Throws<InvalidOperationException>(() => state.SetResources(1, 1));
 	}
 
 	[Fact]

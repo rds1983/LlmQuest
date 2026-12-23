@@ -73,6 +73,8 @@ public class SaveRestorerTests
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
 			Character = MakeCharacter(),
+			Health = 25,
+			Mana = 12,
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -99,6 +101,8 @@ public class SaveRestorerTests
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
 			Character = MakeCharacter(),
+			Health = 25,
+			Mana = 12,
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -123,6 +127,8 @@ public class SaveRestorerTests
 		Assert.Equal("Adventurer", state.Character!.Name);
 		Assert.Equal("warrior", state.Character.ArchetypeId);
 		Assert.Equal(10, state.Character.Attributes.Strength);
+		Assert.Equal(25, state.Health);
+		Assert.Equal(12, state.Mana);
 		Assert.Equal("brass-key", state.SelectedItem?.Id);
 		Assert.Null(state.SelectedVerb);
 	}
@@ -266,5 +272,31 @@ public class SaveRestorerTests
 			SaveRestorer.ApplyState(save, new AdventureState(), MakeItems()));
 
 		Assert.Contains("missing-item", ex.Message);
+	}
+
+	[Fact]
+	public void RestoreState_MissingHealthAndMana_RestoresFullResources()
+	{
+		var save = new SaveGame
+		{
+			Version = SaveGame.CurrentVersion,
+			SavedAt = FixedTime,
+			Character = MakeCharacter(),
+			LocationId = "village-square",
+			HeroX = 100f,
+			HeroY = 200f,
+			Inventory = new List<string>(),
+			Flags = new List<string>(),
+			Mode = GameMode.Playing,
+			Narration = "Restored.",
+		};
+		var state = new AdventureState();
+
+		SaveRestorer.RestoreState(save, state, MakeCatalog(), MakeItems(), MakeQuests());
+
+		Assert.Equal(50, state.MaxHealth);
+		Assert.Equal(30, state.MaxMana);
+		Assert.Equal(state.MaxHealth, state.Health);
+		Assert.Equal(state.MaxMana, state.Mana);
 	}
 }

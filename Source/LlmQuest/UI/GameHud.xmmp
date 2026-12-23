@@ -41,5 +41,13 @@
         </Panel>
       </VerticalStackPanel>
     </Panel>
+    <Panel Id="_panelCharacter" HorizontalAlignment="Right" VerticalAlignment="Top" Background="#1E2235E0" Padding="12, 8">
+      <VerticalStackPanel Spacing="2">
+        <Label Id="_labelCharacterName" TextColor="Gold" />
+        <Label Id="_labelResources" />
+        <Label Id="_labelAttributes" />
+        <Label Id="_labelSkills" />
+      </VerticalStackPanel>
+    </Panel>
   </Panel>
 </Project>

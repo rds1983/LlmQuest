@@ -40,6 +40,7 @@ public static class SaveRestorer
 		}
 
 		state.SetCharacter(save.Character);
+		state.SetResources(save.Health ?? state.MaxHealth, save.Mana ?? state.MaxMana);
 
 		foreach (var itemId in save.Inventory)
 		{

@@ -43,6 +43,8 @@ public class SaveCodecTests
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
 			Character = MakeCharacter(),
+			Health = 37,
+			Mana = 21,
 			LocationId = "village-square",
 			HeroX = 812.5f,
 			HeroY = 610.25f,
@@ -78,6 +80,8 @@ public class SaveCodecTests
 		Assert.Equal(10, loaded.Character.Skills.Magic);
 		Assert.Equal(10, loaded.Character.Skills.Stealth);
 		Assert.Equal(10, loaded.Character.Skills.Lockpicking);
+		Assert.Equal(37, loaded.Health);
+		Assert.Equal(21, loaded.Mana);
 		Assert.Equal("village-square", loaded.LocationId);
 		Assert.Equal(812.5f, loaded.HeroX);
 		Assert.Equal(610.25f, loaded.HeroY);
@@ -129,6 +133,8 @@ public class SaveCodecTests
 		Assert.Contains("\"character\": {", json);
 		Assert.Contains("\"archetypeId\": \"warrior\"", json);
 		Assert.Contains("\"strength\": 10", json);
+		Assert.Contains("\"health\": 37", json);
+		Assert.Contains("\"mana\": 21", json);
 		Assert.Contains("\"locationId\": \"village-square\"", json);
 		Assert.Contains("\"mode\": \"playing\"", json);
 		Assert.Contains("\"selectedVerb\": \"look\"", json);
@@ -331,6 +337,26 @@ public class SaveCodecTests
 		{
 			"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","character":{"name":"Adventurer","archetypeId":" ","attributes":{"strength":10,"agility":10,"intelligence":10,"vitality":10,"charisma":10},"skills":{"combat":10,"magic":10,"stealth":10,"lockpicking":10}},"locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing"}""",
 			"archetypeId",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing","health":-1,{{ValidCharacterJson}}}""",
+			"health",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing","health":51,{{ValidCharacterJson}}}""",
+			"health",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing","mana":-1,{{ValidCharacterJson}}}""",
+			"mana",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing","mana":31,{{ValidCharacterJson}}}""",
+			"mana",
 		};
 	}
 
