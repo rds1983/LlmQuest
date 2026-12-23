@@ -1,0 +1,26 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="SaveNameScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#000000AA">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="760" Spacing="12" Padding="24" Background="#1E2235">
+      <Label Text="Save Game" HorizontalAlignment="Center" TextColor="Gold" />
+      <Label Text="Choose an existing save to overwrite, or create a new one." Wrap="true" />
+      <VerticalStackPanel Id="_panelSaves" Spacing="6" />
+      <Label Id="_labelNoSaves" Text="No saved games yet." />
+      <HorizontalStackPanel Spacing="8">
+        <Button Id="_buttonNewSave">
+          <Label Text="New Save" />
+        </Button>
+        <TextBox Id="_textBoxName" Width="440" />
+      </HorizontalStackPanel>
+      <Label Id="_labelError" TextColor="#FF6060" Wrap="true" />
+      <HorizontalStackPanel HorizontalAlignment="Center" Spacing="16">
+        <Button Id="_buttonSave">
+          <Label Text="Save" />
+        </Button>
+        <Button Id="_buttonCancel">
+          <Label Text="Cancel" />
+        </Button>
+      </HorizontalStackPanel>
+    </VerticalStackPanel>
+  </Panel>
+</Project>

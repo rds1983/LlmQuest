@@ -2,152 +2,154 @@ namespace LlmQuest.Model;
 
 public sealed class AdventureState
 {
-    private readonly List<Item> _inventory = new();
-    private readonly HashSet<string> _flags = new(StringComparer.OrdinalIgnoreCase);
+	private readonly List<Item> _inventory = new();
+	private readonly HashSet<string> _flags = new(StringComparer.OrdinalIgnoreCase);
 
-    public Verb? SelectedVerb { get; private set; }
+	public Verb? SelectedVerb { get; private set; }
 
-    public Item? SelectedItem { get; private set; }
+	public Item? SelectedItem { get; private set; }
 
-    public IReadOnlyList<Item> Inventory => _inventory;
+	public IReadOnlyList<Item> Inventory => _inventory;
 
-    public string NarrationText { get; private set; } = string.Empty;
+	public IReadOnlyCollection<string> Flags => _flags;
 
-    public string? CompletedQuestId { get; private set; }
+	public string NarrationText { get; private set; } = string.Empty;
 
-    public bool IsQuestCompleted => CompletedQuestId is not null;
+	public string? CompletedQuestId { get; private set; }
 
-    public event EventHandler? Changed;
+	public bool IsQuestCompleted => CompletedQuestId is not null;
 
-    public void SelectVerb(Verb verb)
-    {
-        if (SelectedVerb == verb && SelectedItem is null)
-        {
-            return;
-        }
+	public event EventHandler? Changed;
 
-        SelectedVerb = verb;
-        SelectedItem = null;
-        Changed?.Invoke(this, EventArgs.Empty);
-    }
+	public void SelectVerb(Verb verb)
+	{
+		if (SelectedVerb == verb && SelectedItem is null)
+		{
+			return;
+		}
 
-    public void SelectItem(Item item)
-    {
-        ArgumentNullException.ThrowIfNull(item);
+		SelectedVerb = verb;
+		SelectedItem = null;
+		Changed?.Invoke(this, EventArgs.Empty);
+	}
 
-        var isSameItem = SelectedItem is not null
-            && string.Equals(SelectedItem.Id, item.Id, StringComparison.OrdinalIgnoreCase);
-        SelectedItem = isSameItem ? null : item;
-        if (!isSameItem)
-        {
-            SelectedVerb = null;
-        }
+	public void SelectItem(Item item)
+	{
+		ArgumentNullException.ThrowIfNull(item);
 
-        Changed?.Invoke(this, EventArgs.Empty);
-    }
+		var isSameItem = SelectedItem is not null
+			&& string.Equals(SelectedItem.Id, item.Id, StringComparison.OrdinalIgnoreCase);
+		SelectedItem = isSameItem ? null : item;
+		if (!isSameItem)
+		{
+			SelectedVerb = null;
+		}
 
-    public bool HasItem(string itemId)
-    {
-        if (string.IsNullOrWhiteSpace(itemId))
-        {
-            return false;
-        }
+		Changed?.Invoke(this, EventArgs.Empty);
+	}
 
-        return _inventory.Any(item => string.Equals(item.Id, itemId, StringComparison.OrdinalIgnoreCase));
-    }
+	public bool HasItem(string itemId)
+	{
+		if (string.IsNullOrWhiteSpace(itemId))
+		{
+			return false;
+		}
 
-    public bool AddItem(Item item)
-    {
-        ArgumentNullException.ThrowIfNull(item);
+		return _inventory.Any(item => string.Equals(item.Id, itemId, StringComparison.OrdinalIgnoreCase));
+	}
 
-        if (HasItem(item.Id))
-        {
-            return false;
-        }
+	public bool AddItem(Item item)
+	{
+		ArgumentNullException.ThrowIfNull(item);
 
-        _inventory.Add(item);
-        Changed?.Invoke(this, EventArgs.Empty);
-        return true;
-    }
+		if (HasItem(item.Id))
+		{
+			return false;
+		}
 
-    public bool RemoveItem(string itemId)
-    {
-        if (string.IsNullOrWhiteSpace(itemId))
-        {
-            return false;
-        }
+		_inventory.Add(item);
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
 
-        var index = _inventory.FindIndex(item => string.Equals(item.Id, itemId, StringComparison.OrdinalIgnoreCase));
-        if (index < 0)
-        {
-            return false;
-        }
+	public bool RemoveItem(string itemId)
+	{
+		if (string.IsNullOrWhiteSpace(itemId))
+		{
+			return false;
+		}
 
-        var removed = _inventory[index];
-        _inventory.RemoveAt(index);
-        if (SelectedItem is not null
-            && string.Equals(SelectedItem.Id, removed.Id, StringComparison.OrdinalIgnoreCase))
-        {
-            SelectedItem = null;
-        }
+		var index = _inventory.FindIndex(item => string.Equals(item.Id, itemId, StringComparison.OrdinalIgnoreCase));
+		if (index < 0)
+		{
+			return false;
+		}
 
-        Changed?.Invoke(this, EventArgs.Empty);
-        return true;
-    }
+		var removed = _inventory[index];
+		_inventory.RemoveAt(index);
+		if (SelectedItem is not null
+			&& string.Equals(SelectedItem.Id, removed.Id, StringComparison.OrdinalIgnoreCase))
+		{
+			SelectedItem = null;
+		}
 
-    public bool HasFlag(string flagId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(flagId);
-        return _flags.Contains(flagId);
-    }
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
 
-    public bool SetFlag(string flagId, bool value = true)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(flagId);
+	public bool HasFlag(string flagId)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(flagId);
+		return _flags.Contains(flagId);
+	}
 
-        var changed = value ? _flags.Add(flagId) : _flags.Remove(flagId);
-        if (changed)
-        {
-            Changed?.Invoke(this, EventArgs.Empty);
-        }
+	public bool SetFlag(string flagId, bool value = true)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(flagId);
 
-        return changed;
-    }
+		var changed = value ? _flags.Add(flagId) : _flags.Remove(flagId);
+		if (changed)
+		{
+			Changed?.Invoke(this, EventArgs.Empty);
+		}
 
-    public bool CompleteQuest(string questId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(questId);
+		return changed;
+	}
 
-        if (CompletedQuestId is not null)
-        {
-            return false;
-        }
+	public bool CompleteQuest(string questId)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(questId);
 
-        CompletedQuestId = questId;
-        Changed?.Invoke(this, EventArgs.Empty);
-        return true;
-    }
+		if (CompletedQuestId is not null)
+		{
+			return false;
+		}
 
-    public void Reset()
-    {
-        _inventory.Clear();
-        _flags.Clear();
-        SelectedVerb = null;
-        SelectedItem = null;
-        NarrationText = string.Empty;
-        CompletedQuestId = null;
-        Changed?.Invoke(this, EventArgs.Empty);
-    }
+		CompletedQuestId = questId;
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
 
-    public void Say(string text)
-    {
-        text ??= string.Empty;
-        if (NarrationText == text)
-        {
-            return;
-        }
+	public void Reset()
+	{
+		_inventory.Clear();
+		_flags.Clear();
+		SelectedVerb = null;
+		SelectedItem = null;
+		NarrationText = string.Empty;
+		CompletedQuestId = null;
+		Changed?.Invoke(this, EventArgs.Empty);
+	}
 
-        NarrationText = text;
-        Changed?.Invoke(this, EventArgs.Empty);
-    }
+	public void Say(string text)
+	{
+		text ??= string.Empty;
+		if (NarrationText == text)
+		{
+			return;
+		}
+
+		NarrationText = text;
+		Changed?.Invoke(this, EventArgs.Empty);
+	}
 }

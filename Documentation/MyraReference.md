@@ -41,7 +41,8 @@ Findings from `D:\Projects\PathfinderQuest`, our reference project for working w
 - **Save-name dialog (`SaveNameScreen`):**
   - Constructor takes title, initial name, `onSave`, `onCancel`; shown as a modal widget via `Desktop.Widgets.Add`.
   - Lists existing saves to overwrite; "New Save" clears selection and enables a `TextBox`; names are validated; overwriting asks for confirmation with another overlay card; the dialog removes itself and invokes callbacks when closed.
-- The reference also has an `OptionsScreen`; our settings/save work is in tasks 205–206.
+- **Implemented in LLM Quest (task 205):** `SaveStore` writes `<app>/Saves/<name>.json` with atomic temp-file replacement and the same name-normalization/validation idea; `SaveSelectScreen` and `SaveNameScreen` are full-screen `Desktop.Root` overlays (rather than `Desktop.Widgets.Add` modals) so gameplay updates pause whenever a save modal is open; overwrite confirmation uses a reusable `ConfirmScreen`; the title screen's `VerticalMenu` has Continue / New Game / Load / Quit with Continue/Load disabled when no readable save exists; the HUD has a `Save` button. See `Architecture.md` "Save Games".
+- The reference also has an `OptionsScreen`; settings are task 206.
 
 ## Styling, fonts, atlases
 

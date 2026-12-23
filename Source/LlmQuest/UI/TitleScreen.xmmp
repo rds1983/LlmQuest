@@ -5,7 +5,9 @@
       <Label Text="LLM Quest" HorizontalAlignment="Center" TextColor="Gold" />
       <Label Text="A classic point-and-click adventure" HorizontalAlignment="Center" />
       <VerticalMenu HorizontalAlignment="Center" LabelHorizontalAlignment="Center">
+        <MenuItem Id="_menuItemContinue" Text="Continue" />
         <MenuItem Id="_menuItemNewGame" Text="New Game" />
+        <MenuItem Id="_menuItemLoad" Text="Load" />
         <MenuItem Id="_menuItemQuit" Text="Quit" />
       </VerticalMenu>
       <Label Text="Version 0.1" HorizontalAlignment="Center" />

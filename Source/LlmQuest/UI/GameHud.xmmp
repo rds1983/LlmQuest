@@ -29,6 +29,9 @@
             <Button Width="48" Height="48" Padding="2" />
           </HorizontalStackPanel>
           <Label Id="_labelHover" VerticalAlignment="Center" TextColor="Gold" Padding="16, 0, 0, 0" />
+          <Button Id="_buttonSave">
+            <Label Text="Save" />
+          </Button>
         </HorizontalStackPanel>
         <Panel Id="_narrationBox" HorizontalAlignment="Stretch" Background="#111420" Padding="12, 10" Height="88">
           <Label Id="_labelNarration" HorizontalAlignment="Stretch" VerticalAlignment="Top" Wrap="true" />

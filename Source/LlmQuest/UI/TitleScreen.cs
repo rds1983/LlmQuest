@@ -2,14 +2,25 @@ namespace LlmQuest.UI;
 
 public partial class TitleScreen
 {
-    public TitleScreen(Action onNewGame, Action onQuit)
-    {
-        ArgumentNullException.ThrowIfNull(onNewGame);
-        ArgumentNullException.ThrowIfNull(onQuit);
+	public TitleScreen(
+		bool hasSaves,
+		Action onContinue,
+		Action onNewGame,
+		Action onLoad,
+		Action onQuit)
+	{
+		ArgumentNullException.ThrowIfNull(onContinue);
+		ArgumentNullException.ThrowIfNull(onNewGame);
+		ArgumentNullException.ThrowIfNull(onLoad);
+		ArgumentNullException.ThrowIfNull(onQuit);
 
-        BuildUI();
+		BuildUI();
 
-        _menuItemNewGame.Selected += (_, _) => onNewGame();
-        _menuItemQuit.Selected += (_, _) => onQuit();
-    }
+		_menuItemContinue.Enabled = hasSaves;
+		_menuItemLoad.Enabled = hasSaves;
+		_menuItemContinue.Selected += (_, _) => onContinue();
+		_menuItemNewGame.Selected += (_, _) => onNewGame();
+		_menuItemLoad.Selected += (_, _) => onLoad();
+		_menuItemQuit.Selected += (_, _) => onQuit();
+	}
 }

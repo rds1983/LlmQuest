@@ -10,123 +10,124 @@ namespace LlmQuest.UI;
 
 public partial class GameHud
 {
-    private static readonly Color DefaultTextColor = new(0xF0, 0xEA, 0xD6);
-    private static readonly Color SelectedTextColor = Color.Gold;
-    private static readonly SolidBrush SelectedSlotBorder = new("#FFD700");
-    private static readonly SolidBrush EmptySlotBorder = new("#00000000");
+	private static readonly Color DefaultTextColor = new(0xF0, 0xEA, 0xD6);
+	private static readonly Color SelectedTextColor = Color.Gold;
+	private static readonly SolidBrush SelectedSlotBorder = new("#FFD700");
+	private static readonly SolidBrush EmptySlotBorder = new("#00000000");
 
-    private readonly AdventureState _state;
-    private readonly IReadOnlyDictionary<string, Texture2D> _itemIcons;
-    private readonly Dictionary<Verb, Label> _verbLabels;
-    private readonly List<Button> _inventorySlots;
+	private readonly AdventureState _state;
+	private readonly IReadOnlyDictionary<string, Texture2D> _itemIcons;
+	private readonly Dictionary<Verb, Label> _verbLabels;
+	private readonly List<Button> _inventorySlots;
 
-    public GameHud(AdventureState state, IReadOnlyDictionary<string, Texture2D> itemIcons)
-    {
-        ArgumentNullException.ThrowIfNull(state);
-        ArgumentNullException.ThrowIfNull(itemIcons);
-        _state = state;
-        _itemIcons = itemIcons;
-        BuildUI();
+	public GameHud(AdventureState state, IReadOnlyDictionary<string, Texture2D> itemIcons, Action? onSave = null)
+	{
+		ArgumentNullException.ThrowIfNull(state);
+		ArgumentNullException.ThrowIfNull(itemIcons);
+		_state = state;
+		_itemIcons = itemIcons;
+		BuildUI();
+		_buttonSave.Click += (_, _) => onSave?.Invoke();
 
-        _verbLabels = new Dictionary<Verb, Label>
-        {
-            [Verb.Walk] = GetLabel(_buttonWalk),
-            [Verb.Look] = GetLabel(_buttonLook),
-            [Verb.Take] = GetLabel(_buttonTake),
-            [Verb.Use] = GetLabel(_buttonUse),
-            [Verb.Talk] = GetLabel(_buttonTalk),
-        };
+		_verbLabels = new Dictionary<Verb, Label>
+		{
+			[Verb.Walk] = GetLabel(_buttonWalk),
+			[Verb.Look] = GetLabel(_buttonLook),
+			[Verb.Take] = GetLabel(_buttonTake),
+			[Verb.Use] = GetLabel(_buttonUse),
+			[Verb.Talk] = GetLabel(_buttonTalk),
+		};
 
-        _buttonWalk.Click += (_, _) => _state.SelectVerb(Verb.Walk);
-        _buttonLook.Click += (_, _) => _state.SelectVerb(Verb.Look);
-        _buttonTake.Click += (_, _) => _state.SelectVerb(Verb.Take);
-        _buttonUse.Click += (_, _) => _state.SelectVerb(Verb.Use);
-        _buttonTalk.Click += (_, _) => _state.SelectVerb(Verb.Talk);
+		_buttonWalk.Click += (_, _) => _state.SelectVerb(Verb.Walk);
+		_buttonLook.Click += (_, _) => _state.SelectVerb(Verb.Look);
+		_buttonTake.Click += (_, _) => _state.SelectVerb(Verb.Take);
+		_buttonUse.Click += (_, _) => _state.SelectVerb(Verb.Use);
+		_buttonTalk.Click += (_, _) => _state.SelectVerb(Verb.Talk);
 
-        _inventorySlots = new List<Button>();
-        foreach (var widget in _panelInventory.Widgets)
-        {
-            if (widget is Button button)
-            {
-                var slotIndex = _inventorySlots.Count;
-                button.Click += (_, _) =>
-                {
-                    if (slotIndex < _state.Inventory.Count)
-                    {
-                        _state.SelectItem(_state.Inventory[slotIndex]);
-                    }
-                };
-                _inventorySlots.Add(button);
-            }
-        }
+		_inventorySlots = new List<Button>();
+		foreach (var widget in _panelInventory.Widgets)
+		{
+			if (widget is Button button)
+			{
+				var slotIndex = _inventorySlots.Count;
+				button.Click += (_, _) =>
+				{
+					if (slotIndex < _state.Inventory.Count)
+					{
+						_state.SelectItem(_state.Inventory[slotIndex]);
+					}
+				};
+				_inventorySlots.Add(button);
+			}
+		}
 
-        _state.Changed += (_, _) => Refresh();
-        Refresh();
-    }
+		_state.Changed += (_, _) => Refresh();
+		Refresh();
+	}
 
-    public void SetHoverName(string? hotspotName)
-    {
-        _labelHover.Text = hotspotName ?? string.Empty;
-    }
+	public void SetHoverName(string? hotspotName)
+	{
+		_labelHover.Text = hotspotName ?? string.Empty;
+	}
 
-    public bool IsPointOverHud(Point point)
-    {
-        return _panelBottom.ContainsGlobalPoint(point);
-    }
+	public bool IsPointOverHud(Point point)
+	{
+		return _panelBottom.ContainsGlobalPoint(point);
+	}
 
-    private void Refresh()
-    {
-        foreach (var pair in _verbLabels)
-        {
-            pair.Value.TextColor = _state.SelectedVerb == pair.Key ? SelectedTextColor : DefaultTextColor;
-        }
+	private void Refresh()
+	{
+		foreach (var pair in _verbLabels)
+		{
+			pair.Value.TextColor = _state.SelectedVerb == pair.Key ? SelectedTextColor : DefaultTextColor;
+		}
 
-        _labelNarration.Text = _state.NarrationText;
-        RefreshInventory();
-    }
+		_labelNarration.Text = _state.NarrationText;
+		RefreshInventory();
+	}
 
-    private void RefreshInventory()
-    {
-        for (var i = 0; i < _inventorySlots.Count; i++)
-        {
-            var slot = _inventorySlots[i];
-            if (i < _state.Inventory.Count)
-            {
-                var item = _state.Inventory[i];
-                var isSelected = _state.SelectedItem is not null
-                    && string.Equals(_state.SelectedItem.Id, item.Id, StringComparison.OrdinalIgnoreCase);
-                slot.Content = CreateItemContent(item);
-                slot.Tooltip = item.Name;
-                slot.Border = isSelected ? SelectedSlotBorder : EmptySlotBorder;
-                slot.BorderThickness = isSelected ? new Thickness(2) : new Thickness(0);
-            }
-            else
-            {
-                slot.Content = null;
-                slot.Tooltip = null;
-                slot.Border = EmptySlotBorder;
-                slot.BorderThickness = new Thickness(0);
-            }
-        }
-    }
+	private void RefreshInventory()
+	{
+		for (var i = 0; i < _inventorySlots.Count; i++)
+		{
+			var slot = _inventorySlots[i];
+			if (i < _state.Inventory.Count)
+			{
+				var item = _state.Inventory[i];
+				var isSelected = _state.SelectedItem is not null
+					&& string.Equals(_state.SelectedItem.Id, item.Id, StringComparison.OrdinalIgnoreCase);
+				slot.Content = CreateItemContent(item);
+				slot.Tooltip = item.Name;
+				slot.Border = isSelected ? SelectedSlotBorder : EmptySlotBorder;
+				slot.BorderThickness = isSelected ? new Thickness(2) : new Thickness(0);
+			}
+			else
+			{
+				slot.Content = null;
+				slot.Tooltip = null;
+				slot.Border = EmptySlotBorder;
+				slot.BorderThickness = new Thickness(0);
+			}
+		}
+	}
 
-    private Widget? CreateItemContent(Item item)
-    {
-        if (_itemIcons.TryGetValue(item.Id, out var texture))
-        {
-            return new Image
-            {
-                Renderable = new TextureRegion(texture, texture.Bounds),
-            };
-        }
+	private Widget? CreateItemContent(Item item)
+	{
+		if (_itemIcons.TryGetValue(item.Id, out var texture))
+		{
+			return new Image
+			{
+				Renderable = new TextureRegion(texture, texture.Bounds),
+			};
+		}
 
-        var fallback = string.IsNullOrWhiteSpace(item.Name) ? "?" : item.Name[..1];
-        return new Label { Text = fallback };
-    }
+		var fallback = string.IsNullOrWhiteSpace(item.Name) ? "?" : item.Name[..1];
+		return new Label { Text = fallback };
+	}
 
-    private static Label GetLabel(Button button)
-    {
-        return button.Content as Label
-            ?? throw new InvalidOperationException($"Button '{button.Id}' does not have a label.");
-    }
+	private static Label GetLabel(Button button)
+	{
+		return button.Content as Label
+			?? throw new InvalidOperationException($"Button '{button.Id}' does not have a label.");
+	}
 }

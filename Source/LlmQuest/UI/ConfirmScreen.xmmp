@@ -1,0 +1,17 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="ConfirmScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#000000AA">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="560" Spacing="12" Padding="24" Background="#1E2235">
+      <Label Id="_labelTitle" HorizontalAlignment="Center" TextColor="Gold" />
+      <Label Id="_labelMessage" Wrap="true" Width="500" />
+      <HorizontalStackPanel HorizontalAlignment="Center" Spacing="16">
+        <Button Id="_buttonConfirm">
+          <Label Text="Overwrite" />
+        </Button>
+        <Button Id="_buttonCancel">
+          <Label Text="Cancel" />
+        </Button>
+      </HorizontalStackPanel>
+    </VerticalStackPanel>
+  </Panel>
+</Project>

@@ -14,414 +14,639 @@ namespace LlmQuest;
 
 public class LlmQuestGame : Game
 {
-    public const int WindowWidth = 1280;
-    public const int WindowHeight = 720;
+	public const int WindowWidth = 1280;
+	public const int WindowHeight = 720;
 
-    private const string HeroTexturePath = "Images/hero.png";
-    private const string StartingLocationId = "village-square";
-    private const float WalkAreaBottom = 660f;
+	private const string HeroTexturePath = "Images/hero.png";
+	private const string StartingLocationId = "village-square";
+	private const float WalkAreaBottom = 660f;
 
-    private readonly GraphicsDeviceManager _graphics;
-    private readonly GameFlow _flow = new();
-    private AssetManager _assets = null!;
-    private SpriteBatch _spriteBatch = null!;
-    private Desktop _desktop = null!;
-    private GameHud _hud = null!;
-    private DialogueScreen? _dialogueScreen;
-    private AdventureState _state = null!;
-    private LocationCatalog _catalog = null!;
-    private Dictionary<string, Texture2D> _backgrounds = null!;
-    private Location _location = null!;
-    private Quest _quest = null!;
-    private Dictionary<string, Item> _items = null!;
-    private Dictionary<string, Dialogue> _dialogues = null!;
-    private InteractionEngine _interactions = null!;
-    private Dictionary<string, Texture2D> _itemIcons = null!;
-    private Texture2D _background = null!;
-    private Texture2D _hero = null!;
-    private Texture2D _pixel = null!;
-    private PlayerMovement _movement = null!;
-    private Hotspot? _hoveredHotspot;
-    private Hotspot? _pendingArrivalHotspot;
-    private bool _flipHero;
-    private MouseState _previousMouseState;
-    private KeyboardState _previousKeyboardState;
+	private readonly GraphicsDeviceManager _graphics;
+	private readonly GameFlow _flow = new();
+	private AssetManager _assets = null!;
+	private SpriteBatch _spriteBatch = null!;
+	private Desktop _desktop = null!;
+	private GameHud _hud = null!;
+	private DialogueScreen? _dialogueScreen;
+	private SaveNameScreen? _saveNameScreen;
+	private SaveSelectScreen? _saveSelectScreen;
+	private ConfirmScreen? _confirmScreen;
+	private Action? _confirmCancelAction;
+	private SaveStore _saveStore = null!;
+	private AdventureState _state = null!;
+	private LocationCatalog _catalog = null!;
+	private Dictionary<string, Texture2D> _backgrounds = null!;
+	private Location _location = null!;
+	private Quest _quest = null!;
+	private Dictionary<string, Item> _items = null!;
+	private Dictionary<string, Dialogue> _dialogues = null!;
+	private Dictionary<string, Quest> _quests = null!;
+	private InteractionEngine _interactions = null!;
+	private Dictionary<string, Texture2D> _itemIcons = null!;
+	private Texture2D _background = null!;
+	private Texture2D _hero = null!;
+	private Texture2D _pixel = null!;
+	private PlayerMovement _movement = null!;
+	private Hotspot? _hoveredHotspot;
+	private Hotspot? _pendingArrivalHotspot;
+	private bool _flipHero;
+	private MouseState _previousMouseState;
+	private KeyboardState _previousKeyboardState;
 
-    public LlmQuestGame()
-    {
-        _graphics = new GraphicsDeviceManager(this)
-        {
-            PreferredBackBufferWidth = WindowWidth,
-            PreferredBackBufferHeight = WindowHeight,
-        };
+	public LlmQuestGame()
+	{
+		_graphics = new GraphicsDeviceManager(this)
+		{
+			PreferredBackBufferWidth = WindowWidth,
+			PreferredBackBufferHeight = WindowHeight,
+		};
 
-        Window.Title = GameInfo.Title;
-        Window.AllowUserResizing = true;
-        Window.ClientSizeChanged += OnClientSizeChanged;
+		Window.Title = GameInfo.Title;
+		Window.AllowUserResizing = true;
+		Window.ClientSizeChanged += OnClientSizeChanged;
 
-        IsMouseVisible = true;
-    }
+		IsMouseVisible = true;
+	}
 
-    protected override void LoadContent()
-    {
-        base.LoadContent();
+	protected override void LoadContent()
+	{
+		base.LoadContent();
 
-        MyraEnvironment.Game = this;
+		MyraEnvironment.Game = this;
 
-        var assetsRoot = Path.Combine(AppContext.BaseDirectory, "Assets", "Binary");
-        _assets = AssetManager.CreateFileAssetManager(assetsRoot);
-        MyraAssets.DefaultAssetManager = _assets;
-        Stylesheet.Current = _assets.LoadStylesheet("UI/styles.xmms");
+		var assetsRoot = Path.Combine(AppContext.BaseDirectory, "Assets", "Binary");
+		_assets = AssetManager.CreateFileAssetManager(assetsRoot);
+		MyraAssets.DefaultAssetManager = _assets;
+		Stylesheet.Current = _assets.LoadStylesheet("UI/styles.xmms");
 
-        var locationsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Locations");
-        var locations = LocationLoader.LoadDirectory(locationsDirectory);
-        if (locations.Count == 0)
-        {
-            throw new InvalidOperationException($"No locations found in '{locationsDirectory}'.");
-        }
+		var locationsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Locations");
+		var locations = LocationLoader.LoadDirectory(locationsDirectory);
+		if (locations.Count == 0)
+		{
+			throw new InvalidOperationException($"No locations found in '{locationsDirectory}'.");
+		}
 
-        _catalog = new LocationCatalog(locations);
+		_catalog = new LocationCatalog(locations);
 
-        var itemsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Items");
-        var items = ItemLoader.LoadDirectory(itemsDirectory);
-        _items = new Dictionary<string, Item>(StringComparer.OrdinalIgnoreCase);
-        foreach (var item in items)
-        {
-            _items[item.Id] = item;
-        }
+		var itemsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Items");
+		var items = ItemLoader.LoadDirectory(itemsDirectory);
+		_items = new Dictionary<string, Item>(StringComparer.OrdinalIgnoreCase);
+		foreach (var item in items)
+		{
+			_items[item.Id] = item;
+		}
 
-        var questsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Quests");
-        var quests = QuestLoader.LoadDirectory(questsDirectory);
-        if (quests.Count == 0)
-        {
-            throw new InvalidOperationException($"No quests found in '{questsDirectory}'.");
-        }
+		var questsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Quests");
+		var quests = QuestLoader.LoadDirectory(questsDirectory);
+		if (quests.Count == 0)
+		{
+			throw new InvalidOperationException($"No quests found in '{questsDirectory}'.");
+		}
 
-        var dialoguesDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Dialogues");
-        var dialogues = DialogueLoader.LoadDirectory(dialoguesDirectory);
-        _dialogues = new Dictionary<string, Dialogue>(StringComparer.OrdinalIgnoreCase);
-        foreach (var dialogue in dialogues)
-        {
-            _dialogues[dialogue.Id] = dialogue;
-        }
+		var dialoguesDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Dialogues");
+		var dialogues = DialogueLoader.LoadDirectory(dialoguesDirectory);
+		_dialogues = new Dictionary<string, Dialogue>(StringComparer.OrdinalIgnoreCase);
+		foreach (var dialogue in dialogues)
+		{
+			_dialogues[dialogue.Id] = dialogue;
+		}
 
-        GameDataValidator.Validate(locations, items, quests, dialogues);
-        _quest = quests[0];
-        _interactions = new InteractionEngine(_items, goToLocation: TravelToLocation, startDialogue: StartDialogue);
+		_quests = new Dictionary<string, Quest>(StringComparer.OrdinalIgnoreCase);
+		foreach (var quest in quests)
+		{
+			_quests[quest.Id] = quest;
+		}
 
-        _itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
-        foreach (var item in _items.Values)
-        {
-            if (!string.IsNullOrWhiteSpace(item.Icon))
-            {
-                _itemIcons[item.Id] = _assets.LoadTexture2D(GraphicsDevice, item.Icon);
-            }
-        }
+		GameDataValidator.Validate(locations, items, quests, dialogues);
+		_quest = quests[0];
+		_interactions = new InteractionEngine(_items, goToLocation: TravelToLocation, startDialogue: StartDialogue);
+		_saveStore = new SaveStore(Path.Combine(AppContext.BaseDirectory, "Saves"));
 
-        _backgrounds = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
-        foreach (var location in locations)
-        {
-            _backgrounds[location.Id] = _assets.LoadTexture2D(GraphicsDevice, location.Background);
-        }
+		_itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
+		foreach (var item in _items.Values)
+		{
+			if (!string.IsNullOrWhiteSpace(item.Icon))
+			{
+				_itemIcons[item.Id] = _assets.LoadTexture2D(GraphicsDevice, item.Icon);
+			}
+		}
 
-        _location = _catalog.Get(StartingLocationId);
-        _background = _backgrounds[_location.Id];
-        _hero = _assets.LoadTexture2D(GraphicsDevice, HeroTexturePath);
-        _pixel = new Texture2D(GraphicsDevice, 1, 1);
-        _pixel.SetData(new[] { Color.White });
-        _movement = new PlayerMovement(_location.GetStartPosition(_background.Width, _background.Height));
+		_backgrounds = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
+		foreach (var location in locations)
+		{
+			_backgrounds[location.Id] = _assets.LoadTexture2D(GraphicsDevice, location.Background);
+		}
 
-        _state = new AdventureState();
+		_location = _catalog.Get(StartingLocationId);
+		_background = _backgrounds[_location.Id];
+		_hero = _assets.LoadTexture2D(GraphicsDevice, HeroTexturePath);
+		_pixel = new Texture2D(GraphicsDevice, 1, 1);
+		_pixel.SetData(new[] { Color.White });
+		_movement = new PlayerMovement(_location.GetStartPosition(_background.Width, _background.Height));
 
-        _spriteBatch = new SpriteBatch(GraphicsDevice);
-        _desktop = new Desktop();
-        _hud = new GameHud(_state, _itemIcons);
-        ShowTitle();
-    }
+		_state = new AdventureState();
 
-    protected override void Update(GameTime gameTime)
-    {
-        if (_flow.Mode == GameMode.Playing && _dialogueScreen is null)
-        {
-            var elapsedSeconds = gameTime.ElapsedGameTime.TotalSeconds;
-            if (_movement.Update(elapsedSeconds) && _pendingArrivalHotspot is not null)
-            {
-                var arrivedHotspot = _pendingArrivalHotspot;
-                _pendingArrivalHotspot = null;
-                ExecuteInteraction(arrivedHotspot, Verb.Walk, selectedItem: null);
-            }
+		_spriteBatch = new SpriteBatch(GraphicsDevice);
+		_desktop = new Desktop();
+		_hud = new GameHud(_state, _itemIcons, ShowSaveNameScreen);
+		ShowTitle();
+	}
 
-            if (_flow.Mode == GameMode.Playing && _dialogueScreen is null)
-            {
-                var mouse = Mouse.GetState();
-                var mousePoint = new Point(mouse.X, mouse.Y);
-                var viewport = GraphicsDevice.Viewport;
-                var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
+	protected override void Update(GameTime gameTime)
+	{
+		if (_flow.Mode == GameMode.Playing && !IsModalOpen)
+		{
+			var elapsedSeconds = gameTime.ElapsedGameTime.TotalSeconds;
+			if (_movement.Update(elapsedSeconds) && _pendingArrivalHotspot is not null)
+			{
+				var arrivedHotspot = _pendingArrivalHotspot;
+				_pendingArrivalHotspot = null;
+				ExecuteInteraction(arrivedHotspot, Verb.Walk, selectedItem: null);
+			}
 
-                Hotspot? hovered = null;
-                if (!_hud.IsPointOverHud(mousePoint)
-                    && ViewportFit.TryGetContentPoint(destination, _background.Width, _background.Height, mousePoint, out var contentPoint))
-                {
-                    hovered = _location.FindHotspotAt(contentPoint.X, contentPoint.Y);
-                }
+			if (_flow.Mode == GameMode.Playing && !IsModalOpen)
+			{
+				var mouse = Mouse.GetState();
+				var mousePoint = new Point(mouse.X, mouse.Y);
+				var viewport = GraphicsDevice.Viewport;
+				var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
 
-                if (hovered != _hoveredHotspot)
-                {
-                    _hoveredHotspot = hovered;
-                    _hud.SetHoverName(hovered?.Name);
-                }
+				Hotspot? hovered = null;
+				if (!_hud.IsPointOverHud(mousePoint)
+					&& ViewportFit.TryGetContentPoint(destination, _background.Width, _background.Height, mousePoint, out var contentPoint))
+				{
+					hovered = _location.FindHotspotAt(contentPoint.X, contentPoint.Y);
+				}
 
-                var leftPressed = mouse.LeftButton == ButtonState.Pressed
-                    && _previousMouseState.LeftButton == ButtonState.Released;
-                if (leftPressed && hovered is not null)
-                {
-                    if (_state.SelectedItem is Item selectedItem)
-                    {
-                        ExecuteInteraction(hovered, verb: null, selectedItem);
-                    }
-                    else if (_state.SelectedVerb is Verb verb)
-                    {
-                        if (verb == Verb.Walk)
-                        {
-                            var target = new Vector2(
-                                hovered.X + hovered.Width / 2f,
-                                Math.Min(hovered.Y + hovered.Height, WalkAreaBottom));
-                            _flipHero = target.X < _movement.Position.X;
-                            _movement.MoveTo(target);
-                            _pendingArrivalHotspot = hovered;
-                        }
-                        else
-                        {
-                            ExecuteInteraction(hovered, verb, selectedItem: null);
-                        }
-                    }
-                }
+				if (hovered != _hoveredHotspot)
+				{
+					_hoveredHotspot = hovered;
+					_hud.SetHoverName(hovered?.Name);
+				}
 
-                _previousMouseState = mouse;
-            }
-        }
+				var leftPressed = mouse.LeftButton == ButtonState.Pressed
+					&& _previousMouseState.LeftButton == ButtonState.Released;
+				if (leftPressed && hovered is not null)
+				{
+					if (_state.SelectedItem is Item selectedItem)
+					{
+						ExecuteInteraction(hovered, verb: null, selectedItem);
+					}
+					else if (_state.SelectedVerb is Verb verb)
+					{
+						if (verb == Verb.Walk)
+						{
+							var target = new Vector2(
+								hovered.X + hovered.Width / 2f,
+								Math.Min(hovered.Y + hovered.Height, WalkAreaBottom));
+							_flipHero = target.X < _movement.Position.X;
+							_movement.MoveTo(target);
+							_pendingArrivalHotspot = hovered;
+						}
+						else
+						{
+							ExecuteInteraction(hovered, verb, selectedItem: null);
+						}
+					}
+				}
 
-        var keyboardState = Keyboard.GetState();
-        var escapePressed = keyboardState.IsKeyDown(Keys.Escape)
-            && !_previousKeyboardState.IsKeyDown(Keys.Escape);
-        _previousKeyboardState = keyboardState;
+				_previousMouseState = mouse;
+			}
+		}
 
-        if (escapePressed)
-        {
-            if (_dialogueScreen is not null)
-            {
-                CloseDialogue();
-            }
-            else if (_flow.Mode == GameMode.Title)
-            {
-                Exit();
-            }
-            else
-            {
-                ReturnToTitle();
-            }
-        }
+		var keyboardState = Keyboard.GetState();
+		var escapePressed = keyboardState.IsKeyDown(Keys.Escape)
+			&& !_previousKeyboardState.IsKeyDown(Keys.Escape);
+		_previousKeyboardState = keyboardState;
 
-        base.Update(gameTime);
-    }
+		if (escapePressed)
+		{
+			if (_dialogueScreen is not null)
+			{
+				CloseDialogue();
+			}
+			else if (_confirmScreen is not null)
+			{
+				_confirmCancelAction?.Invoke();
+			}
+			else if (_saveNameScreen is not null)
+			{
+				CloseSaveNameScreen();
+			}
+			else if (_saveSelectScreen is not null)
+			{
+				ShowTitle();
+			}
+			else if (_flow.Mode == GameMode.Title)
+			{
+				Exit();
+			}
+			else
+			{
+				ReturnToTitle();
+			}
+		}
 
-    protected override void Draw(GameTime gameTime)
-    {
-        GraphicsDevice.Clear(Color.Black);
+		base.Update(gameTime);
+	}
 
-        var viewport = GraphicsDevice.Viewport;
-        var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
+	protected override void Draw(GameTime gameTime)
+	{
+		GraphicsDevice.Clear(Color.Black);
 
-        _spriteBatch.Begin(samplerState: SamplerState.LinearClamp);
-        if (destination.Width > 0 && destination.Height > 0)
-        {
-            _spriteBatch.Draw(_background, destination, Color.White);
-        }
+		var viewport = GraphicsDevice.Viewport;
+		var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
 
-        if (_hoveredHotspot is not null && destination.Width > 0 && destination.Height > 0 && _flow.Mode == GameMode.Playing)
-        {
-            var hotspotRect = new Rectangle(_hoveredHotspot.X, _hoveredHotspot.Y, _hoveredHotspot.Width, _hoveredHotspot.Height);
-            var mapped = ViewportFit.MapContentRectToViewport(destination, _background.Width, _background.Height, hotspotRect);
-            _spriteBatch.Draw(_pixel, mapped, Color.Gold * 0.25f);
+		_spriteBatch.Begin(samplerState: SamplerState.LinearClamp);
+		if (destination.Width > 0 && destination.Height > 0)
+		{
+			_spriteBatch.Draw(_background, destination, Color.White);
+		}
 
-            const int thickness = 3;
-            _spriteBatch.Draw(_pixel, new Rectangle(mapped.Left, mapped.Top, mapped.Width, thickness), Color.Gold);
-            _spriteBatch.Draw(_pixel, new Rectangle(mapped.Left, mapped.Bottom - thickness, mapped.Width, thickness), Color.Gold);
-            _spriteBatch.Draw(_pixel, new Rectangle(mapped.Left, mapped.Top, thickness, mapped.Height), Color.Gold);
-            _spriteBatch.Draw(_pixel, new Rectangle(mapped.Right - thickness, mapped.Top, thickness, mapped.Height), Color.Gold);
-        }
+		if (_hoveredHotspot is not null && destination.Width > 0 && destination.Height > 0 && _flow.Mode == GameMode.Playing)
+		{
+			var hotspotRect = new Rectangle(_hoveredHotspot.X, _hoveredHotspot.Y, _hoveredHotspot.Width, _hoveredHotspot.Height);
+			var mapped = ViewportFit.MapContentRectToViewport(destination, _background.Width, _background.Height, hotspotRect);
+			_spriteBatch.Draw(_pixel, mapped, Color.Gold * 0.25f);
 
-        if (destination.Width > 0 && destination.Height > 0 && _flow.Mode == GameMode.Playing)
-        {
-            var heroContentRect = new Rectangle(
-                (int)MathF.Round(_movement.Position.X - _hero.Width / 2f),
-                (int)MathF.Round(_movement.Position.Y - _hero.Height),
-                _hero.Width,
-                _hero.Height);
-            var heroDestination = ViewportFit.MapContentRectToViewport(destination, _background.Width, _background.Height, heroContentRect);
-            _spriteBatch.Draw(
-                _hero,
-                heroDestination,
-                null,
-                Color.White,
-                0f,
-                Vector2.Zero,
-                _flipHero ? SpriteEffects.FlipHorizontally : SpriteEffects.None,
-                0f);
-        }
-        _spriteBatch.End();
+			const int thickness = 3;
+			_spriteBatch.Draw(_pixel, new Rectangle(mapped.Left, mapped.Top, mapped.Width, thickness), Color.Gold);
+			_spriteBatch.Draw(_pixel, new Rectangle(mapped.Left, mapped.Bottom - thickness, mapped.Width, thickness), Color.Gold);
+			_spriteBatch.Draw(_pixel, new Rectangle(mapped.Left, mapped.Top, thickness, mapped.Height), Color.Gold);
+			_spriteBatch.Draw(_pixel, new Rectangle(mapped.Right - thickness, mapped.Top, thickness, mapped.Height), Color.Gold);
+		}
 
-        _desktop.Render();
-        base.Draw(gameTime);
-    }
+		if (destination.Width > 0 && destination.Height > 0 && _flow.Mode == GameMode.Playing)
+		{
+			var heroContentRect = new Rectangle(
+				(int)MathF.Round(_movement.Position.X - _hero.Width / 2f),
+				(int)MathF.Round(_movement.Position.Y - _hero.Height),
+				_hero.Width,
+				_hero.Height);
+			var heroDestination = ViewportFit.MapContentRectToViewport(destination, _background.Width, _background.Height, heroContentRect);
+			_spriteBatch.Draw(
+				_hero,
+				heroDestination,
+				null,
+				Color.White,
+				0f,
+				Vector2.Zero,
+				_flipHero ? SpriteEffects.FlipHorizontally : SpriteEffects.None,
+				0f);
+		}
+		_spriteBatch.End();
 
-    protected override void UnloadContent()
-    {
-        _desktop.Dispose();
-        _spriteBatch.Dispose();
-        _pixel.Dispose();
-        _hero.Dispose();
-        foreach (var background in _backgrounds.Values)
-        {
-            background.Dispose();
-        }
-        foreach (var icon in _itemIcons.Values)
-        {
-            icon.Dispose();
-        }
-        _assets.Unload();
-        base.UnloadContent();
-    }
+		_desktop.Render();
+		base.Draw(gameTime);
+	}
 
-    private void StartDialogue(string dialogueId)
-    {
-        if (!_dialogues.TryGetValue(dialogueId, out var dialogue))
-        {
-            throw new InvalidOperationException($"Cannot start unknown dialogue '{dialogueId}'.");
-        }
+	protected override void UnloadContent()
+	{
+		_desktop.Dispose();
+		_spriteBatch.Dispose();
+		_pixel.Dispose();
+		_hero.Dispose();
+		foreach (var background in _backgrounds.Values)
+		{
+			background.Dispose();
+		}
+		foreach (var icon in _itemIcons.Values)
+		{
+			icon.Dispose();
+		}
+		_assets.Unload();
+		base.UnloadContent();
+	}
 
-        _hoveredHotspot = null;
-        _pendingArrivalHotspot = null;
-        _hud.SetHoverName(null);
-        var runner = new DialogueRunner(dialogue, _state, _interactions);
-        _dialogueScreen = new DialogueScreen(runner, CloseDialogue);
-        _desktop.Root = _dialogueScreen;
-    }
+	private void StartDialogue(string dialogueId)
+	{
+		if (!_dialogues.TryGetValue(dialogueId, out var dialogue))
+		{
+			throw new InvalidOperationException($"Cannot start unknown dialogue '{dialogueId}'.");
+		}
 
-    private void CloseDialogue()
-    {
-        if (_dialogueScreen is null)
-        {
-            return;
-        }
+		_hoveredHotspot = null;
+		_pendingArrivalHotspot = null;
+		_hud.SetHoverName(null);
+		var runner = new DialogueRunner(dialogue, _state, _interactions);
+		_dialogueScreen = new DialogueScreen(runner, CloseDialogue);
+		_desktop.Root = _dialogueScreen;
+	}
 
-        _dialogueScreen = null;
-        _desktop.Root = _hud;
-        if (_state.IsQuestCompleted && _flow.Mode == GameMode.Playing)
-        {
-            _flow.CompleteQuest();
-            ShowVictory();
-        }
-    }
+	private void CloseDialogue()
+	{
+		if (_dialogueScreen is null)
+		{
+			return;
+		}
 
-    private void TravelToLocation(string locationId)
-    {
-        if (!_catalog.TryGet(locationId, out var destination))
-        {
-            throw new InvalidOperationException($"Cannot travel to unknown location '{locationId}'.");
-        }
+		_dialogueScreen = null;
+		_desktop.Root = _hud;
+		if (_state.IsQuestCompleted && _flow.Mode == GameMode.Playing)
+		{
+			_flow.CompleteQuest();
+			ShowVictory();
+		}
+	}
 
-        _location = destination;
-        _background = _backgrounds[destination.Id];
-        _movement = new PlayerMovement(destination.GetStartPosition(_background.Width, _background.Height));
-        _hoveredHotspot = null;
-        _pendingArrivalHotspot = null;
-        _flipHero = false;
-        _hud.SetHoverName(null);
-    }
+	private void TravelToLocation(string locationId)
+	{
+		if (!_catalog.TryGet(locationId, out var destination))
+		{
+			throw new InvalidOperationException($"Cannot travel to unknown location '{locationId}'.");
+		}
 
-    private void ExecuteInteraction(Hotspot hotspot, Verb? verb, Item? selectedItem)
-    {
-        var wasCompleted = _state.IsQuestCompleted;
-        var matched = _interactions.TryExecute(hotspot.Interactions, _state, verb, selectedItem);
-        if (!matched)
-        {
-            _state.Say(InteractionEngine.GetFallbackNarration(selectedItem, hotspot.Name));
-        }
+		_location = destination;
+		_background = _backgrounds[destination.Id];
+		_movement = new PlayerMovement(destination.GetStartPosition(_background.Width, _background.Height));
+		_hoveredHotspot = null;
+		_pendingArrivalHotspot = null;
+		_flipHero = false;
+		_hud.SetHoverName(null);
+	}
 
-        if (!wasCompleted && _state.IsQuestCompleted)
-        {
-            _flow.CompleteQuest();
-            ShowVictory();
-        }
-    }
+	private void ExecuteInteraction(Hotspot hotspot, Verb? verb, Item? selectedItem)
+	{
+		var wasCompleted = _state.IsQuestCompleted;
+		var matched = _interactions.TryExecute(hotspot.Interactions, _state, verb, selectedItem);
+		if (!matched)
+		{
+			_state.Say(InteractionEngine.GetFallbackNarration(selectedItem, hotspot.Name));
+		}
 
-    private void ShowTitle()
-    {
-        _desktop.Root = new TitleScreen(StartNewGame, Exit);
-    }
+		if (!wasCompleted && _state.IsQuestCompleted)
+		{
+			_flow.CompleteQuest();
+			ShowVictory();
+		}
+	}
 
-    private void StartNewGame()
-    {
-        if (!_flow.StartNewGame())
-        {
-            return;
-        }
+	private bool IsModalOpen =>
+		_dialogueScreen is not null
+		|| _saveNameScreen is not null
+		|| _saveSelectScreen is not null
+		|| _confirmScreen is not null;
 
-        _state.Reset();
-        _location = _catalog.Get(StartingLocationId);
-        _background = _backgrounds[_location.Id];
-        _state.Say(_location.Name);
-        _movement = new PlayerMovement(_location.GetStartPosition(_background.Width, _background.Height));
-        _hoveredHotspot = null;
-        _pendingArrivalHotspot = null;
-        _flipHero = false;
-        _previousMouseState = default;
-        _hud.SetHoverName(null);
-        _desktop.Root = _hud;
-    }
+	private void ShowTitle()
+	{
+		ClearModals();
+		var hasSaves = _saveStore.GetLatestReadable() is not null;
+		_desktop.Root = new TitleScreen(
+			hasSaves,
+			ContinueLatestSave,
+			StartNewGame,
+			ShowLoadScreen,
+			Exit);
+	}
 
-    private void ReturnToTitle()
-    {
-        if (!_flow.ReturnToTitle())
-        {
-            return;
-        }
+	private void ShowLoadScreen()
+	{
+		if (_flow.Mode != GameMode.Title)
+		{
+			return;
+		}
 
-        _hoveredHotspot = null;
-        _pendingArrivalHotspot = null;
-        _hud.SetHoverName(null);
-        _desktop.Root = new TitleScreen(StartNewGame, Exit);
-    }
+		_confirmScreen = null;
+		_confirmCancelAction = null;
+		_saveNameScreen = null;
+		_saveSelectScreen = new SaveSelectScreen(
+			_saveStore.ListSlots(),
+			ResolveLocationName,
+			LoadSave,
+			ShowTitle);
+		_desktop.Root = _saveSelectScreen;
+	}
 
-    private void ShowVictory()
-    {
-        _hoveredHotspot = null;
-        _pendingArrivalHotspot = null;
-        _hud.SetHoverName(null);
-        _desktop.Root = new VictoryScreen(_quest, StartNewGame, Exit);
-    }
+	private void ContinueLatestSave()
+	{
+		if (_saveStore.GetLatestReadable()?.Data is not SaveGame save)
+		{
+			return;
+		}
 
-    private void OnClientSizeChanged(object? sender, EventArgs e)
-    {
-        if (_graphics.IsFullScreen)
-        {
-            return;
-        }
+		try
+		{
+			LoadSave(save);
+		}
+		catch (InvalidDataException)
+		{
+			ShowLoadScreen();
+		}
+	}
 
-        var bounds = Window.ClientBounds;
-        if (bounds.Width <= 0 || bounds.Height <= 0)
-        {
-            return;
-        }
+	private void ShowSaveNameScreen()
+	{
+		if (_flow.Mode != GameMode.Playing
+			|| _dialogueScreen is not null
+			|| _saveNameScreen is not null
+			|| _confirmScreen is not null)
+		{
+			return;
+		}
 
-        if (_graphics.PreferredBackBufferWidth == bounds.Width && _graphics.PreferredBackBufferHeight == bounds.Height)
-        {
-            return;
-        }
+		_saveSelectScreen = null;
+		_saveNameScreen = new SaveNameScreen(
+			_saveStore.ListSlots(),
+			_saveStore.NextAvailableName(),
+			ResolveLocationName,
+			RequestSaveName,
+			CloseSaveNameScreen);
+		_desktop.Root = _saveNameScreen;
+	}
 
-        _graphics.PreferredBackBufferWidth = bounds.Width;
-        _graphics.PreferredBackBufferHeight = bounds.Height;
-        _graphics.ApplyChanges();
-    }
+	private void CloseSaveNameScreen()
+	{
+		if (_saveNameScreen is null)
+		{
+			return;
+		}
+
+		_saveNameScreen = null;
+		_desktop.Root = _hud;
+	}
+
+	private void RequestSaveName(string name)
+	{
+		if (_flow.Mode != GameMode.Playing)
+		{
+			return;
+		}
+
+		if (_saveStore.Exists(name))
+		{
+			_saveNameScreen = null;
+			ShowConfirm(
+				"Overwrite Save",
+				$"A save named \"{name}\" already exists. Overwrite it?",
+				() => CompleteSave(name),
+				ShowSaveNameScreen);
+			return;
+		}
+
+		CompleteSave(name);
+	}
+
+	private void ShowConfirm(string title, string message, Action onConfirm, Action onCancel)
+	{
+		_confirmCancelAction = () =>
+		{
+			_confirmScreen = null;
+			_confirmCancelAction = null;
+			onCancel();
+		};
+		_confirmScreen = new ConfirmScreen(
+			title,
+			message,
+			() =>
+			{
+				_confirmScreen = null;
+				_confirmCancelAction = null;
+				onConfirm();
+			},
+			_confirmCancelAction);
+		_desktop.Root = _confirmScreen;
+	}
+
+	private void CompleteSave(string name)
+	{
+		var save = CaptureSave();
+		_saveStore.Save(name, save);
+		ClearModals();
+		_state.Say($"Game saved as \"{name}\".");
+		_desktop.Root = _hud;
+	}
+
+	private SaveGame CaptureSave()
+	{
+		return new SaveGame
+		{
+			Version = SaveGame.CurrentVersion,
+			SavedAt = DateTimeOffset.UtcNow,
+			LocationId = _location.Id,
+			HeroX = _movement.Position.X,
+			HeroY = _movement.Position.Y,
+			Inventory = _state.Inventory.Select(item => item.Id).ToList(),
+			Flags = _state.Flags.OrderBy(flag => flag, StringComparer.OrdinalIgnoreCase).ToList(),
+			CompletedQuestId = _state.CompletedQuestId,
+			Mode = _flow.Mode,
+			Narration = _state.NarrationText,
+			SelectedVerb = _state.SelectedVerb,
+			SelectedItemId = _state.SelectedItem?.Id,
+		};
+	}
+
+	private void LoadSave(SaveGame save)
+	{
+		SaveGameValidator.ValidateReferences(save, _catalog, _items, _quests);
+		if (!_flow.StartNewGame())
+		{
+			return;
+		}
+
+		SaveRestorer.ApplyState(save, _state, _items);
+		_quest = save.CompletedQuestId is not null && _quests.TryGetValue(save.CompletedQuestId, out var completedQuest)
+			? completedQuest
+			: _quests.Values.First();
+		_location = _catalog.Get(save.LocationId);
+		_background = _backgrounds[_location.Id];
+		_movement = new PlayerMovement(new Vector2(save.HeroX, save.HeroY));
+		_hoveredHotspot = null;
+		_pendingArrivalHotspot = null;
+		_flipHero = false;
+		_previousMouseState = default;
+		_hud.SetHoverName(null);
+		ClearModals();
+
+		if (save.Mode == GameMode.Victory)
+		{
+			_flow.CompleteQuest();
+			ShowVictory();
+		}
+		else
+		{
+			_desktop.Root = _hud;
+		}
+	}
+
+	private void ClearModals()
+	{
+		_dialogueScreen = null;
+		_saveNameScreen = null;
+		_saveSelectScreen = null;
+		_confirmScreen = null;
+		_confirmCancelAction = null;
+	}
+
+	private string ResolveLocationName(string locationId)
+	{
+		return _catalog.TryGet(locationId, out var location) ? location.Name : locationId;
+	}
+
+	private void StartNewGame()
+	{
+		if (!_flow.StartNewGame())
+		{
+			return;
+		}
+
+		ClearModals();
+		_state.Reset();
+		_quest = _quests.Values.First();
+		_location = _catalog.Get(StartingLocationId);
+		_background = _backgrounds[_location.Id];
+		_state.Say(_location.Name);
+		_movement = new PlayerMovement(_location.GetStartPosition(_background.Width, _background.Height));
+		_hoveredHotspot = null;
+		_pendingArrivalHotspot = null;
+		_flipHero = false;
+		_previousMouseState = default;
+		_hud.SetHoverName(null);
+		_desktop.Root = _hud;
+	}
+
+	private void ReturnToTitle()
+	{
+		if (!_flow.ReturnToTitle())
+		{
+			return;
+		}
+
+		ClearModals();
+		_hoveredHotspot = null;
+		_pendingArrivalHotspot = null;
+		_hud.SetHoverName(null);
+		ShowTitle();
+	}
+
+	private void ShowVictory()
+	{
+		ClearModals();
+		_hoveredHotspot = null;
+		_pendingArrivalHotspot = null;
+		_hud.SetHoverName(null);
+		_desktop.Root = new VictoryScreen(_quest, StartNewGame, Exit);
+	}
+
+	private void OnClientSizeChanged(object? sender, EventArgs e)
+	{
+		if (_graphics.IsFullScreen)
+		{
+			return;
+		}
+
+		var bounds = Window.ClientBounds;
+		if (bounds.Width <= 0 || bounds.Height <= 0)
+		{
+			return;
+		}
+
+		if (_graphics.PreferredBackBufferWidth == bounds.Width && _graphics.PreferredBackBufferHeight == bounds.Height)
+		{
+			return;
+		}
+
+		_graphics.PreferredBackBufferWidth = bounds.Width;
+		_graphics.PreferredBackBufferHeight = bounds.Height;
+		_graphics.ApplyChanges();
+	}
 }

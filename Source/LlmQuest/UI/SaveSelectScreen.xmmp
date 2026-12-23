@@ -1,0 +1,19 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="SaveSelectScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#1E2235">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="960" Spacing="12" Padding="24" Background="#1E2235">
+      <Label Text="Load Game" HorizontalAlignment="Center" TextColor="Gold" />
+      <Label Id="_labelEmpty" Text="No saved games." HorizontalAlignment="Center" />
+      <VerticalStackPanel Id="_panelSlots" Spacing="6" />
+      <Label Id="_labelError" TextColor="#FF6060" Wrap="true" />
+      <HorizontalStackPanel HorizontalAlignment="Center" Spacing="16">
+        <Button Id="_buttonLoad">
+          <Label Text="Load" />
+        </Button>
+        <Button Id="_buttonBack">
+          <Label Text="Back" />
+        </Button>
+      </HorizontalStackPanel>
+    </VerticalStackPanel>
+  </Panel>
+</Project>

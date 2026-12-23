@@ -1,0 +1,235 @@
+using LlmQuest.Data;
+using LlmQuest.Model;
+
+namespace LlmQuest.Tests.Data;
+
+public class SaveRestorerTests
+{
+	private static readonly DateTimeOffset FixedTime = new(2026, 12, 23, 18, 0, 0, TimeSpan.Zero);
+
+	private static LocationCatalog MakeCatalog()
+	{
+		return new LocationCatalog(new[]
+		{
+			new Location
+			{
+				Id = "village-square",
+				Name = "Village Square",
+				Background = "Images/village-square.png",
+			},
+		});
+	}
+
+	private static Dictionary<string, Item> MakeItems()
+	{
+		return new Dictionary<string, Item>(StringComparer.OrdinalIgnoreCase)
+		{
+			["brass-key"] = new Item { Id = "brass-key", Name = "Brass Key" },
+			["lantern"] = new Item { Id = "lantern", Name = "Lantern" },
+		};
+	}
+
+	private static Dictionary<string, Quest> MakeQuests()
+	{
+		return new Dictionary<string, Quest>(StringComparer.OrdinalIgnoreCase)
+		{
+			["village-key"] = new Quest
+			{
+				Id = "village-key",
+				Name = "The Cottage Key",
+				VictoryText = "Done.",
+			},
+		};
+	}
+
+	private static SaveGame MakeSave()
+	{
+		return new SaveGame
+		{
+			Version = SaveGame.CurrentVersion,
+			SavedAt = FixedTime,
+			LocationId = "village-square",
+			HeroX = 100f,
+			HeroY = 200f,
+			Inventory = new List<string>(),
+			Flags = new List<string>(),
+			Mode = GameMode.Playing,
+			Narration = "Restored.",
+			SelectedVerb = Verb.Talk,
+		};
+	}
+
+	[Fact]
+	public void RestoreState_ReplacesInventoryFlagsNarrationAndSelection()
+	{
+		var items = MakeItems();
+		var state = new AdventureState();
+		state.AddItem(items["lantern"]);
+		state.SetFlag("old-flag");
+		state.Say("Old narration.");
+		state.CompleteQuest("old-quest");
+		state.SelectItem(items["lantern"]);
+		var save = new SaveGame
+		{
+			Version = SaveGame.CurrentVersion,
+			SavedAt = FixedTime,
+			LocationId = "village-square",
+			HeroX = 100f,
+			HeroY = 200f,
+			Inventory = new List<string> { "lantern", "brass-key" },
+			Flags = new List<string> { "z-flag", "a-flag" },
+			Mode = GameMode.Playing,
+			Narration = "Restored.",
+			SelectedVerb = null,
+			SelectedItemId = "brass-key",
+		};
+
+		SaveRestorer.RestoreState(save, state, MakeCatalog(), items, MakeQuests());
+
+		Assert.Equal(new[] { "lantern", "brass-key" }, state.Inventory.Select(item => item.Id).ToArray());
+		Assert.True(state.HasItem("brass-key"));
+		Assert.True(state.HasFlag("z-flag"));
+		Assert.True(state.HasFlag("a-flag"));
+		Assert.False(state.HasFlag("old-flag"));
+		Assert.False(state.IsQuestCompleted);
+		Assert.Equal("Restored.", state.NarrationText);
+		Assert.Equal("brass-key", state.SelectedItem?.Id);
+		Assert.Null(state.SelectedVerb);
+	}
+
+	[Fact]
+	public void RestoreState_RestoresSelectedVerb()
+	{
+		var save = MakeSave();
+		var state = new AdventureState();
+		state.SelectItem(MakeItems()["lantern"]);
+
+		SaveRestorer.RestoreState(save, state, MakeCatalog(), MakeItems(), MakeQuests());
+
+		Assert.Equal(Verb.Talk, state.SelectedVerb);
+		Assert.Null(state.SelectedItem);
+		Assert.Empty(state.Inventory);
+		Assert.Equal("Restored.", state.NarrationText);
+	}
+
+	[Fact]
+	public void RestoreState_RestoresCompletedQuest()
+	{
+		var save = new SaveGame
+		{
+			Version = SaveGame.CurrentVersion,
+			SavedAt = FixedTime,
+			LocationId = "village-square",
+			HeroX = 100f,
+			HeroY = 200f,
+			Inventory = new List<string> { "brass-key" },
+			Flags = new List<string>(),
+			CompletedQuestId = "village-key",
+			Mode = GameMode.Victory,
+			Narration = "Victory.",
+		};
+		var state = new AdventureState();
+
+		SaveRestorer.RestoreState(save, state, MakeCatalog(), MakeItems(), MakeQuests());
+
+		Assert.True(state.IsQuestCompleted);
+		Assert.Equal("village-key", state.CompletedQuestId);
+		Assert.True(state.HasItem("brass-key"));
+		Assert.Null(state.SelectedVerb);
+		Assert.Null(state.SelectedItem);
+	}
+
+	[Fact]
+	public void RestoreState_UnknownLocation_ThrowsWithoutChangingState()
+	{
+		var save = new SaveGame
+		{
+			Version = SaveGame.CurrentVersion,
+			SavedAt = FixedTime,
+			LocationId = "missing-location",
+			HeroX = 100f,
+			HeroY = 200f,
+			Inventory = new List<string> { "brass-key" },
+			Flags = new List<string> { "flag" },
+			Mode = GameMode.Playing,
+			Narration = "Restored.",
+		};
+		var state = new AdventureState();
+		state.Say("Original.");
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			SaveRestorer.RestoreState(save, state, MakeCatalog(), MakeItems(), MakeQuests()));
+
+		Assert.Contains("missing-location", ex.Message);
+		Assert.Equal("Original.", state.NarrationText);
+		Assert.Empty(state.Inventory);
+		Assert.False(state.HasFlag("flag"));
+	}
+
+	[Fact]
+	public void RestoreState_UnknownItem_ThrowsInvalidDataException()
+	{
+		var save = new SaveGame
+		{
+			Version = SaveGame.CurrentVersion,
+			SavedAt = FixedTime,
+			LocationId = "village-square",
+			HeroX = 100f,
+			HeroY = 200f,
+			Inventory = new List<string> { "missing-item" },
+			Flags = new List<string>(),
+			Mode = GameMode.Playing,
+			Narration = "Restored.",
+		};
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			SaveRestorer.RestoreState(save, new AdventureState(), MakeCatalog(), MakeItems(), MakeQuests()));
+
+		Assert.Contains("missing-item", ex.Message);
+	}
+
+	[Fact]
+	public void RestoreState_UnknownQuest_ThrowsInvalidDataException()
+	{
+		var save = new SaveGame
+		{
+			Version = SaveGame.CurrentVersion,
+			SavedAt = FixedTime,
+			LocationId = "village-square",
+			HeroX = 100f,
+			HeroY = 200f,
+			Inventory = new List<string>(),
+			Flags = new List<string>(),
+			CompletedQuestId = "missing-quest",
+			Mode = GameMode.Victory,
+			Narration = "Restored.",
+		};
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			SaveRestorer.RestoreState(save, new AdventureState(), MakeCatalog(), MakeItems(), MakeQuests()));
+
+		Assert.Contains("missing-quest", ex.Message);
+	}
+
+	[Fact]
+	public void ApplyState_UnknownItem_ThrowsInvalidDataException()
+	{
+		var save = new SaveGame
+		{
+			Version = SaveGame.CurrentVersion,
+			SavedAt = FixedTime,
+			LocationId = "village-square",
+			HeroX = 100f,
+			HeroY = 200f,
+			Inventory = new List<string> { "missing-item" },
+			Flags = new List<string>(),
+			Mode = GameMode.Playing,
+			Narration = "Restored.",
+		};
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			SaveRestorer.ApplyState(save, new AdventureState(), MakeItems()));
+
+		Assert.Contains("missing-item", ex.Message);
+	}
+}
