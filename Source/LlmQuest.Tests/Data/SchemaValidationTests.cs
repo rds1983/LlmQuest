@@ -1,0 +1,155 @@
+using System.Text.Json;
+using Json.Schema;
+
+namespace LlmQuest.Tests.Data;
+
+public class SchemaValidationTests
+{
+    private static readonly string TestDataDirectory = Path.Combine(AppContext.BaseDirectory, "TestData");
+
+    [Fact]
+    public void ShippedLocations_ConformToLocationSchema()
+    {
+        var schemas = BuildSchemas();
+        AssertDirectoryValid("Locations", schemas.Location);
+    }
+
+    [Fact]
+    public void ShippedHotspots_ConformToHotspotSchema()
+    {
+        var schemas = BuildSchemas();
+        var locationsDirectory = Path.Combine(TestDataDirectory, "GameJson", "Locations");
+        var files = Directory.EnumerateFiles(locationsDirectory, "*.json").OrderBy(file => file).ToList();
+        Assert.NotEmpty(files);
+
+        foreach (var file in files)
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(file));
+            if (!document.RootElement.TryGetProperty("hotspots", out var hotspots))
+            {
+                continue;
+            }
+
+            foreach (var hotspot in hotspots.EnumerateArray())
+            {
+                AssertValid(schemas.Hotspot, hotspot, $"{Path.GetFileName(file)} hotspot");
+            }
+        }
+    }
+
+    [Fact]
+    public void ShippedItems_ConformToItemSchema()
+    {
+        var schemas = BuildSchemas();
+        AssertDirectoryValid("Items", schemas.Item);
+    }
+
+    [Fact]
+    public void ShippedQuests_ConformToQuestSchema()
+    {
+        var schemas = BuildSchemas();
+        AssertDirectoryValid("Quests", schemas.Quest);
+    }
+
+    [Fact]
+    public void LocationSchema_RejectsMissingRequiredFieldsAndUnknownProperties()
+    {
+        var schemas = BuildSchemas();
+
+        AssertInvalid(schemas.Location, """{"id":"a","name":"A"}""");
+        AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","extra":true}""");
+        AssertInvalid(schemas.Location, """{"id":"a","background":"b.png"}""");
+    }
+
+    [Fact]
+    public void LocationSchema_RejectsInvalidHotspot()
+    {
+        var schemas = BuildSchemas();
+
+        AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","hotspots":[{"id":"h","name":"H"}]}""");
+        AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","hotspots":"not-an-array"}""");
+    }
+
+    [Fact]
+    public void HotspotSchema_RejectsBadVerbKeysBoundsAndUnknownProperties()
+    {
+        var schemas = BuildSchemas();
+
+        AssertValid(schemas.Hotspot, """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"defaultResponse":"Nothing."}""", "valid hotspot");
+        AssertInvalid(schemas.Hotspot, """{"id":"h","name":"H","x":0,"y":0,"width":0,"height":10,"defaultResponse":"Nothing."}""");
+        AssertInvalid(schemas.Hotspot, """{"id":"h","name":"H","x":-1,"y":0,"width":10,"height":10,"defaultResponse":"Nothing."}""");
+        AssertInvalid(schemas.Hotspot, """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"defaultResponse":"Nothing.","responses":{"dance":"No."}}""");
+        AssertInvalid(schemas.Hotspot, """{"id":"h","name":"H","x":0,"y":0,"width":10,"height":10,"defaultResponse":"Nothing.","extra":1}""");
+    }
+
+    [Fact]
+    public void ItemSchema_RejectsMissingNameAndUnknownProperties()
+    {
+        var schemas = BuildSchemas();
+
+        AssertInvalid(schemas.Item, """{"id":"key"}""");
+        AssertInvalid(schemas.Item, """{"id":"key","name":"Key","extra":1}""");
+        AssertInvalid(schemas.Item, """{"id":"key","name":"Key","description":""}""");
+    }
+
+    [Fact]
+    public void QuestSchema_RejectsMissingVictoryTextAndUnknownProperties()
+    {
+        var schemas = BuildSchemas();
+
+        AssertInvalid(schemas.Quest, """{"id":"q","name":"Q","targetHotspotId":"h","requiredItemId":"i"}""");
+        AssertInvalid(schemas.Quest, """{"id":"q","name":"Q","targetHotspotId":"h","requiredItemId":"i","victoryText":"Done.","extra":1}""");
+    }
+
+    private static Schemas BuildSchemas()
+    {
+        var schemasDirectory = Path.Combine(TestDataDirectory, "Schemas");
+        var registry = new SchemaRegistry();
+        var options = new BuildOptions { SchemaRegistry = registry };
+
+        var hotspot = JsonSchema.FromFile(Path.Combine(schemasDirectory, "hotspot.schema.json"), options);
+        registry.Register(hotspot);
+        var location = JsonSchema.FromFile(Path.Combine(schemasDirectory, "location.schema.json"), options);
+        registry.Register(location);
+        var item = JsonSchema.FromFile(Path.Combine(schemasDirectory, "item.schema.json"), options);
+        registry.Register(item);
+        var quest = JsonSchema.FromFile(Path.Combine(schemasDirectory, "quest.schema.json"), options);
+        registry.Register(quest);
+
+        return new Schemas(location, hotspot, item, quest);
+    }
+
+    private static void AssertDirectoryValid(string category, JsonSchema schema)
+    {
+        var directory = Path.Combine(TestDataDirectory, "GameJson", category);
+        var files = Directory.EnumerateFiles(directory, "*.json").OrderBy(file => file).ToList();
+        Assert.NotEmpty(files);
+
+        foreach (var file in files)
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(file));
+            AssertValid(schema, document.RootElement, Path.GetFileName(file));
+        }
+    }
+
+    private static void AssertValid(JsonSchema schema, string json, string label)
+    {
+        using var document = JsonDocument.Parse(json);
+        AssertValid(schema, document.RootElement, label);
+    }
+
+    private static void AssertValid(JsonSchema schema, JsonElement instance, string label)
+    {
+        var result = schema.Evaluate(instance, new EvaluationOptions { OutputFormat = OutputFormat.List });
+        Assert.True(result.IsValid, $"{label} failed schema validation: {result}");
+    }
+
+    private static void AssertInvalid(JsonSchema schema, string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var result = schema.Evaluate(document.RootElement, new EvaluationOptions { OutputFormat = OutputFormat.List });
+        Assert.False(result.IsValid, $"Expected schema validation to fail for: {json}");
+    }
+
+    private sealed record Schemas(JsonSchema Location, JsonSchema Hotspot, JsonSchema Item, JsonSchema Quest);
+}

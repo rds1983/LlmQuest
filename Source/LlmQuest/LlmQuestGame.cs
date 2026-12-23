@@ -83,11 +83,6 @@ public class LlmQuestGame : Game
             _items[item.Id] = item;
         }
 
-        foreach (var loadedLocation in locations)
-        {
-            ValidateItemReferences(loadedLocation);
-        }
-
         var questsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Quests");
         var quests = QuestLoader.LoadDirectory(questsDirectory);
         if (quests.Count == 0)
@@ -95,8 +90,8 @@ public class LlmQuestGame : Game
             throw new InvalidOperationException($"No quests found in '{questsDirectory}'.");
         }
 
+        GameDataValidator.Validate(locations, items, quests);
         _quest = quests[0];
-        ValidateQuest(_quest, locations);
 
         _itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in _items.Values)
@@ -280,40 +275,6 @@ public class LlmQuestGame : Game
         }
         _assets.Unload();
         base.UnloadContent();
-    }
-
-    private void ValidateItemReferences(Location location)
-    {
-        foreach (var hotspot in location.Hotspots)
-        {
-            if (hotspot.ItemId is not null && !_items.ContainsKey(hotspot.ItemId))
-            {
-                throw new InvalidDataException($"Hotspot '{hotspot.Id}' references unknown item '{hotspot.ItemId}'.");
-            }
-
-            foreach (var itemId in hotspot.ItemResponses.Keys)
-            {
-                if (!_items.ContainsKey(itemId))
-                {
-                    throw new InvalidDataException($"Hotspot '{hotspot.Id}' has an item response for unknown item '{itemId}'.");
-                }
-            }
-        }
-    }
-
-    private void ValidateQuest(Quest quest, IReadOnlyList<Location> locations)
-    {
-        if (!_items.ContainsKey(quest.RequiredItemId))
-        {
-            throw new InvalidDataException($"Quest '{quest.Id}' references unknown item '{quest.RequiredItemId}'.");
-        }
-
-        var hotspotExists = locations.Any(location => location.Hotspots.Any(
-            hotspot => string.Equals(hotspot.Id, quest.TargetHotspotId, StringComparison.OrdinalIgnoreCase)));
-        if (!hotspotExists)
-        {
-            throw new InvalidDataException($"Quest '{quest.Id}' references unknown hotspot '{quest.TargetHotspotId}'.");
-        }
     }
 
     private void ShowTitle()

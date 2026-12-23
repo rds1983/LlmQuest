@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llmquest.example/schemas/location.schema.json",
+  "title": "Location",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "background": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hotspots": {
+      "type": "array",
+      "items": {
+        "$ref": "hotspot.schema.json"
+      }
+    }
+  },
+  "required": ["id", "name", "background"],
+  "additionalProperties": false
+}

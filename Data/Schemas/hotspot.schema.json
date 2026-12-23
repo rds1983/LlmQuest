@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llmquest.example/schemas/hotspot.schema.json",
+  "title": "Hotspot",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "x": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "y": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "defaultResponse": {
+      "type": "string",
+      "minLength": 1
+    },
+    "responses": {
+      "type": "object",
+      "propertyNames": {
+        "enum": ["walk", "look", "take", "use", "talk"]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "itemId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "itemResponses": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": ["id", "name", "x", "y", "width", "height", "defaultResponse"],
+  "additionalProperties": false
+}

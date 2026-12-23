@@ -36,12 +36,12 @@ Goal: click through one small scene and win. Playability before breadth.
 
 Goal: content grows in JSON without engine changes.
 
-- [ ] **201 — Game data architecture and schema**
+- [x] **201 — Game data architecture and schema**
   Settle the `Data/` vs `Source/LlmQuest/Assets/Json/` split and document it (e.g. `Documentation/Data.md`). Formalize JSON schemas for locations, hotspots, items, and quests (schema files + validation, or documented schemas) with unit tests, and move the cross-reference checks currently inside `LlmQuestGame` (hotspot item ids, quest references) into a testable data validation pass.
 - [ ] **202 — Conditions and effects engine**
-  Declarative interaction rules: conditions (has item, flag, stat check, selected verb/item) and effects (say, give/take item, set flag, play sound, go to location, complete quest), fully unit-tested. Port existing hotspot responses and the village-key quest onto it, replacing hard-coded response/item/quest matching.
+  Add a fully unit-tested declarative rules engine: conditions (selected verb, selected item, has item, flag set, and a stat comparison wired once stats exist in Phase 3) and effects (say, give/take item, set flag, clear flag, complete quest, go-to-location placeholder for 203, play-sound hook for 207). Add flags to `AdventureState`, port existing hotspot responses/take/item use and the village-key quest onto rules, update JSON schemas/validation, and keep current gameplay behavior identical.
 - [ ] **203 — Multiple locations and navigation**
-  Load all locations into a catalog, add data-driven exits/transitions between 3+ locations, track the current location, and keep per-location state (taken hotspots, flags) while exploring. Unit-test exit resolution and catalog loading.
+  Load all locations into a catalog, add data-driven exits/transitions between 3+ locations (covering the go-to-location effect), track the current location, and keep per-location state (taken hotspots, flags) while exploring. Unit-test exit resolution and catalog loading.
 - [ ] **204 — Dialogue**
   `Talk` opens NPC conversations with choice buttons, conditional branches, flag changes, and narration, using a data-driven dialogue format (NPCs linked to hotspots) and a Myra dialogue form per `Documentation/MyraReference.md`. Data-driven and tested.
 - [ ] **205 — Save and load**
@@ -49,7 +49,7 @@ Goal: content grows in JSON without engine changes.
 - [ ] **206 — Settings**
   Window mode, music/SFX volume, persisted settings file. Reuse the dialogs/settings patterns in `Documentation/MyraReference.md`.
 - [ ] **207 — Music, sound effects, and ambient audio**
-  Background music per location, SFX for interactions/pickups, volume respected. Assets in `Assets/Binary/` with licenses recorded in `Licenses/`.
+  Background music per location, SFX for interactions/pickups (wiring the play-sound effect hook from 202), volume respected. Assets in `Assets/Binary/` with licenses recorded in `Licenses/`.
 - [ ] **208 — Journal / quest log**
   Myra panel listing active and completed objectives.
 

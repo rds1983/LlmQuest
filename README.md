@@ -28,9 +28,9 @@ dotnet test Source/LlmQuest.slnx
 
 | Project | Size | LOC |
 | --- | ---: | ---: |
-| LlmQuest | 62,145 B | 1,694 |
-| LlmQuest.Tests | 44,725 B | 1,220 |
-| **Total** | **106,870 B** | **2,914** |
+| LlmQuest | 62,571 B | 1,705 |
+| LlmQuest.Tests | 55,323 B | 1,453 |
+| **Total** | **117,894 B** | **3,158** |
 
 Counts source/data files in project directories (`.cs`, `.csproj`, `.xmmp`, `.xmms`, `.json`; excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
 
@@ -38,7 +38,7 @@ Counts source/data files in project directories (`.cs`, `.csproj`, `.xmmp`, `.xm
 
 | Path | Contents |
 | --- | --- |
-| `Data/` | Game data in JSON format |
+| `Data/` | JSON Schemas for game data (development-time validation) |
 | `Documentation/` | Design and engineering documentation |
 | `Source/LlmQuest/` | Game code and `.csproj` |
 | `Source/LlmQuest/Assets/Binary/` | Binary assets (images, sounds, music, ...), one subfolder per type |
