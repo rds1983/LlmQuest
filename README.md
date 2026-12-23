@@ -19,6 +19,20 @@ dotnet run --project Source/LlmQuest
 dotnet test Source/LlmQuest.slnx
 ```
 
+## Screenshots
+
+Screenshots of the current version will be added once the game renders its first scene (task 101).
+
+## Code Metrics
+
+| Project | Size | LOC |
+| --- | ---: | ---: |
+| LlmQuest | 740 B | 27 |
+| LlmQuest.Tests | 898 B | 29 |
+| **Total** | **1,638 B** | **56** |
+
+Counts hand-written source/text files only (excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
+
 ## Project Structure
 
 | Path | Contents |

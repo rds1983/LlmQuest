@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="LlmQuest.Tests/LlmQuest.Tests.csproj" />
+  <Project Path="LlmQuest/LlmQuest.csproj" />
+</Solution>
