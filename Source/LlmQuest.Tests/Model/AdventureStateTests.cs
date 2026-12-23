@@ -18,6 +18,7 @@ public class AdventureStateTests
         Assert.Null(state.SelectedItem);
         Assert.Empty(state.Inventory);
         Assert.Equal(string.Empty, state.NarrationText);
+        Assert.False(state.IsQuestCompleted);
     }
 
     [Fact]
@@ -194,5 +195,45 @@ public class AdventureStateTests
 
         Assert.Same(other, state.SelectedItem);
         Assert.Null(state.SelectedVerb);
+    }
+
+    [Fact]
+    public void CompleteQuest_SetsFlagAndRaisesChangedOnce()
+    {
+        var state = new AdventureState();
+        var changedCount = 0;
+        state.Changed += (_, _) => changedCount++;
+
+        state.CompleteQuest();
+        state.CompleteQuest();
+
+        Assert.True(state.IsQuestCompleted);
+        Assert.Equal(1, changedCount);
+    }
+
+    [Fact]
+    public void Reset_ClearsStateAndAllowsRetakingItems()
+    {
+        var state = new AdventureState();
+        var item = MakeItem();
+        state.Say("Village Square.");
+        state.TryTakeItem("well", item);
+        state.SelectItem(item);
+        state.CompleteQuest();
+        var changedCount = 0;
+        state.Changed += (_, _) => changedCount++;
+
+        state.Reset();
+
+        Assert.Empty(state.Inventory);
+        Assert.Null(state.SelectedItem);
+        Assert.Null(state.SelectedVerb);
+        Assert.Equal(string.Empty, state.NarrationText);
+        Assert.False(state.IsQuestCompleted);
+        Assert.False(state.IsHotspotTaken("well"));
+        Assert.Equal(1, changedCount);
+
+        Assert.True(state.TryTakeItem("well", item));
+        Assert.Single(state.Inventory);
     }
 }

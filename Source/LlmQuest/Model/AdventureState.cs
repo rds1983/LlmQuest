@@ -13,6 +13,8 @@ public sealed class AdventureState
 
     public string NarrationText { get; private set; } = string.Empty;
 
+    public bool IsQuestCompleted { get; private set; }
+
     public event EventHandler? Changed;
 
     public void SelectVerb(Verb verb)
@@ -65,6 +67,28 @@ public sealed class AdventureState
 
         Changed?.Invoke(this, EventArgs.Empty);
         return true;
+    }
+
+    public void CompleteQuest()
+    {
+        if (IsQuestCompleted)
+        {
+            return;
+        }
+
+        IsQuestCompleted = true;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Reset()
+    {
+        _inventory.Clear();
+        _takenHotspots.Clear();
+        SelectedVerb = null;
+        SelectedItem = null;
+        NarrationText = string.Empty;
+        IsQuestCompleted = false;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public void Say(string text)

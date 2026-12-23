@@ -1,0 +1,18 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="VictoryScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#1E2235F0">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+      <Label Id="_labelTitle" Text="Victory!" HorizontalAlignment="Center" TextColor="Gold" />
+      <Label Id="_labelQuestName" HorizontalAlignment="Center" />
+      <Label Id="_labelText" HorizontalAlignment="Center" Wrap="true" Width="900" />
+      <HorizontalStackPanel HorizontalAlignment="Center" Spacing="16">
+        <Button Id="_buttonRestart">
+          <Label Text="Restart" />
+        </Button>
+        <Button Id="_buttonQuit">
+          <Label Text="Quit" />
+        </Button>
+      </HorizontalStackPanel>
+    </VerticalStackPanel>
+  </Panel>
+</Project>

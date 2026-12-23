@@ -19,6 +19,7 @@ public class LlmQuestGame : Game
 
     private const string HeroTexturePath = "Images/hero.png";
     private const float WalkAreaBottom = 660f;
+    private static readonly Vector2 HeroStartPosition = new(800f, 660f);
 
     private readonly GraphicsDeviceManager _graphics;
     private AssetManager _assets = null!;
@@ -27,6 +28,7 @@ public class LlmQuestGame : Game
     private GameHud _hud = null!;
     private AdventureState _state = null!;
     private Location _location = null!;
+    private Quest _quest = null!;
     private Dictionary<string, Item> _items = null!;
     private Dictionary<string, Texture2D> _itemIcons = null!;
     private Texture2D _background = null!;
@@ -84,6 +86,16 @@ public class LlmQuestGame : Game
             ValidateItemReferences(loadedLocation);
         }
 
+        var questsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Quests");
+        var quests = QuestLoader.LoadDirectory(questsDirectory);
+        if (quests.Count == 0)
+        {
+            throw new InvalidOperationException($"No quests found in '{questsDirectory}'.");
+        }
+
+        _quest = quests[0];
+        ValidateQuest(_quest, locations);
+
         _itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in _items.Values)
         {
@@ -98,7 +110,7 @@ public class LlmQuestGame : Game
         _hero = _assets.LoadTexture2D(GraphicsDevice, HeroTexturePath);
         _pixel = new Texture2D(GraphicsDevice, 1, 1);
         _pixel.SetData(new[] { Color.White });
-        _movement = new PlayerMovement(new Vector2(800f, 660f));
+        _movement = new PlayerMovement(HeroStartPosition);
 
         _state = new AdventureState();
         _state.Say(_location.Name);
@@ -111,69 +123,85 @@ public class LlmQuestGame : Game
 
     protected override void Update(GameTime gameTime)
     {
-        var elapsedSeconds = gameTime.ElapsedGameTime.TotalSeconds;
-        if (_movement.Update(elapsedSeconds) && _pendingArrivalHotspot is not null)
+        if (_state.IsQuestCompleted)
         {
-            _state.Say(_pendingArrivalHotspot.GetResponse(Verb.Walk));
-            _pendingArrivalHotspot = null;
-        }
-
-        var mouse = Mouse.GetState();
-        var mousePoint = new Point(mouse.X, mouse.Y);
-        var viewport = GraphicsDevice.Viewport;
-        var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
-
-        Hotspot? hovered = null;
-        if (!_hud.IsPointOverHud(mousePoint)
-            && ViewportFit.TryGetContentPoint(destination, _background.Width, _background.Height, mousePoint, out var contentPoint))
-        {
-            hovered = _location.FindHotspotAt(contentPoint.X, contentPoint.Y);
-        }
-
-        if (hovered != _hoveredHotspot)
-        {
-            _hoveredHotspot = hovered;
-            _hud.SetHoverName(hovered?.Name);
-        }
-
-        var leftPressed = mouse.LeftButton == ButtonState.Pressed
-            && _previousMouseState.LeftButton == ButtonState.Released;
-        if (leftPressed && hovered is not null)
-        {
-            if (_state.SelectedItem is Item selectedItem)
+            if (_hoveredHotspot is not null)
             {
-                _state.Say(hovered.GetItemResponse(selectedItem));
+                _hoveredHotspot = null;
+                _hud.SetHoverName(null);
             }
-            else if (_state.SelectedVerb is Verb verb)
+        }
+        else
+        {
+            var elapsedSeconds = gameTime.ElapsedGameTime.TotalSeconds;
+            if (_movement.Update(elapsedSeconds) && _pendingArrivalHotspot is not null)
             {
-                if (verb == Verb.Walk)
+                _state.Say(_pendingArrivalHotspot.GetResponse(Verb.Walk));
+                _pendingArrivalHotspot = null;
+            }
+
+            var mouse = Mouse.GetState();
+            var mousePoint = new Point(mouse.X, mouse.Y);
+            var viewport = GraphicsDevice.Viewport;
+            var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
+
+            Hotspot? hovered = null;
+            if (!_hud.IsPointOverHud(mousePoint)
+                && ViewportFit.TryGetContentPoint(destination, _background.Width, _background.Height, mousePoint, out var contentPoint))
+            {
+                hovered = _location.FindHotspotAt(contentPoint.X, contentPoint.Y);
+            }
+
+            if (hovered != _hoveredHotspot)
+            {
+                _hoveredHotspot = hovered;
+                _hud.SetHoverName(hovered?.Name);
+            }
+
+            var leftPressed = mouse.LeftButton == ButtonState.Pressed
+                && _previousMouseState.LeftButton == ButtonState.Released;
+            if (leftPressed && hovered is not null)
+            {
+                if (_state.SelectedItem is Item selectedItem)
                 {
-                    var target = new Vector2(
-                        hovered.X + hovered.Width / 2f,
-                        Math.Min(hovered.Y + hovered.Height, WalkAreaBottom));
-                    _flipHero = target.X < _movement.Position.X;
-                    _movement.MoveTo(target);
-                    _pendingArrivalHotspot = hovered;
-                }
-                else if (verb == Verb.Take && hovered.ItemId is not null)
-                {
-                    if (_items.TryGetValue(hovered.ItemId, out var item) && _state.TryTakeItem(hovered.Id, item))
+                    _state.Say(hovered.GetItemResponse(selectedItem));
+                    if (_quest.Matches(selectedItem.Id, hovered.Id))
                     {
-                        _state.Say(hovered.GetResponse(Verb.Take));
+                        _state.CompleteQuest();
+                        ShowVictory();
+                    }
+                }
+                else if (_state.SelectedVerb is Verb verb)
+                {
+                    if (verb == Verb.Walk)
+                    {
+                        var target = new Vector2(
+                            hovered.X + hovered.Width / 2f,
+                            Math.Min(hovered.Y + hovered.Height, WalkAreaBottom));
+                        _flipHero = target.X < _movement.Position.X;
+                        _movement.MoveTo(target);
+                        _pendingArrivalHotspot = hovered;
+                    }
+                    else if (verb == Verb.Take && hovered.ItemId is not null)
+                    {
+                        if (_items.TryGetValue(hovered.ItemId, out var item) && _state.TryTakeItem(hovered.Id, item))
+                        {
+                            _state.Say(hovered.GetResponse(Verb.Take));
+                        }
+                        else
+                        {
+                            _state.Say("There is nothing more to take here.");
+                        }
                     }
                     else
                     {
-                        _state.Say("There is nothing more to take here.");
+                        _state.Say(hovered.GetResponse(verb));
                     }
                 }
-                else
-                {
-                    _state.Say(hovered.GetResponse(verb));
-                }
             }
-        }
 
-        _previousMouseState = mouse;
+            _previousMouseState = mouse;
+        }
 
         if (Keyboard.GetState().IsKeyDown(Keys.Escape))
         {
@@ -265,6 +293,42 @@ public class LlmQuestGame : Game
                 }
             }
         }
+    }
+
+    private void ValidateQuest(Quest quest, IReadOnlyList<Location> locations)
+    {
+        if (!_items.ContainsKey(quest.RequiredItemId))
+        {
+            throw new InvalidDataException($"Quest '{quest.Id}' references unknown item '{quest.RequiredItemId}'.");
+        }
+
+        var hotspotExists = locations.Any(location => location.Hotspots.Any(
+            hotspot => string.Equals(hotspot.Id, quest.TargetHotspotId, StringComparison.OrdinalIgnoreCase)));
+        if (!hotspotExists)
+        {
+            throw new InvalidDataException($"Quest '{quest.Id}' references unknown hotspot '{quest.TargetHotspotId}'.");
+        }
+    }
+
+    private void ShowVictory()
+    {
+        _hoveredHotspot = null;
+        _pendingArrivalHotspot = null;
+        _hud.SetHoverName(null);
+        _desktop.Root = new VictoryScreen(_quest, RestartGame, Exit);
+    }
+
+    private void RestartGame()
+    {
+        _state.Reset();
+        _state.Say(_location.Name);
+        _movement = new PlayerMovement(HeroStartPosition);
+        _hoveredHotspot = null;
+        _pendingArrivalHotspot = null;
+        _flipHero = false;
+        _previousMouseState = default;
+        _hud.SetHoverName(null);
+        _desktop.Root = _hud;
     }
 
     private void OnClientSizeChanged(object? sender, EventArgs e)
