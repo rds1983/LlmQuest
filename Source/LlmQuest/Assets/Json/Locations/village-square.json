@@ -1,5 +1,81 @@
 {
   "id": "village-square",
   "name": "Village Square",
-  "background": "Images/village-square.png"
+  "background": "Images/village-square.png",
+  "hotspots": [
+    {
+      "id": "oak",
+      "name": "Old Oak",
+      "x": 0,
+      "y": 120,
+      "width": 235,
+      "height": 520,
+      "defaultResponse": "Nothing happens.",
+      "responses": {
+        "walk": "You walk beneath the old oak's broad branches.",
+        "look": "A sturdy oak tree. Its leaves rustle in the evening breeze.",
+        "take": "The oak is far too large to take.",
+        "use": "You rest a hand against the rough bark.",
+        "talk": "The wind in the leaves seems to whisper back, but forms no words."
+      }
+    },
+    {
+      "id": "well",
+      "name": "Old Well",
+      "x": 300,
+      "y": 430,
+      "width": 300,
+      "height": 280,
+      "defaultResponse": "Nothing happens.",
+      "responses": {
+        "walk": "You walk over to the old well.",
+        "look": "The old stone well. Dark water glints far below, and a rope hangs from the crossbeam.",
+        "take": "The bucket is tied fast to the rope.",
+        "use": "You lower the bucket. It comes back up brimming with cold, clear water.",
+        "talk": "Your voice echoes down into the well. Nobody answers."
+      }
+    },
+    {
+      "id": "signpost",
+      "name": "Signpost",
+      "x": 610,
+      "y": 585,
+      "width": 175,
+      "height": 200,
+      "defaultResponse": "Nothing happens.",
+      "responses": {
+        "walk": "You step up to the signpost.",
+        "look": "A weathered wooden signpost. The lettering has faded away.",
+        "take": "The signpost is planted firmly in the ground."
+      }
+    },
+    {
+      "id": "lamp",
+      "name": "Street Lamp",
+      "x": 960,
+      "y": 530,
+      "width": 95,
+      "height": 250,
+      "defaultResponse": "Nothing happens.",
+      "responses": {
+        "walk": "You walk over to the street lamp.",
+        "look": "A brass street lamp with a glass lantern. Its flame burns steadily.",
+        "use": "The lantern is warm, but the wick is out of reach."
+      }
+    },
+    {
+      "id": "cottage",
+      "name": "Cottage",
+      "x": 1060,
+      "y": 255,
+      "width": 480,
+      "height": 420,
+      "defaultResponse": "Nothing happens.",
+      "responses": {
+        "walk": "You walk to the cottage door. It is latched from the inside.",
+        "look": "A cozy timber-framed cottage. Warm light glows in its windows.",
+        "talk": "You knock politely. No one answers."
+      }
+    }
+  ]
 }

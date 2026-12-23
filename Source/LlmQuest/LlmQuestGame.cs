@@ -21,8 +21,13 @@ public class LlmQuestGame : Game
     private AssetManager _assets = null!;
     private SpriteBatch _spriteBatch = null!;
     private Desktop _desktop = null!;
+    private GameHud _hud = null!;
     private AdventureState _state = null!;
+    private Location _location = null!;
     private Texture2D _background = null!;
+    private Texture2D _pixel = null!;
+    private Hotspot? _hoveredHotspot;
+    private MouseState _previousMouseState;
 
     public LlmQuestGame()
     {
@@ -57,17 +62,49 @@ public class LlmQuestGame : Game
             throw new InvalidOperationException($"No locations found in '{locationsDirectory}'.");
         }
 
-        var location = locations[0];
-        _background = _assets.LoadTexture2D(GraphicsDevice, location.Background);
+        _location = locations[0];
+        _background = _assets.LoadTexture2D(GraphicsDevice, _location.Background);
+        _pixel = new Texture2D(GraphicsDevice, 1, 1);
+        _pixel.SetData(new[] { Color.White });
+
         _state = new AdventureState();
-        _state.Say(location.Name);
+        _state.Say(_location.Name);
+
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _desktop = new Desktop();
-        _desktop.Root = new GameHud(_state);
+        _hud = new GameHud(_state);
+        _desktop.Root = _hud;
     }
 
     protected override void Update(GameTime gameTime)
     {
+        var mouse = Mouse.GetState();
+        var mousePoint = new Point(mouse.X, mouse.Y);
+        var viewport = GraphicsDevice.Viewport;
+        var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
+
+        Hotspot? hovered = null;
+        if (!_hud.IsPointOverHud(mousePoint)
+            && ViewportFit.TryGetContentPoint(destination, _background.Width, _background.Height, mousePoint, out var contentPoint))
+        {
+            hovered = _location.FindHotspotAt(contentPoint.X, contentPoint.Y);
+        }
+
+        if (hovered != _hoveredHotspot)
+        {
+            _hoveredHotspot = hovered;
+            _hud.SetHoverName(hovered?.Name);
+        }
+
+        var leftPressed = mouse.LeftButton == ButtonState.Pressed
+            && _previousMouseState.LeftButton == ButtonState.Released;
+        if (leftPressed && hovered is not null && _state.SelectedVerb is Verb verb)
+        {
+            _state.Say(hovered.GetResponse(verb));
+        }
+
+        _previousMouseState = mouse;
+
         if (Keyboard.GetState().IsKeyDown(Keys.Escape))
         {
             Exit();
@@ -82,12 +119,26 @@ public class LlmQuestGame : Game
 
         var viewport = GraphicsDevice.Viewport;
         var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
+
+        _spriteBatch.Begin(samplerState: SamplerState.LinearClamp);
         if (destination.Width > 0 && destination.Height > 0)
         {
-            _spriteBatch.Begin(samplerState: SamplerState.LinearClamp);
             _spriteBatch.Draw(_background, destination, Color.White);
-            _spriteBatch.End();
         }
+
+        if (_hoveredHotspot is not null && destination.Width > 0 && destination.Height > 0)
+        {
+            var hotspotRect = new Rectangle(_hoveredHotspot.X, _hoveredHotspot.Y, _hoveredHotspot.Width, _hoveredHotspot.Height);
+            var mapped = ViewportFit.MapContentRectToViewport(destination, _background.Width, _background.Height, hotspotRect);
+            _spriteBatch.Draw(_pixel, mapped, Color.Gold * 0.25f);
+
+            const int thickness = 3;
+            _spriteBatch.Draw(_pixel, new Rectangle(mapped.Left, mapped.Top, mapped.Width, thickness), Color.Gold);
+            _spriteBatch.Draw(_pixel, new Rectangle(mapped.Left, mapped.Bottom - thickness, mapped.Width, thickness), Color.Gold);
+            _spriteBatch.Draw(_pixel, new Rectangle(mapped.Left, mapped.Top, thickness, mapped.Height), Color.Gold);
+            _spriteBatch.Draw(_pixel, new Rectangle(mapped.Right - thickness, mapped.Top, thickness, mapped.Height), Color.Gold);
+        }
+        _spriteBatch.End();
 
         _desktop.Render();
         base.Draw(gameTime);
@@ -97,6 +148,7 @@ public class LlmQuestGame : Game
     {
         _desktop.Dispose();
         _spriteBatch.Dispose();
+        _pixel.Dispose();
         _background.Dispose();
         _assets.Unload();
         base.UnloadContent();

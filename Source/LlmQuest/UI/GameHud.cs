@@ -1,6 +1,6 @@
+using LlmQuest.Model;
 using Microsoft.Xna.Framework;
 using Myra.Graphics2D.UI;
-using LlmQuest.Model;
 
 namespace LlmQuest.UI;
 
@@ -35,6 +35,16 @@ public partial class GameHud
 
         _state.Changed += (_, _) => Refresh();
         Refresh();
+    }
+
+    public void SetHoverName(string? hotspotName)
+    {
+        _labelHover.Text = hotspotName ?? string.Empty;
+    }
+
+    public bool IsPointOverHud(Point point)
+    {
+        return _panelBottom.ContainsGlobalPoint(point);
     }
 
     private void Refresh()

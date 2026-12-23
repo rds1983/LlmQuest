@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using LlmQuest.Model;
 
 namespace LlmQuest.Data;
@@ -10,6 +11,7 @@ public static class LocationLoader
         PropertyNameCaseInsensitive = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
     public static Location Parse(string json)
@@ -101,6 +103,70 @@ public static class LocationLoader
         if (missingFields.Count > 0)
         {
             throw new InvalidDataException($"Location is missing required field(s): {string.Join(", ", missingFields)}.");
+        }
+
+        if (location.Hotspots is null)
+        {
+            throw new InvalidDataException("Location 'hotspots' must be an array.");
+        }
+
+        ValidateHotspots(location.Hotspots);
+    }
+
+    private static void ValidateHotspots(List<Hotspot> hotspots)
+    {
+        var hotspotIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var hotspot in hotspots)
+        {
+            if (hotspot is null)
+            {
+                throw new InvalidDataException("Location contains a null hotspot.");
+            }
+
+            var missingFields = new List<string>();
+            if (string.IsNullOrWhiteSpace(hotspot.Id))
+            {
+                missingFields.Add("id");
+            }
+
+            if (string.IsNullOrWhiteSpace(hotspot.Name))
+            {
+                missingFields.Add("name");
+            }
+
+            if (string.IsNullOrWhiteSpace(hotspot.DefaultResponse))
+            {
+                missingFields.Add("defaultResponse");
+            }
+
+            if (missingFields.Count > 0)
+            {
+                var label = string.IsNullOrWhiteSpace(hotspot.Id) ? "a hotspot" : $"hotspot '{hotspot.Id}'";
+                throw new InvalidDataException($"Hotspot definition is missing required field(s): {string.Join(", ", missingFields)} ({label}).");
+            }
+
+            if (!hotspotIds.Add(hotspot.Id))
+            {
+                throw new InvalidDataException($"Location has duplicate hotspot id '{hotspot.Id}'.");
+            }
+
+            if (hotspot.X < 0 || hotspot.Y < 0 || hotspot.Width <= 0 || hotspot.Height <= 0)
+            {
+                throw new InvalidDataException($"Hotspot '{hotspot.Id}' must have x,y >= 0 and width,height > 0.");
+            }
+
+            if (hotspot.Responses is null)
+            {
+                throw new InvalidDataException($"Hotspot '{hotspot.Id}' has invalid 'responses' (expected an object).");
+            }
+
+            foreach (var pair in hotspot.Responses)
+            {
+                if (string.IsNullOrWhiteSpace(pair.Value))
+                {
+                    throw new InvalidDataException($"Hotspot '{hotspot.Id}' has an empty response for verb '{pair.Key.ToString().ToLowerInvariant()}'.");
+                }
+            }
         }
     }
 }

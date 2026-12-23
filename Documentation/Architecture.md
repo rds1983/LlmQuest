@@ -17,7 +17,8 @@
 - `Program.Main` creates `LlmQuestGame` and calls `Run()`.
 - `LlmQuestGame` is a MonoGame `Game`: it opens a 1280x720 resizable window titled `GameInfo.Title` (`LLM Quest`) with a visible mouse cursor.
 - `LoadContent` initializes Myra (`MyraEnvironment.Game = this`, `MyraAssets.DefaultAssetManager`), creates an XNAssets `AssetManager` rooted at `<app>/Assets/Binary`, loads the UI stylesheet into `Stylesheet.Current`, loads the first location from `<app>/Assets/Json/Locations/*.json`, loads its background texture through the asset manager, creates `AdventureState` (with the location name as the initial narration), and creates the root `Desktop` with `GameHud` as `Desktop.Root`.
-- `Draw` clears to black, scales the background to fit the viewport while preserving aspect ratio (`ViewportFit.Fit`, letterboxed/pillarboxed), draws it with `SpriteBatch`, then calls `Desktop.Render()` to draw the HUD on top.
+- `Update` reads the mouse, maps window coordinates to background pixels through `ViewportFit.TryGetContentPoint` (ignoring letterbox bars and points over the HUD via `GameHud.IsPointOverHud`), and tracks the hovered hotspot (`Location.FindHotspotAt`, first match wins). A left click with a selected verb calls `Hotspot.GetResponse(verb)` and writes it to `AdventureState.Say(...)`; clicks with no verb selected do nothing. The hovered hotspot's name is sent to `GameHud.SetHoverName`.
+- `Draw` clears to black, scales the background to fit the viewport while preserving aspect ratio (`ViewportFit.Fit`, letterboxed/pillarboxed), draws it with `SpriteBatch`, overlays a gold fill + outline around the hovered hotspot (`ViewportFit.MapContentRectToViewport`), then calls `Desktop.Render()` to draw the HUD on top.
 - Window resizing updates the `GraphicsDeviceManager` backbuffer to match `Window.ClientBounds`; the background refits and the HUD re-lays out on the next frame.
 - `Esc` exits the game.
 
@@ -36,23 +37,40 @@
   myratexpack Source\LlmQuest\Assets\Source\Images\UI Source\LlmQuest\Assets\Binary\Atlases\UI\ui-atlas.png 256 128 1
   ```
 
-- `GameHud` is the bottom bar: verb buttons (`Walk`, `Look`, `Take`, `Use`, `Talk`), six inventory slots, and a narration box. It binds to `AdventureState` (`SelectedVerb`, `NarrationText`, `Changed`) and highlights the selected verb label in gold.
+- `GameHud` is the bottom bar: verb buttons (`Walk`, `Look`, `Take`, `Use`, `Talk`), six inventory slots, a hovered-hotspot name label (`SetHoverName`), and a narration box. It binds to `AdventureState` (`SelectedVerb`, `NarrationText`, `Changed`) and highlights the selected verb label in gold. `IsPointOverHud` uses the bottom panel's `ContainsGlobalPoint` for hit-testing.
 - See [MyraReference.md](MyraReference.md) for the reference-project patterns behind this setup.
 
 ## Data
 
-- `Assets/Json/Locations/*.json` describe locations. Required fields: `id`, `name`, `background` (a path relative to `Assets/Binary`). `LocationLoader.LoadDirectory` loads them in file-path order, rejects missing fields and duplicate ids, and validates JSON at startup.
+- `Assets/Json/Locations/*.json` describe locations. Required fields: `id`, `name`, `background` (a path relative to `Assets/Binary`), plus an optional `hotspots` array. `LocationLoader.LoadDirectory` loads them in file-path order, rejects missing fields and duplicate ids, and validates JSON at startup.
+- Each hotspot has `id`, `name`, background-pixel bounds (`x`, `y`, `width`, `height`), a required `defaultResponse`, and optional `responses` keyed by verb (`walk`, `look`, `take`, `use`, `talk`). `Hotspot.GetResponse(verb)` returns the verb-specific text or falls back to `defaultResponse`. Validation rejects missing/empty text, duplicate hotspot ids, non-positive bounds, and unknown verbs.
 - Example:
 
   ```json
   {
     "id": "village-square",
     "name": "Village Square",
-    "background": "Images/village-square.png"
+    "background": "Images/village-square.png",
+    "hotspots": [
+      {
+        "id": "well",
+        "name": "Old Well",
+        "x": 300,
+        "y": 430,
+        "width": 300,
+        "height": 280,
+        "defaultResponse": "Nothing happens.",
+        "responses": {
+          "look": "The old stone well. Dark water glints far below.",
+          "use": "You lower the bucket."
+        }
+      }
+    ]
   }
   ```
 
 - `Model/AdventureState.cs` holds transient interaction state: the selected `Verb?` (null until a verb is clicked) and `NarrationText`, raising `Changed` when either changes.
+- `Rendering/ViewportFit.cs` owns the background-to-window math: `Fit` (scale/letterbox), `TryGetContentPoint` (window pixel → background pixel, false in bars), and `MapContentRectToViewport` (background rect → window rect for drawing).
 
 ## Assets
 

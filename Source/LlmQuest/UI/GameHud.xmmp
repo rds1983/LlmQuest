@@ -28,6 +28,7 @@
             <Panel Background="#2B3148" Width="44" Height="44" />
             <Panel Background="#2B3148" Width="44" Height="44" />
           </HorizontalStackPanel>
+          <Label Id="_labelHover" VerticalAlignment="Center" TextColor="Gold" Padding="16, 0, 0, 0" />
         </HorizontalStackPanel>
         <Panel Id="_narrationBox" HorizontalAlignment="Stretch" Background="#111420" Padding="12, 10" Height="88">
           <Label Id="_labelNarration" HorizontalAlignment="Stretch" VerticalAlignment="Top" Wrap="true" />

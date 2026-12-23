@@ -1,4 +1,6 @@
 using LlmQuest.Data;
+using LlmQuest.Model;
+using Microsoft.Xna.Framework;
 
 namespace LlmQuest.Tests.Data;
 
@@ -28,6 +30,7 @@ public class LocationLoaderTests : IDisposable
         Assert.Equal("village-square", location.Id);
         Assert.Equal("Village Square", location.Name);
         Assert.Equal("Images/village-square.png", location.Background);
+        Assert.Empty(location.Hotspots);
     }
 
     [Fact]
@@ -48,6 +51,43 @@ public class LocationLoaderTests : IDisposable
         Assert.Equal("Images/square.png", location.Background);
     }
 
+    [Fact]
+    public void Parse_WithHotspots_ReadsBoundsResponsesAndFallback()
+    {
+        var location = LocationLoader.Parse(
+            """
+            {
+              "id": "square",
+              "name": "Square",
+              "background": "Images/square.png",
+              "hotspots": [
+                {
+                  "id": "well",
+                  "name": "Old Well",
+                  "x": 100,
+                  "y": 200,
+                  "width": 300,
+                  "height": 250,
+                  "defaultResponse": "Nothing happens.",
+                  "responses": {
+                    "look": "A deep stone well.",
+                    "use": "You draw cold water."
+                  }
+                }
+              ]
+            }
+            """);
+
+        var hotspot = Assert.Single(location.Hotspots);
+        Assert.Equal("well", hotspot.Id);
+        Assert.Equal("Old Well", hotspot.Name);
+        Assert.Equal(new Rectangle(100, 200, 300, 250), new Rectangle(hotspot.X, hotspot.Y, hotspot.Width, hotspot.Height));
+        Assert.True(hotspot.Contains(150, 250));
+        Assert.Equal("A deep stone well.", hotspot.GetResponse(Verb.Look));
+        Assert.Equal("You draw cold water.", hotspot.GetResponse(Verb.Use));
+        Assert.Equal("Nothing happens.", hotspot.GetResponse(Verb.Talk));
+    }
+
     [Theory]
     [InlineData("""{"name":"A","background":"b.png"}""", "id")]
     [InlineData("""{"id":"a","background":"b.png"}""", "name")]
@@ -57,6 +97,114 @@ public class LocationLoaderTests : IDisposable
         var ex = Assert.Throws<InvalidDataException>(() => LocationLoader.Parse(json));
 
         Assert.Contains(field, ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Parse_HotspotMissingDefaultResponse_ThrowsInvalidDataException()
+    {
+        var json = """
+        {
+          "id": "a",
+          "name": "A",
+          "background": "a.png",
+          "hotspots": [
+            { "id": "well", "name": "Well", "x": 0, "y": 0, "width": 10, "height": 10 }
+          ]
+        }
+        """;
+
+        var ex = Assert.Throws<InvalidDataException>(() => LocationLoader.Parse(json));
+
+        Assert.Contains("defaultResponse", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Parse_HotspotWithNonPositiveBounds_ThrowsInvalidDataException()
+    {
+        var json = """
+        {
+          "id": "a",
+          "name": "A",
+          "background": "a.png",
+          "hotspots": [
+            { "id": "well", "name": "Well", "x": 0, "y": 0, "width": 0, "height": 10, "defaultResponse": "Nothing." }
+          ]
+        }
+        """;
+
+        Assert.Throws<InvalidDataException>(() => LocationLoader.Parse(json));
+    }
+
+    [Fact]
+    public void Parse_HotspotWithDuplicateIds_ThrowsInvalidDataException()
+    {
+        var json = """
+        {
+          "id": "a",
+          "name": "A",
+          "background": "a.png",
+          "hotspots": [
+            { "id": "dup", "name": "One", "x": 0, "y": 0, "width": 10, "height": 10, "defaultResponse": "Nothing." },
+            { "id": "dup", "name": "Two", "x": 20, "y": 0, "width": 10, "height": 10, "defaultResponse": "Nothing." }
+          ]
+        }
+        """;
+
+        var ex = Assert.Throws<InvalidDataException>(() => LocationLoader.Parse(json));
+
+        Assert.Contains("duplicate", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Parse_HotspotWithUnknownVerbResponse_ThrowsInvalidDataException()
+    {
+        var json = """
+        {
+          "id": "a",
+          "name": "A",
+          "background": "a.png",
+          "hotspots": [
+            {
+              "id": "well",
+              "name": "Well",
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 10,
+              "defaultResponse": "Nothing.",
+              "responses": { "dance": "You dance." }
+            }
+          ]
+        }
+        """;
+
+        Assert.Throws<InvalidDataException>(() => LocationLoader.Parse(json));
+    }
+
+    [Fact]
+    public void Parse_HotspotWithEmptyResponse_ThrowsInvalidDataException()
+    {
+        var json = """
+        {
+          "id": "a",
+          "name": "A",
+          "background": "a.png",
+          "hotspots": [
+            {
+              "id": "well",
+              "name": "Well",
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 10,
+              "defaultResponse": "Nothing.",
+              "responses": { "look": "  " }
+            }
+          ]
+        }
+        """;
+
+        Assert.Throws<InvalidDataException>(() => LocationLoader.Parse(json));
     }
 
     [Fact]
