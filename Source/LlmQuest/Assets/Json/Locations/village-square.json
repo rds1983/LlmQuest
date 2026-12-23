@@ -2,6 +2,8 @@
   "id": "village-square",
   "name": "Village Square",
   "background": "Images/village-square.png",
+  "startX": 800,
+  "startY": 660,
   "hotspots": [
     {
       "id": "oak",
@@ -128,7 +130,8 @@
             { "type": "verb", "verb": "walk" }
           ],
           "effects": [
-            { "type": "say", "text": "You step up to the signpost." }
+            { "type": "say", "text": "You follow the road out of the square toward the forest." },
+            { "type": "goToLocation", "locationId": "forest-path" }
           ]
         },
         {
@@ -197,7 +200,9 @@
           ],
           "effects": [
             { "type": "say", "text": "The brass key turns in the cottage lock with a soft click. The door swings open!" },
-            { "type": "completeQuest", "questId": "village-key" }
+            { "type": "completeQuest", "questId": "village-key" },
+            { "type": "setFlag", "flagId": "cottage-unlocked" },
+            { "type": "goToLocation", "locationId": "cottage-interior" }
           ]
         },
         {

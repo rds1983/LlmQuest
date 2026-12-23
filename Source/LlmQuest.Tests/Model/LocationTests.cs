@@ -55,4 +55,26 @@ public class LocationTests
 
         Assert.Null(location.FindHotspotAt(0, 0));
     }
+
+    [Fact]
+    public void GetStartPosition_UsesExplicitStartValues()
+    {
+        var location = new Location { StartX = 123, StartY = 456 };
+
+        var position = location.GetStartPosition(1600, 900);
+
+        Assert.Equal(123f, position.X, 3);
+        Assert.Equal(456f, position.Y, 3);
+    }
+
+    [Fact]
+    public void GetStartPosition_DefaultsToCenterAndBottomOffset()
+    {
+        var location = new Location();
+
+        var position = location.GetStartPosition(1600, 900);
+
+        Assert.Equal(800f, position.X, 3);
+        Assert.Equal(660f, position.Y, 3);
+    }
 }

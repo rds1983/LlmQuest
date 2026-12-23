@@ -1,0 +1,94 @@
+{
+  "id": "cottage-interior",
+  "name": "The Cottage",
+  "background": "Images/cottage-interior.png",
+  "startX": 900,
+  "startY": 660,
+  "hotspots": [
+    {
+      "id": "front-door",
+      "name": "Front Door",
+      "x": 80,
+      "y": 210,
+      "width": 300,
+      "height": 470,
+      "interactions": [
+        {
+          "conditions": [ { "type": "verb", "verb": "walk" } ],
+          "effects": [
+            { "type": "say", "text": "You step back outside into the forest clearing." },
+            { "type": "goToLocation", "locationId": "forest-path" }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "look" } ],
+          "effects": [
+            { "type": "say", "text": "The sturdy cottage door. It looks much friendlier from this side." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "use" } ],
+          "effects": [
+            { "type": "say", "text": "The latch is easy to work from the inside." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hearth",
+      "name": "Fireplace",
+      "x": 960,
+      "y": 240,
+      "width": 440,
+      "height": 470,
+      "interactions": [
+        {
+          "conditions": [ { "type": "verb", "verb": "look" } ],
+          "effects": [
+            { "type": "say", "text": "A stone fireplace crackles with a warm fire." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "use" } ],
+          "effects": [
+            { "type": "say", "text": "You hold your hands to the fire and soak in the warmth." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "talk" } ],
+          "effects": [
+            { "type": "say", "text": "The fire pops and crackles in reply." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "x": 410,
+      "y": 500,
+      "width": 410,
+      "height": 300,
+      "interactions": [
+        {
+          "conditions": [ { "type": "verb", "verb": "look" } ],
+          "effects": [
+            { "type": "say", "text": "A simple wooden table with a chipped bowl and a clay mug." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "take" } ],
+          "effects": [
+            { "type": "say", "text": "The bowl and mug belong to the cottage, not to you." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "use" } ],
+          "effects": [
+            { "type": "say", "text": "You straighten the mug on the table." }
+          ]
+        }
+      ]
+    }
+  ]
+}

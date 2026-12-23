@@ -18,8 +18,8 @@ public class LlmQuestGame : Game
     public const int WindowHeight = 720;
 
     private const string HeroTexturePath = "Images/hero.png";
+    private const string StartingLocationId = "village-square";
     private const float WalkAreaBottom = 660f;
-    private static readonly Vector2 HeroStartPosition = new(800f, 660f);
 
     private readonly GraphicsDeviceManager _graphics;
     private readonly GameFlow _flow = new();
@@ -28,6 +28,8 @@ public class LlmQuestGame : Game
     private Desktop _desktop = null!;
     private GameHud _hud = null!;
     private AdventureState _state = null!;
+    private LocationCatalog _catalog = null!;
+    private Dictionary<string, Texture2D> _backgrounds = null!;
     private Location _location = null!;
     private Quest _quest = null!;
     private Dictionary<string, Item> _items = null!;
@@ -76,6 +78,8 @@ public class LlmQuestGame : Game
             throw new InvalidOperationException($"No locations found in '{locationsDirectory}'.");
         }
 
+        _catalog = new LocationCatalog(locations);
+
         var itemsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Items");
         var items = ItemLoader.LoadDirectory(itemsDirectory);
         _items = new Dictionary<string, Item>(StringComparer.OrdinalIgnoreCase);
@@ -93,7 +97,7 @@ public class LlmQuestGame : Game
 
         GameDataValidator.Validate(locations, items, quests);
         _quest = quests[0];
-        _interactions = new InteractionEngine(_items);
+        _interactions = new InteractionEngine(_items, goToLocation: TravelToLocation);
 
         _itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in _items.Values)
@@ -104,12 +108,18 @@ public class LlmQuestGame : Game
             }
         }
 
-        _location = locations[0];
-        _background = _assets.LoadTexture2D(GraphicsDevice, _location.Background);
+        _backgrounds = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
+        foreach (var location in locations)
+        {
+            _backgrounds[location.Id] = _assets.LoadTexture2D(GraphicsDevice, location.Background);
+        }
+
+        _location = _catalog.Get(StartingLocationId);
+        _background = _backgrounds[_location.Id];
         _hero = _assets.LoadTexture2D(GraphicsDevice, HeroTexturePath);
         _pixel = new Texture2D(GraphicsDevice, 1, 1);
         _pixel.SetData(new[] { Color.White });
-        _movement = new PlayerMovement(HeroStartPosition);
+        _movement = new PlayerMovement(_location.GetStartPosition(_background.Width, _background.Height));
 
         _state = new AdventureState();
 
@@ -257,13 +267,32 @@ public class LlmQuestGame : Game
         _spriteBatch.Dispose();
         _pixel.Dispose();
         _hero.Dispose();
-        _background.Dispose();
+        foreach (var background in _backgrounds.Values)
+        {
+            background.Dispose();
+        }
         foreach (var icon in _itemIcons.Values)
         {
             icon.Dispose();
         }
         _assets.Unload();
         base.UnloadContent();
+    }
+
+    private void TravelToLocation(string locationId)
+    {
+        if (!_catalog.TryGet(locationId, out var destination))
+        {
+            throw new InvalidOperationException($"Cannot travel to unknown location '{locationId}'.");
+        }
+
+        _location = destination;
+        _background = _backgrounds[destination.Id];
+        _movement = new PlayerMovement(destination.GetStartPosition(_background.Width, _background.Height));
+        _hoveredHotspot = null;
+        _pendingArrivalHotspot = null;
+        _flipHero = false;
+        _hud.SetHoverName(null);
     }
 
     private void ExecuteInteraction(Hotspot hotspot, Verb? verb, Item? selectedItem)
@@ -295,8 +324,10 @@ public class LlmQuestGame : Game
         }
 
         _state.Reset();
+        _location = _catalog.Get(StartingLocationId);
+        _background = _backgrounds[_location.Id];
         _state.Say(_location.Name);
-        _movement = new PlayerMovement(HeroStartPosition);
+        _movement = new PlayerMovement(_location.GetStartPosition(_background.Width, _background.Height));
         _hoveredHotspot = null;
         _pendingArrivalHotspot = null;
         _flipHero = false;

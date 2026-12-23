@@ -168,6 +168,32 @@ public class LocationLoaderTests : IDisposable
     }
 
     [Fact]
+    public void Parse_WithStartPosition_ReadsValues()
+    {
+        var location = LocationLoader.Parse(
+            """{"id":"a","name":"A","background":"b.png","startX":123,"startY":456}""");
+
+        Assert.Equal(123, location.StartX);
+        Assert.Equal(456, location.StartY);
+    }
+
+    [Fact]
+    public void Parse_WithOnlyOneStartCoordinate_ThrowsInvalidDataException()
+    {
+        var ex = Assert.Throws<InvalidDataException>(() =>
+            LocationLoader.Parse("""{"id":"a","name":"A","background":"b.png","startX":123}"""));
+
+        Assert.Contains("start", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Parse_WithNegativeStartPosition_ThrowsInvalidDataException()
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            LocationLoader.Parse("""{"id":"a","name":"A","background":"b.png","startX":-1,"startY":10}"""));
+    }
+
+    [Fact]
     public void Parse_HotspotMissingName_ThrowsInvalidDataException()
     {
         var json = """

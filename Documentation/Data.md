@@ -11,7 +11,7 @@ All schemas are strict (`additionalProperties: false`), require non-empty string
 
 ## Categories
 
-- `Assets/Json/Locations/` — one location per file: `id`, `name`, `background` (path relative to `Assets/Binary`), optional `hotspots` array. Each hotspot: `id`, `name`, background-pixel bounds (`x`, `y`, `width`, `height`), optional `interactions` rules.
+- `Assets/Json/Locations/` — one location per file: `id`, `name`, `background` (path relative to `Assets/Binary`), optional `startX`/`startY` (hero spawn in background pixels; both or neither, non-negative), optional `hotspots` array. Each hotspot: `id`, `name`, background-pixel bounds (`x`, `y`, `width`, `height`), optional `interactions` rules.
   - A rule has ordered `conditions` (at least one; all must match) and ordered `effects` (at least one; applied in order).
   - Condition types: `verb` (`verb`: `walk`/`look`/`take`/`use`/`talk`), `selectedItem` (`itemId`), `hasItem` (`itemId`), `flag` (`flagId`, optional `value` default `true`).
   - Effect types: `say` (`text`), `giveItem` / `takeItem` (`itemId`), `setFlag` / `clearFlag` (`flagId`), `completeQuest` (`questId`), `goToLocation` (`locationId`, hook for task 203), `playSound` (`soundId`, hook for task 207).

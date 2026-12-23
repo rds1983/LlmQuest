@@ -11,10 +11,12 @@ Every asset used in LLM Quest (art, audio, fonts, etc.) must have an entry in th
 | Asset | Type | Source | Attribution | License | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `Binary/Images/village-square.png` | Image | Generated | LLM Quest contributors | MIT | 1600×900 village square background generated for task 101. |
+| `Binary/Images/forest-path.png` | Image | Generated | LLM Quest contributors | MIT | 1600×900 forest path background generated for task 203. |
+| `Binary/Images/cottage-interior.png` | Image | Generated | LLM Quest contributors | MIT | 1600×900 cottage interior background generated for task 203. |
 | `Binary/Images/hero.png` | Image | Generated | LLM Quest contributors | MIT | 96×140 transparent player sprite generated for task 104. |
 | `Binary/Images/Items/brass-key.png` | Image | Generated | LLM Quest contributors | MIT | 40×40 transparent inventory icon for the Brass Key generated for task 105. |
 | `Documentation/images/title.png` | Screenshot | Generated | LLM Quest contributors | MIT | Title screen screenshot captured from the running build for `README.md`; refresh after notable visual changes. |
-| `Documentation/images/village-square.png` | Screenshot | Generated | LLM Quest contributors | MIT | Gameplay screenshot (taking the Brass Key from the Old Well) captured from the running build for `README.md`; refresh after notable visual changes. |
+| `Documentation/images/forest-path.png` | Screenshot | Generated | LLM Quest contributors | MIT | Gameplay screenshot (Forest Path) captured from the running build for `README.md`; refresh after notable visual changes. |
 | `Binary/Fonts/VT323-Regular.ttf` | Font | Downloaded | VT323 Project Authors (Peter Hull) | SIL Open Font License 1.1 | Pixel-style UI font from Google Fonts (`https://github.com/google/fonts/tree/main/ofl/vt323`). Full license text: `Licenses/Texts/VT323-OFL.txt`. |
 | `Source/Images/UI/*.png` | Image (atlas source) | Generated | Pathfinder Quest contributors | MIT | Ten pixel-art UI source images (9-slice button/panel/textfield/select, checkbox, cursor, selection) copied from the PathfinderQuest reference project. |
 | `Binary/Atlases/UI/ui-atlas.png` + `.xmat` | Image (generated atlas) | Generated | LLM Quest contributors | MIT | Packed from `Source/Images/UI/*.png` with `myratexpack` (256×128, padding 1) for the Myra stylesheet. |

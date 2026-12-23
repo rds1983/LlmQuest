@@ -1,0 +1,112 @@
+{
+  "id": "forest-path",
+  "name": "Forest Path",
+  "background": "Images/forest-path.png",
+  "startX": 800,
+  "startY": 660,
+  "hotspots": [
+    {
+      "id": "trailhead",
+      "name": "Village Trail",
+      "x": 60,
+      "y": 520,
+      "width": 360,
+      "height": 260,
+      "interactions": [
+        {
+          "conditions": [ { "type": "verb", "verb": "walk" } ],
+          "effects": [
+            { "type": "say", "text": "You follow the trail back toward the village square." },
+            { "type": "goToLocation", "locationId": "village-square" }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "look" } ],
+          "effects": [
+            { "type": "say", "text": "A worn trail winds back toward the village." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clearing",
+      "name": "Cottage Clearing",
+      "x": 1100,
+      "y": 260,
+      "width": 460,
+      "height": 440,
+      "interactions": [
+        {
+          "conditions": [
+            { "type": "verb", "verb": "walk" },
+            { "type": "flag", "flagId": "cottage-unlocked", "value": true }
+          ],
+          "effects": [
+            { "type": "say", "text": "You walk up to the open cottage door and step inside." },
+            { "type": "goToLocation", "locationId": "cottage-interior" }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "walk" },
+            { "type": "hasItem", "itemId": "brass-key" }
+          ],
+          "effects": [
+            { "type": "say", "text": "You fit the brass key into the latch and slip inside the cottage." },
+            { "type": "setFlag", "flagId": "cottage-unlocked" },
+            { "type": "goToLocation", "locationId": "cottage-interior" }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "walk" },
+            { "type": "flag", "flagId": "cottage-unlocked", "value": false }
+          ],
+          "effects": [
+            { "type": "say", "text": "You walk to the cottage door. It is latched from the inside." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "look" } ],
+          "effects": [
+            { "type": "say", "text": "A cozy cottage sits at the edge of the clearing. Warm light glows in its windows." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "talk" } ],
+          "effects": [
+            { "type": "say", "text": "You call out. No one answers." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rocks",
+      "name": "Mossy Rocks",
+      "x": 660,
+      "y": 480,
+      "width": 300,
+      "height": 230,
+      "interactions": [
+        {
+          "conditions": [ { "type": "verb", "verb": "look" } ],
+          "effects": [
+            { "type": "say", "text": "Moss-covered boulders line the path, ferns growing in their shade." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "use" } ],
+          "effects": [
+            { "type": "say", "text": "You turn over a loose stone. A beetle scurries away." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "take" } ],
+          "effects": [
+            { "type": "say", "text": "Nothing here seems worth taking." }
+          ]
+        }
+      ]
+    }
+  ]
+}

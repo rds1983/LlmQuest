@@ -16,6 +16,14 @@
       "type": "string",
       "minLength": 1
     },
+    "startX": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "startY": {
+      "type": "integer",
+      "minimum": 0
+    },
     "hotspots": {
       "type": "array",
       "items": {

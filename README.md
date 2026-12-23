@@ -22,15 +22,15 @@ dotnet test Source/LlmQuest.slnx
 ## Screenshots
 
 ![Title screen](Documentation/images/title.png)
-![Village Square gameplay](Documentation/images/village-square.png)
+![Forest Path gameplay](Documentation/images/forest-path.png)
 
 ## Code Metrics
 
 | Project | Size | LOC |
 | --- | ---: | ---: |
-| LlmQuest | 77,385 B | 2,144 |
-| LlmQuest.Tests | 67,759 B | 1,694 |
-| **Total** | **145,144 B** | **3,838** |
+| LlmQuest | 87,314 B | 2,445 |
+| LlmQuest.Tests | 75,046 B | 1,882 |
+| **Total** | **162,360 B** | **4,327** |
 
 Counts source/data files in project directories (`.cs`, `.csproj`, `.xmmp`, `.xmms`, `.json`; excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
 

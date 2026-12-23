@@ -62,6 +62,19 @@ public class SchemaValidationTests
     }
 
     [Fact]
+    public void LocationSchema_AcceptsValidStartPositionAndRejectsInvalidValues()
+    {
+        var schemas = BuildSchemas();
+
+        AssertValid(
+            schemas.Location,
+            """{"id":"a","name":"A","background":"b.png","startX":0,"startY":900}""",
+            "location with start position");
+        AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","startX":-1}""");
+        AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","startY":1.5}""");
+    }
+
+    [Fact]
     public void LocationSchema_RejectsInvalidHotspot()
     {
         var schemas = BuildSchemas();
