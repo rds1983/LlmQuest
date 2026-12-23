@@ -1,0 +1,18 @@
+{
+  "id": "warrior",
+  "name": "Warrior",
+  "description": "A sturdy fighter with strong arms and a stout heart. Excels in close combat and endurance.",
+  "attributes": {
+    "strength": 14,
+    "agility": 10,
+    "intelligence": 8,
+    "vitality": 14,
+    "charisma": 9
+  },
+  "skills": {
+    "combat": 12,
+    "magic": 2,
+    "stealth": 3,
+    "lockpicking": 3
+  }
+}

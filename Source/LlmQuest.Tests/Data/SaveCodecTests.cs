@@ -7,12 +7,42 @@ public class SaveCodecTests
 {
 	private static readonly DateTimeOffset FixedTime = new(2026, 12, 23, 18, 0, 0, TimeSpan.Zero);
 
+	private const string ValidCharacterJson =
+		"\"character\":{\"name\":\"Adventurer\",\"archetypeId\":\"warrior\"," +
+		"\"attributes\":{\"strength\":10,\"agility\":10,\"intelligence\":10,\"vitality\":10,\"charisma\":10}," +
+		"\"skills\":{\"combat\":10,\"magic\":10,\"stealth\":10,\"lockpicking\":10}}";
+
+	private static Character MakeCharacter()
+	{
+		return new Character
+		{
+			Name = "Adventurer",
+			ArchetypeId = "warrior",
+			Attributes = new CharacterAttributes
+			{
+				Strength = 10,
+				Agility = 10,
+				Intelligence = 10,
+				Vitality = 10,
+				Charisma = 10,
+			},
+			Skills = new CharacterSkills
+			{
+				Combat = 10,
+				Magic = 10,
+				Stealth = 10,
+				Lockpicking = 10,
+			},
+		};
+	}
+
 	private static SaveGame MakeSave()
 	{
 		return new SaveGame
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "village-square",
 			HeroX = 812.5f,
 			HeroY = 610.25f,
@@ -36,6 +66,18 @@ public class SaveCodecTests
 
 		Assert.Equal(SaveGame.CurrentVersion, loaded.Version);
 		Assert.Equal(FixedTime, loaded.SavedAt);
+		Assert.NotNull(loaded.Character);
+		Assert.Equal("Adventurer", loaded.Character!.Name);
+		Assert.Equal("warrior", loaded.Character.ArchetypeId);
+		Assert.Equal(10, loaded.Character.Attributes.Strength);
+		Assert.Equal(10, loaded.Character.Attributes.Agility);
+		Assert.Equal(10, loaded.Character.Attributes.Intelligence);
+		Assert.Equal(10, loaded.Character.Attributes.Vitality);
+		Assert.Equal(10, loaded.Character.Attributes.Charisma);
+		Assert.Equal(10, loaded.Character.Skills.Combat);
+		Assert.Equal(10, loaded.Character.Skills.Magic);
+		Assert.Equal(10, loaded.Character.Skills.Stealth);
+		Assert.Equal(10, loaded.Character.Skills.Lockpicking);
 		Assert.Equal("village-square", loaded.LocationId);
 		Assert.Equal(812.5f, loaded.HeroX);
 		Assert.Equal(610.25f, loaded.HeroY);
@@ -55,6 +97,7 @@ public class SaveCodecTests
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "cottage-interior",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -73,6 +116,7 @@ public class SaveCodecTests
 		Assert.Equal("village-key", loaded.CompletedQuestId);
 		Assert.Null(loaded.SelectedVerb);
 		Assert.Equal("brass-key", loaded.SelectedItemId);
+		Assert.Equal("Adventurer", loaded.Character?.Name);
 	}
 
 	[Fact]
@@ -80,8 +124,11 @@ public class SaveCodecTests
 	{
 		var json = SaveCodec.Serialize(MakeSave());
 
-		Assert.Contains("\"version\": 1", json);
+		Assert.Contains("\"version\": 2", json);
 		Assert.Contains("\"savedAt\"", json);
+		Assert.Contains("\"character\": {", json);
+		Assert.Contains("\"archetypeId\": \"warrior\"", json);
+		Assert.Contains("\"strength\": 10", json);
 		Assert.Contains("\"locationId\": \"village-square\"", json);
 		Assert.Contains("\"mode\": \"playing\"", json);
 		Assert.Contains("\"selectedVerb\": \"look\"", json);
@@ -92,8 +139,9 @@ public class SaveCodecTests
 	{
 		var save = new SaveGame
 		{
-			Version = 2,
+			Version = SaveGame.CurrentVersion + 1,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "village-square",
 			Mode = GameMode.Playing,
 		};
@@ -114,6 +162,7 @@ public class SaveCodecTests
 		var invalid = new SaveGame
 		{
 			Version = save.Version,
+			Character = save.Character,
 			LocationId = save.LocationId,
 			HeroX = save.HeroX,
 			HeroY = save.HeroY,
@@ -139,6 +188,7 @@ public class SaveCodecTests
 		{
 			Version = save.Version,
 			SavedAt = save.SavedAt,
+			Character = save.Character,
 			LocationId = save.LocationId,
 			HeroX = value,
 			HeroY = save.HeroY,
@@ -165,26 +215,127 @@ public class SaveCodecTests
 		Assert.Throws<InvalidDataException>(() => SaveCodec.Deserialize("null"));
 	}
 
+	public static IEnumerable<object[]> InvalidSaveJsonCases()
+	{
+		yield return new object[]
+		{
+			$$"""{"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"version",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":3,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"version",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"savedAt",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"locationId",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"",{{ValidCharacterJson}}}""",
+			"mode",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"title",{{ValidCharacterJson}}}""",
+			"mode",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"victory",{{ValidCharacterJson}}}""",
+			"completedQuestId",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"completedQuestId":"village-key","narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"completedQuestId",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":["brass-key","BRASS-KEY"],"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"duplicate",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":["f","F"],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"duplicate",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[""],"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"inventory",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":null,"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"inventory",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":null,"mode":"playing",{{ValidCharacterJson}}}""",
+			"narration",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":-1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"non-negative",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"locationId",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":["brass-key"],"flags":[],"narration":"","mode":"playing","selectedItemId":"missing-item",{{ValidCharacterJson}}}""",
+			"missing-item",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":["brass-key"],"flags":[],"narration":"","mode":"playing","selectedVerb":"look","selectedItemId":"brass-key",{{ValidCharacterJson}}}""",
+			"both",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing","selectedVerb":"dance",{{ValidCharacterJson}}}""",
+			"Invalid save JSON",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"frozen",{{ValidCharacterJson}}}""",
+			"Invalid save JSON",
+		};
+		yield return new object[]
+		{
+			"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing"}""",
+			"character",
+		};
+		yield return new object[]
+		{
+			"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","character":{"name":"Adventurer","archetypeId":"warrior","attributes":{"strength":0,"agility":10,"intelligence":10,"vitality":10,"charisma":10},"skills":{"combat":10,"magic":10,"stealth":10,"lockpicking":10}},"locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing"}""",
+			"Strength",
+		};
+		yield return new object[]
+		{
+			"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","character":{"name":"","archetypeId":"warrior","attributes":{"strength":10,"agility":10,"intelligence":10,"vitality":10,"charisma":10},"skills":{"combat":10,"magic":10,"stealth":10,"lockpicking":10}},"locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing"}""",
+			"name",
+		};
+		yield return new object[]
+		{
+			"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","character":{"name":"Adventurer","archetypeId":" ","attributes":{"strength":10,"agility":10,"intelligence":10,"vitality":10,"charisma":10},"skills":{"combat":10,"magic":10,"stealth":10,"lockpicking":10}},"locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing"}""",
+			"archetypeId",
+		};
+	}
+
 	[Theory]
-	[InlineData("""{"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing"}""", "version")]
-	[InlineData("""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing"}""", "version")]
-	[InlineData("""{"version":1,"locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing"}""", "savedAt")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing"}""", "locationId")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":""}""", "mode")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"title"}""", "mode")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"victory"}""", "completedQuestId")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"completedQuestId":"village-key","narration":"","mode":"playing"}""", "completedQuestId")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":["brass-key","BRASS-KEY"],"flags":[],"narration":"","mode":"playing"}""", "duplicate")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":["f","F"],"narration":"","mode":"playing"}""", "duplicate")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[""],"flags":[],"narration":"","mode":"playing"}""", "inventory")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":null,"flags":[],"narration":"","mode":"playing"}""", "inventory")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":null,"mode":"playing"}""", "narration")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":-1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing"}""", "non-negative")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing"}""", "locationId")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":["brass-key"],"flags":[],"narration":"","mode":"playing","selectedItemId":"missing-item"}""", "missing-item")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":["brass-key"],"flags":[],"narration":"","mode":"playing","selectedVerb":"look","selectedItemId":"brass-key"}""", "both")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing","selectedVerb":"dance"}""", "Invalid save JSON")]
-	[InlineData("""{"version":1,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"frozen"}""", "Invalid save JSON")]
+	[MemberData(nameof(InvalidSaveJsonCases))]
 	public void Deserialize_InvalidSaveData_ThrowsInvalidDataException(string json, string expectedFragment)
 	{
 		var ex = Assert.Throws<InvalidDataException>(() => SaveCodec.Deserialize(json));

@@ -20,6 +20,29 @@ public class AdventureStateTests
 		Assert.Equal(string.Empty, state.NarrationText);
 		Assert.False(state.IsQuestCompleted);
 		Assert.Null(state.CompletedQuestId);
+		Assert.Null(state.Character);
+	}
+
+	[Fact]
+	public void SetCharacter_SetsCharacterAndRaisesChanged()
+	{
+		var state = new AdventureState();
+		var character = Character.Create("Ada", new Archetype { Id = "warrior", Name = "Warrior" });
+		var changedCount = 0;
+		state.Changed += (_, _) => changedCount++;
+
+		state.SetCharacter(character);
+
+		Assert.Same(character, state.Character);
+		Assert.Equal(1, changedCount);
+	}
+
+	[Fact]
+	public void SetCharacter_Null_ThrowsArgumentNullException()
+	{
+		var state = new AdventureState();
+
+		Assert.Throws<ArgumentNullException>(() => state.SetCharacter(null!));
 	}
 
 	[Fact]
@@ -254,6 +277,7 @@ public class AdventureStateTests
 		state.SelectItem(item);
 		state.SetFlag("well.taken");
 		state.CompleteQuest("village-key");
+		state.SetCharacter(Character.Create("Ada", new Archetype { Id = "warrior", Name = "Warrior" }));
 		var changedCount = 0;
 		state.Changed += (_, _) => changedCount++;
 
@@ -266,6 +290,7 @@ public class AdventureStateTests
 		Assert.False(state.HasFlag("well.taken"));
 		Assert.False(state.IsQuestCompleted);
 		Assert.Null(state.CompletedQuestId);
+		Assert.Null(state.Character);
 		Assert.Equal(1, changedCount);
 
 		Assert.True(state.AddItem(item));

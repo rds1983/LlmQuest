@@ -1,0 +1,18 @@
+{
+  "id": "rogue",
+  "name": "Rogue",
+  "description": "A nimble trickster who prefers subtlety to brute force. Excels in stealth and lockpicking.",
+  "attributes": {
+    "strength": 9,
+    "agility": 15,
+    "intelligence": 11,
+    "vitality": 10,
+    "charisma": 12
+  },
+  "skills": {
+    "combat": 7,
+    "magic": 3,
+    "stealth": 13,
+    "lockpicking": 13
+  }
+}

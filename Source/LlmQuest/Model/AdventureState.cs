@@ -19,6 +19,8 @@ public sealed class AdventureState
 
 	public bool IsQuestCompleted => CompletedQuestId is not null;
 
+	public Character? Character { get; private set; }
+
 	public event EventHandler? Changed;
 
 	public void SelectVerb(Verb verb)
@@ -130,6 +132,14 @@ public sealed class AdventureState
 		return true;
 	}
 
+	public void SetCharacter(Character character)
+	{
+		ArgumentNullException.ThrowIfNull(character);
+
+		Character = character;
+		Changed?.Invoke(this, EventArgs.Empty);
+	}
+
 	public void Reset()
 	{
 		_inventory.Clear();
@@ -138,6 +148,7 @@ public sealed class AdventureState
 		SelectedItem = null;
 		NarrationText = string.Empty;
 		CompletedQuestId = null;
+		Character = null;
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
 

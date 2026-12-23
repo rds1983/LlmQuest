@@ -1,0 +1,27 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="CharacterCreationScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#1E2235">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="920" Spacing="10" Padding="20" Background="#1E2235">
+      <Label Text="Create Your Character" HorizontalAlignment="Center" TextColor="Gold" />
+      <HorizontalStackPanel HorizontalAlignment="Center" Spacing="8">
+        <Label Text="Name" VerticalAlignment="Center" Width="100" />
+        <TextBox Id="_textBoxName" Width="520" />
+      </HorizontalStackPanel>
+      <HorizontalStackPanel Id="_panelArchetypes" HorizontalAlignment="Center" Spacing="8" />
+      <Label Id="_labelDescription" Wrap="true" Width="860" />
+      <HorizontalStackPanel HorizontalAlignment="Center" Spacing="32">
+        <Label Id="_labelAttributes" Wrap="true" Width="300" />
+        <Label Id="_labelSkills" Wrap="true" Width="300" />
+      </HorizontalStackPanel>
+      <Label Id="_labelError" TextColor="#FF6060" Wrap="true" />
+      <HorizontalStackPanel HorizontalAlignment="Center" Spacing="16">
+        <Button Id="_buttonStart">
+          <Label Text="Start" />
+        </Button>
+        <Button Id="_buttonBack">
+          <Label Text="Back" />
+        </Button>
+      </HorizontalStackPanel>
+    </VerticalStackPanel>
+  </Panel>
+</Project>

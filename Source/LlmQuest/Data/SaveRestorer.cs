@@ -9,7 +9,8 @@ public static class SaveRestorer
 		AdventureState state,
 		LocationCatalog catalog,
 		IReadOnlyDictionary<string, Item> items,
-		IReadOnlyDictionary<string, Quest> quests)
+		IReadOnlyDictionary<string, Quest> quests,
+		IReadOnlyCollection<Archetype>? archetypes = null)
 	{
 		ArgumentNullException.ThrowIfNull(save);
 		ArgumentNullException.ThrowIfNull(state);
@@ -17,7 +18,7 @@ public static class SaveRestorer
 		ArgumentNullException.ThrowIfNull(items);
 		ArgumentNullException.ThrowIfNull(quests);
 
-		SaveGameValidator.ValidateReferences(save, catalog, items, quests);
+		SaveGameValidator.ValidateReferences(save, catalog, items, quests, archetypes);
 		ApplyState(save, state, items);
 	}
 
@@ -32,6 +33,13 @@ public static class SaveRestorer
 		SaveGameValidator.Validate(save);
 
 		state.Reset();
+
+		if (save.Character is null)
+		{
+			throw new InvalidDataException("Save is missing required field 'character'.");
+		}
+
+		state.SetCharacter(save.Character);
 
 		foreach (var itemId in save.Inventory)
 		{

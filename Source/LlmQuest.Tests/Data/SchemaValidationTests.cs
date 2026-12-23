@@ -59,6 +59,33 @@ public class SchemaValidationTests
 	}
 
 	[Fact]
+	public void ShippedArchetypes_ConformToArchetypeSchema()
+	{
+		var schemas = BuildSchemas();
+		AssertDirectoryValid("Archetypes", schemas.Archetype);
+	}
+
+	[Fact]
+	public void ArchetypeSchema_AcceptsValidArchetypeAndRejectsInvalidValues()
+	{
+		var schemas = BuildSchemas();
+
+		AssertValid(
+			schemas.Archetype,
+			"""{"id":"a","name":"A","description":"D","attributes":{"strength":10,"agility":10,"intelligence":10,"vitality":10,"charisma":10},"skills":{"combat":10,"magic":10,"stealth":10,"lockpicking":10}}""",
+			"valid archetype");
+		AssertInvalid(
+			schemas.Archetype,
+			"""{"id":"a","name":"A","description":"D","attributes":{"strength":10,"agility":10,"intelligence":10,"vitality":10,"charisma":10}}""");
+		AssertInvalid(
+			schemas.Archetype,
+			"""{"id":"a","name":"A","description":"D","attributes":{"strength":0,"agility":10,"intelligence":10,"vitality":10,"charisma":10},"skills":{"combat":10,"magic":10,"stealth":10,"lockpicking":10}}""");
+		AssertInvalid(
+			schemas.Archetype,
+			"""{"id":"a","name":"A","description":"D","attributes":{"strength":10,"agility":10,"intelligence":10,"vitality":10,"charisma":10},"skills":{"combat":10,"magic":10,"stealth":10,"lockpicking":10},"extra":true}""");
+	}
+
+	[Fact]
 	public void LocationSchema_RejectsMissingRequiredFieldsAndUnknownProperties()
 	{
 		var schemas = BuildSchemas();
@@ -231,8 +258,10 @@ public class SchemaValidationTests
 		registry.Register(quest);
 		var dialogue = JsonSchema.FromFile(Path.Combine(schemasDirectory, "dialogue.schema.json"), options);
 		registry.Register(dialogue);
+		var archetype = JsonSchema.FromFile(Path.Combine(schemasDirectory, "archetype.schema.json"), options);
+		registry.Register(archetype);
 
-		return new Schemas(location, hotspot, item, quest, dialogue);
+		return new Schemas(location, hotspot, item, quest, dialogue, archetype);
 	}
 
 	private static void AssertDirectoryValid(string category, JsonSchema schema)
@@ -267,5 +296,5 @@ public class SchemaValidationTests
 		Assert.False(result.IsValid, $"Expected schema validation to fail for: {json}");
 	}
 
-	private sealed record Schemas(JsonSchema Location, JsonSchema Hotspot, JsonSchema Item, JsonSchema Quest, JsonSchema Dialogue);
+	private sealed record Schemas(JsonSchema Location, JsonSchema Hotspot, JsonSchema Item, JsonSchema Quest, JsonSchema Dialogue, JsonSchema Archetype);
 }

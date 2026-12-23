@@ -1,0 +1,18 @@
+{
+  "id": "mage",
+  "name": "Mage",
+  "description": "A studious spellcaster attuned to arcane forces. Excels in magic and learning.",
+  "attributes": {
+    "strength": 7,
+    "agility": 9,
+    "intelligence": 15,
+    "vitality": 9,
+    "charisma": 11
+  },
+  "skills": {
+    "combat": 3,
+    "magic": 14,
+    "stealth": 3,
+    "lockpicking": 5
+  }
+}

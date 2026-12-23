@@ -55,10 +55,10 @@ Goal: content grows in JSON without engine changes.
 
 ## Phase 3 — Quest for Glory-style RPG mechanics
 
-- [ ] **301 — Character creation**
+- [x] **301 — Character creation**
   Add data-driven archetypes under `Assets/Json/Archetypes/*.json` (Warrior/Mage/Rogue-style: id, name, description, starting attributes Strength/Agility/Intelligence/Vitality/Charisma and skills Combat/Magic/Stealth/Lockpicking) with schema (`archetype.schema.json`), `Archetype` model + `ArchetypeLoader` validation, and tests. Add `Character`/`CharacterAttributes`/`CharacterSkills` models, `Character.Create(name, archetype)`, and `CharacterValidator`; route Title New Game and Victory Restart to a Myra `CharacterCreationScreen` (name TextBox, archetype selection, description/stat preview, Start/Back/Esc) before `StartNewGame(character)`, with cancel returning to Title/Victory. Store the character in `AdventureState` and `SaveGame` (bump save version to 2; structural/reference validation for character/archetype; update existing save tests), restore on load, update docs/metrics, and manually verify creation, save, and load.
 - [ ] **302 — Stats and skill checks**
-  Attributes/skills model and check resolution (random with modifiers); HUD showing HP and key stats.
+  Add derived resources from attributes (MaxHealth from Vitality, MaxMana from Intelligence) and current Health/Mana helpers on the character/session state (damage/heal/mana spend with clamping), persisted in saves and restored on load or reset to full on new characters. Add a pure, testable `SkillCheck` resolver with injectable randomness: roll d100 + attribute/skill bonus + modifier against a difficulty, returning success and margin, with tests for boundaries, modifiers, and determinism. Show a compact HUD character strip (HP/Mana plus key attributes/skills) bound to character/state updates across new game, load, damage, and heal. Update docs/metrics and verify HUD updates and save/load persistence manually.
 - [ ] **303 — Turn-based combat**
   Encounter state: attack / spell / item / flee; monster stats from JSON; victory/defeat outcomes with rewards.
 - [ ] **304 — Monsters and encounters**

@@ -22,6 +22,13 @@ public static class SaveGameValidator
 			throw new InvalidDataException("Save is missing required field 'savedAt'.");
 		}
 
+		if (save.Character is null)
+		{
+			throw new InvalidDataException("Save is missing required field 'character'.");
+		}
+
+		CharacterValidator.Validate(save.Character);
+
 		if (string.IsNullOrWhiteSpace(save.LocationId))
 		{
 			throw new InvalidDataException("Save is missing required field 'locationId'.");
@@ -105,7 +112,8 @@ public static class SaveGameValidator
 		SaveGame save,
 		LocationCatalog catalog,
 		IReadOnlyDictionary<string, Item> items,
-		IReadOnlyDictionary<string, Quest> quests)
+		IReadOnlyDictionary<string, Quest> quests,
+		IReadOnlyCollection<Archetype>? archetypes = null)
 	{
 		ArgumentNullException.ThrowIfNull(save);
 		ArgumentNullException.ThrowIfNull(catalog);
@@ -113,6 +121,15 @@ public static class SaveGameValidator
 		ArgumentNullException.ThrowIfNull(quests);
 
 		Validate(save);
+
+		if (archetypes is not null)
+		{
+			var archetypeId = save.Character!.ArchetypeId;
+			if (!archetypes.Any(archetype => string.Equals(archetype.Id, archetypeId, StringComparison.OrdinalIgnoreCase)))
+			{
+				throw new InvalidDataException($"Save references unknown archetype '{archetypeId}'.");
+			}
+		}
 
 		if (!catalog.TryGet(save.LocationId, out _))
 		{

@@ -38,6 +38,7 @@ public class LlmQuestGame : Game
 	private Action? _confirmCancelAction;
 	private SettingsScreen? _settingsScreen;
 	private JournalScreen? _journalScreen;
+	private CharacterCreationScreen? _characterCreationScreen;
 	private SettingsStore _settingsStore = null!;
 	private GameSettings _settings = null!;
 	private SaveStore _saveStore = null!;
@@ -49,6 +50,7 @@ public class LlmQuestGame : Game
 	private Dictionary<string, Item> _items = null!;
 	private Dictionary<string, Dialogue> _dialogues = null!;
 	private Dictionary<string, Quest> _quests = null!;
+	private Dictionary<string, Archetype> _archetypes = null!;
 	private InteractionEngine _interactions = null!;
 	private Dictionary<string, Texture2D> _itemIcons = null!;
 	private Texture2D _background = null!;
@@ -135,6 +137,19 @@ public class LlmQuestGame : Game
 		foreach (var quest in quests)
 		{
 			_quests[quest.Id] = quest;
+		}
+
+		var archetypesDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Archetypes");
+		var archetypes = ArchetypeLoader.LoadDirectory(archetypesDirectory);
+		if (archetypes.Count == 0)
+		{
+			throw new InvalidOperationException($"No archetypes found in '{archetypesDirectory}'.");
+		}
+
+		_archetypes = new Dictionary<string, Archetype>(StringComparer.OrdinalIgnoreCase);
+		foreach (var archetype in archetypes)
+		{
+			_archetypes[archetype.Id] = archetype;
 		}
 
 		GameDataValidator.Validate(locations, items, quests, dialogues, audioCatalog);
@@ -270,6 +285,10 @@ public class LlmQuestGame : Game
 			else if (_settingsScreen is not null)
 			{
 				ShowTitle();
+			}
+			else if (_characterCreationScreen is not null)
+			{
+				CloseCharacterCreationScreen();
 			}
 			else if (_flow.Mode == GameMode.Title)
 			{
@@ -439,7 +458,8 @@ public class LlmQuestGame : Game
 		|| _saveSelectScreen is not null
 		|| _confirmScreen is not null
 		|| _settingsScreen is not null
-		|| _journalScreen is not null;
+		|| _journalScreen is not null
+		|| _characterCreationScreen is not null;
 
 	private void ShowTitle()
 	{
@@ -449,10 +469,46 @@ public class LlmQuestGame : Game
 		_desktop.Root = new TitleScreen(
 			hasSaves,
 			ContinueLatestSave,
-			StartNewGame,
+			ShowCharacterCreationScreen,
 			ShowLoadScreen,
 			ShowSettingsScreen,
 			Exit);
+	}
+
+	private void ShowCharacterCreationScreen()
+	{
+		if ((_flow.Mode != GameMode.Title && _flow.Mode != GameMode.Victory) || IsModalOpen)
+		{
+			return;
+		}
+
+		var archetypes = _archetypes.Values
+			.OrderBy(archetype => archetype.Name, StringComparer.OrdinalIgnoreCase)
+			.ToList();
+		_characterCreationScreen = new CharacterCreationScreen(
+			archetypes,
+			"Adventurer",
+			StartNewGame,
+			CloseCharacterCreationScreen);
+		_desktop.Root = _characterCreationScreen;
+	}
+
+	private void CloseCharacterCreationScreen()
+	{
+		if (_characterCreationScreen is null)
+		{
+			return;
+		}
+
+		_characterCreationScreen = null;
+		if (_flow.Mode == GameMode.Victory)
+		{
+			ShowVictory();
+		}
+		else
+		{
+			ShowTitle();
+		}
 	}
 
 	private void ShowLoadScreen()
@@ -644,6 +700,7 @@ public class LlmQuestGame : Game
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = DateTimeOffset.UtcNow,
+			Character = _state.Character,
 			LocationId = _location.Id,
 			HeroX = _movement.Position.X,
 			HeroY = _movement.Position.Y,
@@ -659,7 +716,7 @@ public class LlmQuestGame : Game
 
 	private void LoadSave(SaveGame save)
 	{
-		SaveGameValidator.ValidateReferences(save, _catalog, _items, _quests);
+		SaveGameValidator.ValidateReferences(save, _catalog, _items, _quests, _archetypes.Values);
 		if (!_flow.StartNewGame())
 		{
 			return;
@@ -700,6 +757,7 @@ public class LlmQuestGame : Game
 		_confirmCancelAction = null;
 		_settingsScreen = null;
 		_journalScreen = null;
+		_characterCreationScreen = null;
 	}
 
 	private string ResolveLocationName(string locationId)
@@ -707,8 +765,10 @@ public class LlmQuestGame : Game
 		return _catalog.TryGet(locationId, out var location) ? location.Name : locationId;
 	}
 
-	private void StartNewGame()
+	private void StartNewGame(Character character)
 	{
+		ArgumentNullException.ThrowIfNull(character);
+
 		if (!_flow.StartNewGame())
 		{
 			return;
@@ -716,6 +776,7 @@ public class LlmQuestGame : Game
 
 		ClearModals();
 		_state.Reset();
+		_state.SetCharacter(character);
 		_quest = _quests.Values.First();
 		_location = _catalog.Get(StartingLocationId);
 		_background = _backgrounds[_location.Id];
@@ -751,7 +812,7 @@ public class LlmQuestGame : Game
 		_hoveredHotspot = null;
 		_pendingArrivalHotspot = null;
 		_hud.SetHoverName(null);
-		_desktop.Root = new VictoryScreen(_quest, StartNewGame, Exit);
+		_desktop.Root = new VictoryScreen(_quest, ShowCharacterCreationScreen, Exit);
 	}
 
 	private void OnClientSizeChanged(object? sender, EventArgs e)

@@ -41,12 +41,37 @@ public class SaveGameReferencesTests
 		};
 	}
 
+	private static Character MakeCharacter(string archetypeId = "warrior")
+	{
+		return new Character
+		{
+			Name = "Adventurer",
+			ArchetypeId = archetypeId,
+			Attributes = new CharacterAttributes
+			{
+				Strength = 10,
+				Agility = 10,
+				Intelligence = 10,
+				Vitality = 10,
+				Charisma = 10,
+			},
+			Skills = new CharacterSkills
+			{
+				Combat = 10,
+				Magic = 10,
+				Stealth = 10,
+				Lockpicking = 10,
+			},
+		};
+	}
+
 	private static SaveGame MakeSave()
 	{
 		return new SaveGame
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -70,6 +95,7 @@ public class SaveGameReferencesTests
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -92,6 +118,7 @@ public class SaveGameReferencesTests
 		{
 			Version = save.Version,
 			SavedAt = save.SavedAt,
+			Character = MakeCharacter(),
 			LocationId = "missing-location",
 			HeroX = save.HeroX,
 			HeroY = save.HeroY,
@@ -115,6 +142,7 @@ public class SaveGameReferencesTests
 		{
 			Version = save.Version,
 			SavedAt = save.SavedAt,
+			Character = MakeCharacter(),
 			LocationId = save.LocationId,
 			HeroX = save.HeroX,
 			HeroY = save.HeroY,
@@ -138,6 +166,7 @@ public class SaveGameReferencesTests
 		{
 			Version = save.Version,
 			SavedAt = save.SavedAt,
+			Character = MakeCharacter(),
 			LocationId = save.LocationId,
 			HeroX = save.HeroX,
 			HeroY = save.HeroY,
@@ -162,6 +191,7 @@ public class SaveGameReferencesTests
 		{
 			Version = save.Version,
 			SavedAt = save.SavedAt,
+			Character = MakeCharacter(),
 			LocationId = save.LocationId,
 			HeroX = save.HeroX,
 			HeroY = save.HeroY,
@@ -176,5 +206,69 @@ public class SaveGameReferencesTests
 			SaveGameValidator.ValidateReferences(invalid, MakeCatalog(), MakeItems(), MakeQuests()));
 
 		Assert.Contains("not in the inventory", ex.Message);
+	}
+
+	[Fact]
+	public void ValidateReferences_ValidArchetype_DoesNotThrow()
+	{
+		SaveGameValidator.ValidateReferences(
+			MakeSave(),
+			MakeCatalog(),
+			MakeItems(),
+			MakeQuests(),
+			new[] { MakeArchetype("warrior") });
+	}
+
+	[Fact]
+	public void ValidateReferences_UnknownArchetype_ThrowsInvalidDataException()
+	{
+		var save = new SaveGame
+		{
+			Version = SaveGame.CurrentVersion,
+			SavedAt = FixedTime,
+			Character = MakeCharacter("missing-archetype"),
+			LocationId = "village-square",
+			HeroX = 100f,
+			HeroY = 200f,
+			Inventory = new List<string>(),
+			Flags = new List<string>(),
+			Mode = GameMode.Playing,
+			Narration = "Hello.",
+		};
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			SaveGameValidator.ValidateReferences(
+				save,
+				MakeCatalog(),
+				MakeItems(),
+				MakeQuests(),
+				new[] { MakeArchetype("warrior") }));
+
+		Assert.Contains("missing-archetype", ex.Message);
+	}
+
+	private static Archetype MakeArchetype(string id = "warrior")
+	{
+		return new Archetype
+		{
+			Id = id,
+			Name = id,
+			Description = "Archetype.",
+			Attributes = new CharacterAttributes
+			{
+				Strength = 10,
+				Agility = 10,
+				Intelligence = 10,
+				Vitality = 10,
+				Charisma = 10,
+			},
+			Skills = new CharacterSkills
+			{
+				Combat = 10,
+				Magic = 10,
+				Stealth = 10,
+				Lockpicking = 10,
+			},
+		};
 	}
 }

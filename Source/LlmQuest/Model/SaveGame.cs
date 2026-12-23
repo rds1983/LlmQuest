@@ -2,11 +2,13 @@ namespace LlmQuest.Model;
 
 public sealed class SaveGame
 {
-	public const int CurrentVersion = 1;
+	public const int CurrentVersion = 2;
 
 	public int Version { get; init; }
 
 	public DateTimeOffset SavedAt { get; init; }
+
+	public Character? Character { get; init; }
 
 	public string LocationId { get; init; } = string.Empty;
 

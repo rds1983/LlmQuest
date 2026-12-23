@@ -26,6 +26,26 @@ public class SaveStoreTests : IDisposable
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = savedAt,
+			Character = new Character
+			{
+				Name = "Adventurer",
+				ArchetypeId = "warrior",
+				Attributes = new CharacterAttributes
+				{
+					Strength = 10,
+					Agility = 10,
+					Intelligence = 10,
+					Vitality = 10,
+					Charisma = 10,
+				},
+				Skills = new CharacterSkills
+				{
+					Combat = 10,
+					Magic = 10,
+					Stealth = 10,
+					Lockpicking = 10,
+				},
+			},
 			LocationId = locationId,
 			HeroX = 100.5f,
 			HeroY = 200.25f,
@@ -112,7 +132,8 @@ public class SaveStoreTests : IDisposable
 		Assert.True(store.TryLoad("My Save", out var loaded, out var error));
 		Assert.Null(error);
 		Assert.NotNull(loaded);
-		Assert.Equal("village-square", loaded!.LocationId);
+		Assert.Equal("Adventurer", loaded!.Character?.Name);
+		Assert.Equal("village-square", loaded.LocationId);
 		Assert.Equal(100.5f, loaded.HeroX);
 		Assert.Equal(new[] { "brass-key" }, loaded.Inventory);
 		Assert.Equal(new[] { "well-taken" }, loaded.Flags);

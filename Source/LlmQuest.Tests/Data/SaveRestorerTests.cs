@@ -42,12 +42,37 @@ public class SaveRestorerTests
 		};
 	}
 
+	private static Character MakeCharacter()
+	{
+		return new Character
+		{
+			Name = "Adventurer",
+			ArchetypeId = "warrior",
+			Attributes = new CharacterAttributes
+			{
+				Strength = 10,
+				Agility = 10,
+				Intelligence = 10,
+				Vitality = 10,
+				Charisma = 10,
+			},
+			Skills = new CharacterSkills
+			{
+				Combat = 10,
+				Magic = 10,
+				Stealth = 10,
+				Lockpicking = 10,
+			},
+		};
+	}
+
 	private static SaveGame MakeSave()
 	{
 		return new SaveGame
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -73,6 +98,7 @@ public class SaveRestorerTests
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -93,6 +119,10 @@ public class SaveRestorerTests
 		Assert.False(state.HasFlag("old-flag"));
 		Assert.False(state.IsQuestCompleted);
 		Assert.Equal("Restored.", state.NarrationText);
+		Assert.NotNull(state.Character);
+		Assert.Equal("Adventurer", state.Character!.Name);
+		Assert.Equal("warrior", state.Character.ArchetypeId);
+		Assert.Equal(10, state.Character.Attributes.Strength);
 		Assert.Equal("brass-key", state.SelectedItem?.Id);
 		Assert.Null(state.SelectedVerb);
 	}
@@ -119,6 +149,7 @@ public class SaveRestorerTests
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -146,6 +177,7 @@ public class SaveRestorerTests
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "missing-location",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -173,6 +205,7 @@ public class SaveRestorerTests
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -195,6 +228,7 @@ public class SaveRestorerTests
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -218,6 +252,7 @@ public class SaveRestorerTests
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
+			Character = MakeCharacter(),
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
