@@ -21,16 +21,16 @@ dotnet test Source/LlmQuest.slnx
 
 ## Screenshots
 
-![Taking the Brass Key from the Old Well](Documentation/images/village-square.png)
-![Victory screen after opening the Cottage](Documentation/images/victory.png)
+![Title screen](Documentation/images/title.png)
+![Village Square gameplay](Documentation/images/village-square.png)
 
 ## Code Metrics
 
 | Project | Size | LOC |
 | --- | ---: | ---: |
-| LlmQuest | 56,930 B | 1,538 |
-| LlmQuest.Tests | 40,611 B | 1,095 |
-| **Total** | **97,541 B** | **2,633** |
+| LlmQuest | 62,145 B | 1,694 |
+| LlmQuest.Tests | 44,725 B | 1,220 |
+| **Total** | **106,870 B** | **2,914** |
 
 Counts source/data files in project directories (`.cs`, `.csproj`, `.xmmp`, `.xmms`, `.json`; excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
 

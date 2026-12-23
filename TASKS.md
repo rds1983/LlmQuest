@@ -29,7 +29,7 @@ Goal: click through one small scene and win. Playability before breadth.
   Add item definitions under `Assets/Json/Items/*.json` (`ItemLoader`, with tests) and link hotspots to an obtainable item (`itemId`). `Take` adds the item once and shows it in an inventory slot; clicking a slot selects/deselects the item. With an item selected, clicking a hotspot uses it there: show a hotspot-specific item response if defined, otherwise a fallback "doesn't work" narration. Keep inventory and selection state unit-tested.
 - [x] **106 — First quest loop**
   Add a minimal data-driven quest (`Assets/Json/Quests/village-key.json` + `QuestLoader`, tested) that completes when the Brass Key is used on the Cottage. On completion show a Myra Victory screen (see `Documentation/MyraReference.md` patterns) with Restart — resetting hero position, inventory, taken hotspots, and narration back into play — and Quit. Unit-test quest matching/completion and the reset state.
-- [ ] **107 — Game states and title screen**
+- [x] **107 — Game states and title screen**
   Add a testable Title → Playing → Victory state machine (e.g. `GameMode` + `GameFlow`). Boot into a Myra title screen (`UI/TitleScreen.xmmp`, MainMenu pattern from `Documentation/MyraReference.md` with the game title, New Game, Quit). New Game resets the session and enters Playing; quest completion enters Victory; Esc from Playing or Victory returns to Title, and Esc or Quit on Title closes the game. Unit-test the state transitions.
 
 ## Phase 2 — Data-driven world and adventure systems
@@ -37,13 +37,13 @@ Goal: click through one small scene and win. Playability before breadth.
 Goal: content grows in JSON without engine changes.
 
 - [ ] **201 — Game data architecture and schema**
-  Decide and document how root `Data/` and `Source/LlmQuest/Assets/Json/` split responsibility. Define and validate JSON schemas for locations, hotspots, items, and quests, with unit tests.
+  Settle the `Data/` vs `Source/LlmQuest/Assets/Json/` split and document it (e.g. `Documentation/Data.md`). Formalize JSON schemas for locations, hotspots, items, and quests (schema files + validation, or documented schemas) with unit tests, and move the cross-reference checks currently inside `LlmQuestGame` (hotspot item ids, quest references) into a testable data validation pass.
 - [ ] **202 — Conditions and effects engine**
-  Declarative interaction rules: conditions (has item, flag, stat check) and effects (say, give/take item, set flag, play sound, go to location), fully unit-tested.
+  Declarative interaction rules: conditions (has item, flag, stat check, selected verb/item) and effects (say, give/take item, set flag, play sound, go to location, complete quest), fully unit-tested. Port existing hotspot responses and the village-key quest onto it, replacing hard-coded response/item/quest matching.
 - [ ] **203 — Multiple locations and navigation**
-  Exits/transitions between 3+ locations; location state (items taken, flags) persists while exploring.
+  Load all locations into a catalog, add data-driven exits/transitions between 3+ locations, track the current location, and keep per-location state (taken hotspots, flags) while exploring. Unit-test exit resolution and catalog loading.
 - [ ] **204 — Dialogue**
-  `Talk` opens NPC conversations with choice buttons, conditional branches, flag changes, and narration. Data-driven and tested.
+  `Talk` opens NPC conversations with choice buttons, conditional branches, flag changes, and narration, using a data-driven dialogue format (NPCs linked to hotspots) and a Myra dialogue form per `Documentation/MyraReference.md`. Data-driven and tested.
 - [ ] **205 — Save and load**
   Versioned JSON save of player, inventory, flags, and visited state; Continue/New Game in the title screen; tested round-trip. Follow the `SaveStore` / `SaveSelectScreen` / `SaveNameScreen` patterns in `Documentation/MyraReference.md`.
 - [ ] **206 — Settings**

@@ -1,0 +1,14 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="TitleScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#1E2235">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+      <Label Text="LLM Quest" HorizontalAlignment="Center" TextColor="Gold" />
+      <Label Text="A classic point-and-click adventure" HorizontalAlignment="Center" />
+      <VerticalMenu HorizontalAlignment="Center" LabelHorizontalAlignment="Center">
+        <MenuItem Id="_menuItemNewGame" Text="New Game" />
+        <MenuItem Id="_menuItemQuit" Text="Quit" />
+      </VerticalMenu>
+      <Label Text="Version 0.1" HorizontalAlignment="Center" />
+    </VerticalStackPanel>
+  </Panel>
+</Project>

@@ -22,6 +22,7 @@ public class LlmQuestGame : Game
     private static readonly Vector2 HeroStartPosition = new(800f, 660f);
 
     private readonly GraphicsDeviceManager _graphics;
+    private readonly GameFlow _flow = new();
     private AssetManager _assets = null!;
     private SpriteBatch _spriteBatch = null!;
     private Desktop _desktop = null!;
@@ -39,6 +40,7 @@ public class LlmQuestGame : Game
     private Hotspot? _pendingArrivalHotspot;
     private bool _flipHero;
     private MouseState _previousMouseState;
+    private KeyboardState _previousKeyboardState;
 
     public LlmQuestGame()
     {
@@ -113,25 +115,16 @@ public class LlmQuestGame : Game
         _movement = new PlayerMovement(HeroStartPosition);
 
         _state = new AdventureState();
-        _state.Say(_location.Name);
 
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _desktop = new Desktop();
         _hud = new GameHud(_state, _itemIcons);
-        _desktop.Root = _hud;
+        ShowTitle();
     }
 
     protected override void Update(GameTime gameTime)
     {
-        if (_state.IsQuestCompleted)
-        {
-            if (_hoveredHotspot is not null)
-            {
-                _hoveredHotspot = null;
-                _hud.SetHoverName(null);
-            }
-        }
-        else
+        if (_flow.Mode == GameMode.Playing)
         {
             var elapsedSeconds = gameTime.ElapsedGameTime.TotalSeconds;
             if (_movement.Update(elapsedSeconds) && _pendingArrivalHotspot is not null)
@@ -168,6 +161,7 @@ public class LlmQuestGame : Game
                     if (_quest.Matches(selectedItem.Id, hovered.Id))
                     {
                         _state.CompleteQuest();
+                        _flow.CompleteQuest();
                         ShowVictory();
                     }
                 }
@@ -203,9 +197,21 @@ public class LlmQuestGame : Game
             _previousMouseState = mouse;
         }
 
-        if (Keyboard.GetState().IsKeyDown(Keys.Escape))
+        var keyboardState = Keyboard.GetState();
+        var escapePressed = keyboardState.IsKeyDown(Keys.Escape)
+            && !_previousKeyboardState.IsKeyDown(Keys.Escape);
+        _previousKeyboardState = keyboardState;
+
+        if (escapePressed)
         {
-            Exit();
+            if (_flow.Mode == GameMode.Title)
+            {
+                Exit();
+            }
+            else
+            {
+                ReturnToTitle();
+            }
         }
 
         base.Update(gameTime);
@@ -224,7 +230,7 @@ public class LlmQuestGame : Game
             _spriteBatch.Draw(_background, destination, Color.White);
         }
 
-        if (_hoveredHotspot is not null && destination.Width > 0 && destination.Height > 0)
+        if (_hoveredHotspot is not null && destination.Width > 0 && destination.Height > 0 && _flow.Mode == GameMode.Playing)
         {
             var hotspotRect = new Rectangle(_hoveredHotspot.X, _hoveredHotspot.Y, _hoveredHotspot.Width, _hoveredHotspot.Height);
             var mapped = ViewportFit.MapContentRectToViewport(destination, _background.Width, _background.Height, hotspotRect);
@@ -237,7 +243,7 @@ public class LlmQuestGame : Game
             _spriteBatch.Draw(_pixel, new Rectangle(mapped.Right - thickness, mapped.Top, thickness, mapped.Height), Color.Gold);
         }
 
-        if (destination.Width > 0 && destination.Height > 0)
+        if (destination.Width > 0 && destination.Height > 0 && _flow.Mode == GameMode.Playing)
         {
             var heroContentRect = new Rectangle(
                 (int)MathF.Round(_movement.Position.X - _hero.Width / 2f),
@@ -310,16 +316,18 @@ public class LlmQuestGame : Game
         }
     }
 
-    private void ShowVictory()
+    private void ShowTitle()
     {
-        _hoveredHotspot = null;
-        _pendingArrivalHotspot = null;
-        _hud.SetHoverName(null);
-        _desktop.Root = new VictoryScreen(_quest, RestartGame, Exit);
+        _desktop.Root = new TitleScreen(StartNewGame, Exit);
     }
 
-    private void RestartGame()
+    private void StartNewGame()
     {
+        if (!_flow.StartNewGame())
+        {
+            return;
+        }
+
         _state.Reset();
         _state.Say(_location.Name);
         _movement = new PlayerMovement(HeroStartPosition);
@@ -329,6 +337,27 @@ public class LlmQuestGame : Game
         _previousMouseState = default;
         _hud.SetHoverName(null);
         _desktop.Root = _hud;
+    }
+
+    private void ReturnToTitle()
+    {
+        if (!_flow.ReturnToTitle())
+        {
+            return;
+        }
+
+        _hoveredHotspot = null;
+        _pendingArrivalHotspot = null;
+        _hud.SetHoverName(null);
+        _desktop.Root = new TitleScreen(StartNewGame, Exit);
+    }
+
+    private void ShowVictory()
+    {
+        _hoveredHotspot = null;
+        _pendingArrivalHotspot = null;
+        _hud.SetHoverName(null);
+        _desktop.Root = new VictoryScreen(_quest, StartNewGame, Exit);
     }
 
     private void OnClientSizeChanged(object? sender, EventArgs e)
