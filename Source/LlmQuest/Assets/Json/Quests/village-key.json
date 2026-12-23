@@ -2,5 +2,21 @@
   "id": "village-key",
   "name": "The Cottage Key",
   "description": "Find the key to the cottage and open its door.",
-  "victoryText": "The cottage door swings open. Warm firelight spills out to welcome you home. You have completed your first quest!"
+  "victoryText": "The cottage door swings open. Warm firelight spills out to welcome you home. You have completed your first quest!",
+  "objectives": [
+    {
+      "id": "find-brass-key",
+      "text": "Find the brass key.",
+      "conditions": [
+        { "type": "hasItem", "itemId": "brass-key" }
+      ]
+    },
+    {
+      "id": "unlock-cottage",
+      "text": "Unlock the cottage door.",
+      "conditions": [
+        { "type": "flag", "flagId": "cottage-unlocked", "value": true }
+      ]
+    }
+  ]
 }

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using LlmQuest.Model;
 
 namespace LlmQuest.Data;
@@ -10,6 +11,7 @@ public static class QuestLoader
 		PropertyNameCaseInsensitive = true,
 		ReadCommentHandling = JsonCommentHandling.Skip,
 		AllowTrailingCommas = true,
+		Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
 	};
 
 	public static Quest Parse(string json)
@@ -101,6 +103,59 @@ public static class QuestLoader
 		if (missingFields.Count > 0)
 		{
 			throw new InvalidDataException($"Quest is missing required field(s): {string.Join(", ", missingFields)}.");
+		}
+
+		if (quest.Objectives is null)
+		{
+			throw new InvalidDataException($"Quest '{quest.Id}' has invalid 'objectives' (expected an array).");
+		}
+
+		var objectiveIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		for (var index = 0; index < quest.Objectives.Count; index++)
+		{
+			var objective = quest.Objectives[index];
+			if (objective is null)
+			{
+				throw new InvalidDataException($"Quest '{quest.Id}' contains a null objective at index {index}.");
+			}
+
+			var objectiveMissingFields = new List<string>();
+			if (string.IsNullOrWhiteSpace(objective.Id))
+			{
+				objectiveMissingFields.Add("id");
+			}
+
+			if (string.IsNullOrWhiteSpace(objective.Text))
+			{
+				objectiveMissingFields.Add("text");
+			}
+
+			if (objectiveMissingFields.Count > 0)
+			{
+				throw new InvalidDataException(
+					$"Quest '{quest.Id}' objective {index} is missing required field(s): {string.Join(", ", objectiveMissingFields)}.");
+			}
+
+			if (!objectiveIds.Add(objective.Id))
+			{
+				throw new InvalidDataException($"Quest '{quest.Id}' has duplicate objective id '{objective.Id}'.");
+			}
+
+			if (objective.Conditions is null || objective.Conditions.Count == 0)
+			{
+				throw new InvalidDataException(
+					$"Quest '{quest.Id}' objective '{objective.Id}' must have at least one condition.");
+			}
+
+			foreach (var condition in objective.Conditions)
+			{
+				RuleValidator.ValidateCondition(condition, $"Quest '{quest.Id}' objective '{objective.Id}'");
+				if (condition is null || condition.Type is not (ConditionKind.HasItem or ConditionKind.Flag))
+				{
+					throw new InvalidDataException(
+						$"Quest '{quest.Id}' objective '{objective.Id}' only supports 'hasItem' and 'flag' conditions.");
+				}
+			}
 		}
 	}
 }

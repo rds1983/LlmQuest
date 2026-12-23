@@ -9,4 +9,6 @@ public sealed class Quest
 	public string Description { get; init; } = string.Empty;
 
 	public string VictoryText { get; init; } = string.Empty;
+
+	public List<QuestObjective> Objectives { get; init; } = new();
 }

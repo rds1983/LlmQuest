@@ -161,6 +161,33 @@ public class SchemaValidationTests
 	}
 
 	[Fact]
+	public void QuestSchema_AcceptsObjectivesAndRejectsInvalidValues()
+	{
+		var schemas = BuildSchemas();
+
+		AssertValid(
+			schemas.Quest,
+			"""
+			{"id":"q","name":"Q","victoryText":"Done.","objectives":[
+			  {"id":"a","text":"Find key","conditions":[{"type":"hasItem","itemId":"brass-key"}]}
+			]}
+			""",
+			"quest with objectives");
+		AssertInvalid(
+			schemas.Quest,
+			"""{"id":"q","name":"Q","victoryText":"Done.","objectives":[{"id":"a","text":"Find key","conditions":[]}]}""");
+		AssertInvalid(
+			schemas.Quest,
+			"""{"id":"q","name":"Q","victoryText":"Done.","objectives":[{"id":"a","text":"Find key"}]}""");
+		AssertInvalid(
+			schemas.Quest,
+			"""{"id":"q","name":"Q","victoryText":"Done.","objectives":[{"id":"a","text":"Find key","conditions":[{"type":"dance"}]}]}""");
+		AssertInvalid(
+			schemas.Quest,
+			"""{"id":"q","name":"Q","victoryText":"Done.","objectives":[{"id":"a","text":"Find key","conditions":[{"type":"flag","flagId":"f"}],"extra":1}]}""");
+	}
+
+	[Fact]
 	public void DialogueSchema_AcceptsValidDialogueAndRejectsInvalid()
 	{
 		var schemas = BuildSchemas();

@@ -20,7 +20,11 @@ public partial class GameHud
 	private readonly Dictionary<Verb, Label> _verbLabels;
 	private readonly List<Button> _inventorySlots;
 
-	public GameHud(AdventureState state, IReadOnlyDictionary<string, Texture2D> itemIcons, Action? onSave = null)
+	public GameHud(
+		AdventureState state,
+		IReadOnlyDictionary<string, Texture2D> itemIcons,
+		Action? onSave = null,
+		Action? onJournal = null)
 	{
 		ArgumentNullException.ThrowIfNull(state);
 		ArgumentNullException.ThrowIfNull(itemIcons);
@@ -28,6 +32,7 @@ public partial class GameHud
 		_itemIcons = itemIcons;
 		BuildUI();
 		_buttonSave.Click += (_, _) => onSave?.Invoke();
+		_buttonJournal.Click += (_, _) => onJournal?.Invoke();
 
 		_verbLabels = new Dictionary<Verb, Label>
 		{

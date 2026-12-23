@@ -28,15 +28,15 @@ dotnet run --project Source/LlmQuest -- --audio-log audio.log
 ## Screenshots
 
 ![Title screen](Documentation/images/title.png)
-![Hearth Spirit dialogue](Documentation/images/dialogue.png)
+![Journal / quest log](Documentation/images/journal.png)
 
 ## Code Metrics
 
 | Project | Size | LOC |
 | --- | ---: | ---: |
-| LlmQuest | 158,374 B | 5,049 |
-| LlmQuest.Tests | 136,590 B | 3,969 |
-| **Total** | **294,964 B** | **9,018** |
+| LlmQuest | 168,932 B | 5,376 |
+| LlmQuest.Tests | 146,626 B | 4,244 |
+| **Total** | **315,558 B** | **9,620** |
 
 Counts source/data files in project directories (`.cs`, `.csproj`, `.xmmp`, `.xmms`, `.json`; excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
 

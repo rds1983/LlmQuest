@@ -1,4 +1,5 @@
 using LlmQuest.Data;
+using LlmQuest.Model;
 
 namespace LlmQuest.Tests.Data;
 
@@ -122,6 +123,104 @@ public class QuestLoaderTests : IDisposable
 		var ex = Assert.Throws<InvalidDataException>(() => QuestLoader.LoadDirectory(_tempDirectory));
 
 		Assert.Contains("duplicate", ex.Message, StringComparison.OrdinalIgnoreCase);
+	}
+
+	[Fact]
+	public void Parse_WithoutObjectives_LeavesObjectivesEmpty()
+	{
+		var quest = QuestLoader.Parse("""{"id":"q","name":"Quest","victoryText":"Done."}""");
+
+		Assert.Empty(quest.Objectives);
+	}
+
+	[Fact]
+	public void Parse_Objectives_ReadsObjectiveTextAndConditions()
+	{
+		var quest = QuestLoader.Parse(
+			"""
+			{"id":"q","name":"Quest","victoryText":"Done.","objectives":[
+			  {"id":"find-key","text":"Find the key.","conditions":[{"type":"hasItem","itemId":"brass-key"}]},
+			  {"id":"unlock","text":"Unlock the door.","conditions":[{"type":"flag","flagId":"unlocked","value":true}]}
+			]}
+			""");
+
+		Assert.Equal(2, quest.Objectives.Count);
+		var findKey = quest.Objectives[0];
+		Assert.Equal("find-key", findKey.Id);
+		Assert.Equal("Find the key.", findKey.Text);
+		var itemCondition = Assert.Single(findKey.Conditions);
+		Assert.Equal(ConditionKind.HasItem, itemCondition.Type);
+		Assert.Equal("brass-key", itemCondition.ItemId);
+
+		var unlock = quest.Objectives[1];
+		Assert.Equal("unlock", unlock.Id);
+		Assert.Equal("Unlock the door.", unlock.Text);
+		var flagCondition = Assert.Single(unlock.Conditions);
+		Assert.Equal(ConditionKind.Flag, flagCondition.Type);
+		Assert.Equal("unlocked", flagCondition.FlagId);
+		Assert.True(flagCondition.Value);
+	}
+
+	[Fact]
+	public void Parse_NullObjectives_ThrowsInvalidDataException()
+	{
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			QuestLoader.Parse("""{"id":"q","name":"Quest","victoryText":"v","objectives":null}"""));
+
+		Assert.Contains("objectives", ex.Message);
+	}
+
+	[Fact]
+	public void Parse_DuplicateObjectiveIds_ThrowsInvalidDataException()
+	{
+		var ex = Assert.Throws<InvalidDataException>(() => QuestLoader.Parse(
+			"""
+			{"id":"q","name":"Quest","victoryText":"v","objectives":[
+			  {"id":"same","text":"One.","conditions":[{"type":"flag","flagId":"a"}]},
+			  {"id":"SAME","text":"Two.","conditions":[{"type":"flag","flagId":"b"}]}
+			]}
+			"""));
+
+		Assert.Contains("duplicate", ex.Message, StringComparison.OrdinalIgnoreCase);
+	}
+
+	[Theory]
+	[InlineData("""{"text":"Text.","conditions":[{"type":"flag","flagId":"a"}]}""", "id")]
+	[InlineData("""{"id":"o","conditions":[{"type":"flag","flagId":"a"}]}""", "text")]
+	[InlineData("""{"id":"o","text":"Text.","conditions":[]}""", "condition")]
+	public void Parse_ObjectiveMissingRequiredField_ThrowsInvalidDataException(string objectiveJson, string expected)
+	{
+		var json = $$"""{"id":"q","name":"Quest","victoryText":"v","objectives":[{{objectiveJson}}]}""";
+
+		var ex = Assert.Throws<InvalidDataException>(() => QuestLoader.Parse(json));
+
+		Assert.Contains(expected, ex.Message, StringComparison.OrdinalIgnoreCase);
+	}
+
+	[Fact]
+	public void Parse_ObjectiveUnsupportedCondition_ThrowsInvalidDataException()
+	{
+		var json = """
+			{"id":"q","name":"Quest","victoryText":"v","objectives":[
+			  {"id":"o","text":"Look.","conditions":[{"type":"verb","verb":"look"}]}
+			]}
+			""";
+
+		var ex = Assert.Throws<InvalidDataException>(() => QuestLoader.Parse(json));
+
+		Assert.Contains("hasItem", ex.Message);
+	}
+
+	[Fact]
+	public void Parse_ObjectiveConditionMissingRequiredField_ThrowsInvalidDataException()
+	{
+		var json = """
+			{"id":"q","name":"Quest","victoryText":"v","objectives":[
+			  {"id":"o","text":"Key.","conditions":[{"type":"hasItem"}]}
+			]}
+			""";
+
+		Assert.Throws<InvalidDataException>(() => QuestLoader.Parse(json));
 	}
 
 	[Fact]

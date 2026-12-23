@@ -19,8 +19,38 @@
     "victoryText": {
       "type": "string",
       "minLength": 1
+    },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/objective"
+      }
     }
   },
   "required": ["id", "name", "victoryText"],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "objective": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "rule.schema.json#/$defs/condition"
+          }
+        }
+      },
+      "required": ["id", "text", "conditions"],
+      "additionalProperties": false
+    }
+  }
 }

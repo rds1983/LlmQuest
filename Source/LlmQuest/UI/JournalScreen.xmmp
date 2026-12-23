@@ -1,0 +1,13 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="JournalScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#1E2235">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="1040" Spacing="12" Padding="24" Background="#1E2235">
+      <Label Text="Journal" HorizontalAlignment="Center" TextColor="Gold" />
+      <VerticalStackPanel Id="_panelEntries" Spacing="8" />
+      <Label Id="_labelEmpty" Text="No quests yet." HorizontalAlignment="Center" />
+      <Button Id="_buttonBack" HorizontalAlignment="Center">
+        <Label Text="Back" />
+      </Button>
+    </VerticalStackPanel>
+  </Panel>
+</Project>

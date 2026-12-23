@@ -452,6 +452,59 @@ public class GameDataValidatorTests
 			new[] { dialogue });
 	}
 
+	[Fact]
+	public void Validate_QuestObjectiveUnknownItem_ThrowsInvalidDataException()
+	{
+		var quest = new Quest
+		{
+			Id = "village-key",
+			Name = "The Cottage Key",
+			VictoryText = "Done.",
+			Objectives = new List<QuestObjective>
+			{
+				new()
+				{
+					Id = "find-key",
+					Text = "Find the key.",
+					Conditions = new List<RuleCondition> { HasItemCondition("missing-item") },
+				},
+			},
+		};
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			GameDataValidator.Validate(
+				new[] { MakeLocation("village") },
+				new[] { MakeItem() },
+				new[] { quest }));
+
+		Assert.Contains("missing-item", ex.Message);
+	}
+
+	[Fact]
+	public void Validate_QuestObjectiveKnownItem_DoesNotThrow()
+	{
+		var quest = new Quest
+		{
+			Id = "village-key",
+			Name = "The Cottage Key",
+			VictoryText = "Done.",
+			Objectives = new List<QuestObjective>
+			{
+				new()
+				{
+					Id = "find-key",
+					Text = "Find the key.",
+					Conditions = new List<RuleCondition> { HasItemCondition("brass-key") },
+				},
+			},
+		};
+
+		GameDataValidator.Validate(
+			new[] { MakeLocation("village") },
+			new[] { MakeItem() },
+			new[] { quest });
+	}
+
 	private static AudioCatalog MakeAudioCatalog()
 	{
 		return new AudioCatalog(new[] { "Music/village-square.wav" }, new[] { "pickup" });

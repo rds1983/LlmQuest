@@ -37,6 +37,7 @@ public class LlmQuestGame : Game
 	private ConfirmScreen? _confirmScreen;
 	private Action? _confirmCancelAction;
 	private SettingsScreen? _settingsScreen;
+	private JournalScreen? _journalScreen;
 	private SettingsStore _settingsStore = null!;
 	private GameSettings _settings = null!;
 	private SaveStore _saveStore = null!;
@@ -171,7 +172,7 @@ public class LlmQuestGame : Game
 
 		_spriteBatch = new SpriteBatch(GraphicsDevice);
 		_desktop = new Desktop();
-		_hud = new GameHud(_state, _itemIcons, ShowSaveNameScreen);
+		_hud = new GameHud(_state, _itemIcons, ShowSaveNameScreen, ShowJournalScreen);
 		ShowTitle();
 	}
 
@@ -240,6 +241,8 @@ public class LlmQuestGame : Game
 		var keyboardState = Keyboard.GetState();
 		var escapePressed = keyboardState.IsKeyDown(Keys.Escape)
 			&& !_previousKeyboardState.IsKeyDown(Keys.Escape);
+		var journalPressed = keyboardState.IsKeyDown(Keys.J)
+			&& !_previousKeyboardState.IsKeyDown(Keys.J);
 		_previousKeyboardState = keyboardState;
 
 		if (escapePressed)
@@ -247,6 +250,10 @@ public class LlmQuestGame : Game
 			if (_dialogueScreen is not null)
 			{
 				CloseDialogue();
+			}
+			else if (_journalScreen is not null)
+			{
+				CloseJournalScreen();
 			}
 			else if (_confirmScreen is not null)
 			{
@@ -272,6 +279,11 @@ public class LlmQuestGame : Game
 			{
 				ReturnToTitle();
 			}
+		}
+
+		if (journalPressed && _flow.Mode == GameMode.Playing && !IsModalOpen)
+		{
+			ShowJournalScreen();
 		}
 
 		base.Update(gameTime);
@@ -426,7 +438,8 @@ public class LlmQuestGame : Game
 		|| _saveNameScreen is not null
 		|| _saveSelectScreen is not null
 		|| _confirmScreen is not null
-		|| _settingsScreen is not null;
+		|| _settingsScreen is not null
+		|| _journalScreen is not null;
 
 	private void ShowTitle()
 	{
@@ -516,6 +529,31 @@ public class LlmQuestGame : Game
 		{
 			ShowLoadScreen();
 		}
+	}
+
+	private void ShowJournalScreen()
+	{
+		if (_flow.Mode != GameMode.Playing || IsModalOpen)
+		{
+			return;
+		}
+
+		var entries = QuestLog.Build(
+			_quests.Values.OrderBy(quest => quest.Name, StringComparer.OrdinalIgnoreCase),
+			_state);
+		_journalScreen = new JournalScreen(entries, CloseJournalScreen);
+		_desktop.Root = _journalScreen;
+	}
+
+	private void CloseJournalScreen()
+	{
+		if (_journalScreen is null)
+		{
+			return;
+		}
+
+		_journalScreen = null;
+		_desktop.Root = _hud;
 	}
 
 	private void ShowSaveNameScreen()
@@ -661,6 +699,7 @@ public class LlmQuestGame : Game
 		_confirmScreen = null;
 		_confirmCancelAction = null;
 		_settingsScreen = null;
+		_journalScreen = null;
 	}
 
 	private string ResolveLocationName(string locationId)

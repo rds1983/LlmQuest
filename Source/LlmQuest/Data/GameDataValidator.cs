@@ -21,6 +21,22 @@ public static class GameDataValidator
 		var locationIds = new HashSet<string>(locations.Select(location => location.Id), StringComparer.OrdinalIgnoreCase);
 		var dialogueIds = new HashSet<string>(dialogues.Select(dialogue => dialogue.Id), StringComparer.OrdinalIgnoreCase);
 
+		foreach (var quest in quests)
+		{
+			foreach (var objective in quest.Objectives)
+			{
+				foreach (var condition in objective.Conditions)
+				{
+					if ((condition.Type is ConditionKind.SelectedItem or ConditionKind.HasItem)
+						&& !itemIds.Contains(condition.ItemId ?? string.Empty))
+					{
+						throw new InvalidDataException(
+							$"Quest '{quest.Id}' objective '{objective.Id}' condition references unknown item '{condition.ItemId}'.");
+					}
+				}
+			}
+		}
+
 		foreach (var location in locations)
 		{
 			if (audio is not null && !string.IsNullOrWhiteSpace(location.Music) && !audio.HasMusic(location.Music))

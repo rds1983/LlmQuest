@@ -32,6 +32,9 @@
           <Button Id="_buttonSave">
             <Label Text="Save" />
           </Button>
+          <Button Id="_buttonJournal">
+            <Label Text="Journal" />
+          </Button>
         </HorizontalStackPanel>
         <Panel Id="_narrationBox" HorizontalAlignment="Stretch" Background="#111420" Padding="12, 10" Height="88">
           <Label Id="_labelNarration" HorizontalAlignment="Stretch" VerticalAlignment="Top" Wrap="true" />
