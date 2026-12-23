@@ -20,6 +20,8 @@ All schemas are strict (`additionalProperties: false`), require non-empty string
 - `Assets/Json/Items/` — one item per file: `id`, `name`, optional `description`, optional `icon` (path relative to `Assets/Binary`).
 - `Assets/Json/Quests/` — one quest per file: `id`, `name`, `victoryText`, optional `description`. Quest completion happens through a `completeQuest` rule effect.
 
+Runtime user state lives outside `Assets/Json`: save files go under `<app>/Saves/` and settings in `<app>/settings.json` (see [Architecture.md](Architecture.md) sections "Save Games" and "Settings").
+
 See [Architecture.md](Architecture.md) for the full model/runtime description.
 
 ## Loading and Validation

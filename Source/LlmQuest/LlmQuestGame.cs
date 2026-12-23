@@ -32,6 +32,9 @@ public class LlmQuestGame : Game
 	private SaveSelectScreen? _saveSelectScreen;
 	private ConfirmScreen? _confirmScreen;
 	private Action? _confirmCancelAction;
+	private SettingsScreen? _settingsScreen;
+	private SettingsStore _settingsStore = null!;
+	private GameSettings _settings = null!;
 	private SaveStore _saveStore = null!;
 	private AdventureState _state = null!;
 	private LocationCatalog _catalog = null!;
@@ -55,10 +58,19 @@ public class LlmQuestGame : Game
 
 	public LlmQuestGame()
 	{
+		_settingsStore = new SettingsStore(Path.Combine(AppContext.BaseDirectory, "settings.json"));
+		_settings = _settingsStore.Load();
+
+		var displayMode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+		var initialWidth = _settings.Fullscreen ? displayMode.Width : WindowWidth;
+		var initialHeight = _settings.Fullscreen ? displayMode.Height : WindowHeight;
+
 		_graphics = new GraphicsDeviceManager(this)
 		{
-			PreferredBackBufferWidth = WindowWidth,
-			PreferredBackBufferHeight = WindowHeight,
+			PreferredBackBufferWidth = initialWidth,
+			PreferredBackBufferHeight = initialHeight,
+			HardwareModeSwitch = false,
+			IsFullScreen = _settings.Fullscreen,
 		};
 
 		Window.Title = GameInfo.Title;
@@ -237,6 +249,10 @@ public class LlmQuestGame : Game
 			{
 				ShowTitle();
 			}
+			else if (_settingsScreen is not null)
+			{
+				ShowTitle();
+			}
 			else if (_flow.Mode == GameMode.Title)
 			{
 				Exit();
@@ -385,7 +401,8 @@ public class LlmQuestGame : Game
 		_dialogueScreen is not null
 		|| _saveNameScreen is not null
 		|| _saveSelectScreen is not null
-		|| _confirmScreen is not null;
+		|| _confirmScreen is not null
+		|| _settingsScreen is not null;
 
 	private void ShowTitle()
 	{
@@ -396,6 +413,7 @@ public class LlmQuestGame : Game
 			ContinueLatestSave,
 			StartNewGame,
 			ShowLoadScreen,
+			ShowSettingsScreen,
 			Exit);
 	}
 
@@ -415,6 +433,46 @@ public class LlmQuestGame : Game
 			LoadSave,
 			ShowTitle);
 		_desktop.Root = _saveSelectScreen;
+	}
+
+	private void ShowSettingsScreen()
+	{
+		if (_flow.Mode != GameMode.Title)
+		{
+			return;
+		}
+
+		_confirmScreen = null;
+		_confirmCancelAction = null;
+		_saveNameScreen = null;
+		_saveSelectScreen = null;
+		_settingsScreen = new SettingsScreen(_settings, ApplySettings, ShowTitle);
+		_desktop.Root = _settingsScreen;
+	}
+
+	private void ApplySettings(GameSettings settings)
+	{
+		_settings = settings;
+		ApplyDisplayMode(settings.Fullscreen);
+		_settingsStore.Save(settings);
+	}
+
+	private void ApplyDisplayMode(bool fullscreen)
+	{
+		var displayMode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+		var targetWidth = fullscreen ? displayMode.Width : WindowWidth;
+		var targetHeight = fullscreen ? displayMode.Height : WindowHeight;
+		if (_graphics.IsFullScreen == fullscreen
+			&& _graphics.PreferredBackBufferWidth == targetWidth
+			&& _graphics.PreferredBackBufferHeight == targetHeight)
+		{
+			return;
+		}
+
+		_graphics.PreferredBackBufferWidth = targetWidth;
+		_graphics.PreferredBackBufferHeight = targetHeight;
+		_graphics.IsFullScreen = fullscreen;
+		_graphics.ApplyChanges();
 	}
 
 	private void ContinueLatestSave()
@@ -575,6 +633,7 @@ public class LlmQuestGame : Game
 		_saveSelectScreen = null;
 		_confirmScreen = null;
 		_confirmCancelAction = null;
+		_settingsScreen = null;
 	}
 
 	private string ResolveLocationName(string locationId)

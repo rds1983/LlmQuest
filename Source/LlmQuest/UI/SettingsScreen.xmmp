@@ -1,0 +1,37 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="SettingsScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#1E2235">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="760" Spacing="16" Padding="24" Background="#1E2235">
+      <Label Text="Options" HorizontalAlignment="Center" TextColor="Gold" />
+      <HorizontalStackPanel HorizontalAlignment="Center" Spacing="16">
+        <Label Text="Display" VerticalAlignment="Center" Width="220" />
+        <Button Id="_buttonToggleFullscreen">
+          <Label Text="Windowed" />
+        </Button>
+      </HorizontalStackPanel>
+      <HorizontalStackPanel HorizontalAlignment="Center" Spacing="16">
+        <Label Text="Music Volume" VerticalAlignment="Center" Width="220" />
+        <Button Id="_buttonMusicDown">
+          <Label Text="-" />
+        </Button>
+        <Label Id="_labelMusicVolume" Text="70%" VerticalAlignment="Center" Width="80" HorizontalAlignment="Center" />
+        <Button Id="_buttonMusicUp">
+          <Label Text="+" />
+        </Button>
+      </HorizontalStackPanel>
+      <HorizontalStackPanel HorizontalAlignment="Center" Spacing="16">
+        <Label Text="Sound Effects" VerticalAlignment="Center" Width="220" />
+        <Button Id="_buttonSfxDown">
+          <Label Text="-" />
+        </Button>
+        <Label Id="_labelSfxVolume" Text="80%" VerticalAlignment="Center" Width="80" HorizontalAlignment="Center" />
+        <Button Id="_buttonSfxUp">
+          <Label Text="+" />
+        </Button>
+      </HorizontalStackPanel>
+      <Button Id="_buttonBack" HorizontalAlignment="Center">
+        <Label Text="Back" />
+      </Button>
+    </VerticalStackPanel>
+  </Panel>
+</Project>
