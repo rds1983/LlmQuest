@@ -27,10 +27,11 @@
       "width": 300,
       "height": 280,
       "defaultResponse": "Nothing happens.",
+      "itemId": "brass-key",
       "responses": {
         "walk": "You walk over to the old well.",
         "look": "The old stone well. Dark water glints far below, and a rope hangs from the crossbeam.",
-        "take": "The bucket is tied fast to the rope.",
+        "take": "You reach into the bucket and fish out a small brass key.",
         "use": "You lower the bucket. It comes back up brimming with cold, clear water.",
         "talk": "Your voice echoes down into the well. Nobody answers."
       }
@@ -75,6 +76,9 @@
         "walk": "You walk to the cottage door. It is latched from the inside.",
         "look": "A cozy timber-framed cottage. Warm light glows in its windows.",
         "talk": "You knock politely. No one answers."
+      },
+      "itemResponses": {
+        "brass-key": "The brass key turns in the cottage lock with a soft click. The door swings open!"
       }
     }
   ]

@@ -20,6 +20,11 @@ public class HotspotTests
                 [Verb.Look] = "A deep stone well.",
                 [Verb.Use] = "You draw cold water.",
             },
+            ItemId = "brass-key",
+            ItemResponses = new Dictionary<string, string>
+            {
+                ["brass-key"] = "The key fits the lock.",
+            },
         };
     }
 
@@ -51,5 +56,23 @@ public class HotspotTests
 
         Assert.Equal("Nothing happens.", hotspot.GetResponse(Verb.Walk));
         Assert.Equal("Nothing happens.", hotspot.GetResponse(Verb.Talk));
+    }
+
+    [Fact]
+    public void GetItemResponse_ConfiguredItem_ReturnsSpecificResponse()
+    {
+        var hotspot = CreateHotspot();
+        var item = new Item { Id = "brass-key", Name = "Brass Key" };
+
+        Assert.Equal("The key fits the lock.", hotspot.GetItemResponse(item));
+    }
+
+    [Fact]
+    public void GetItemResponse_UnconfiguredItem_ReturnsFallbackNarration()
+    {
+        var hotspot = CreateHotspot();
+        var item = new Item { Id = "rope", Name = "Rope" };
+
+        Assert.Equal("The Rope doesn't work on the Old Well.", hotspot.GetItemResponse(item));
     }
 }

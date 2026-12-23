@@ -2,7 +2,14 @@ namespace LlmQuest.Model;
 
 public sealed class AdventureState
 {
+    private readonly List<Item> _inventory = new();
+    private readonly HashSet<string> _takenHotspots = new(StringComparer.OrdinalIgnoreCase);
+
     public Verb? SelectedVerb { get; private set; }
+
+    public Item? SelectedItem { get; private set; }
+
+    public IReadOnlyList<Item> Inventory => _inventory;
 
     public string NarrationText { get; private set; } = string.Empty;
 
@@ -10,13 +17,54 @@ public sealed class AdventureState
 
     public void SelectVerb(Verb verb)
     {
-        if (SelectedVerb == verb)
+        if (SelectedVerb == verb && SelectedItem is null)
         {
             return;
         }
 
         SelectedVerb = verb;
+        SelectedItem = null;
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SelectItem(Item item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        var isSameItem = SelectedItem is not null
+            && string.Equals(SelectedItem.Id, item.Id, StringComparison.OrdinalIgnoreCase);
+        SelectedItem = isSameItem ? null : item;
+        if (!isSameItem)
+        {
+            SelectedVerb = null;
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public bool IsHotspotTaken(string hotspotId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(hotspotId);
+        return _takenHotspots.Contains(hotspotId);
+    }
+
+    public bool TryTakeItem(string hotspotId, Item item)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(hotspotId);
+        ArgumentNullException.ThrowIfNull(item);
+
+        if (!_takenHotspots.Add(hotspotId))
+        {
+            return false;
+        }
+
+        if (!_inventory.Any(existing => string.Equals(existing.Id, item.Id, StringComparison.OrdinalIgnoreCase)))
+        {
+            _inventory.Add(item);
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
     }
 
     public void Say(string text)

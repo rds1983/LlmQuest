@@ -27,6 +27,8 @@ public class LlmQuestGame : Game
     private GameHud _hud = null!;
     private AdventureState _state = null!;
     private Location _location = null!;
+    private Dictionary<string, Item> _items = null!;
+    private Dictionary<string, Texture2D> _itemIcons = null!;
     private Texture2D _background = null!;
     private Texture2D _hero = null!;
     private Texture2D _pixel = null!;
@@ -69,6 +71,28 @@ public class LlmQuestGame : Game
             throw new InvalidOperationException($"No locations found in '{locationsDirectory}'.");
         }
 
+        var itemsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Items");
+        var items = ItemLoader.LoadDirectory(itemsDirectory);
+        _items = new Dictionary<string, Item>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in items)
+        {
+            _items[item.Id] = item;
+        }
+
+        foreach (var loadedLocation in locations)
+        {
+            ValidateItemReferences(loadedLocation);
+        }
+
+        _itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in _items.Values)
+        {
+            if (!string.IsNullOrWhiteSpace(item.Icon))
+            {
+                _itemIcons[item.Id] = _assets.LoadTexture2D(GraphicsDevice, item.Icon);
+            }
+        }
+
         _location = locations[0];
         _background = _assets.LoadTexture2D(GraphicsDevice, _location.Background);
         _hero = _assets.LoadTexture2D(GraphicsDevice, HeroTexturePath);
@@ -81,7 +105,7 @@ public class LlmQuestGame : Game
 
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _desktop = new Desktop();
-        _hud = new GameHud(_state);
+        _hud = new GameHud(_state, _itemIcons);
         _desktop.Root = _hud;
     }
 
@@ -114,20 +138,38 @@ public class LlmQuestGame : Game
 
         var leftPressed = mouse.LeftButton == ButtonState.Pressed
             && _previousMouseState.LeftButton == ButtonState.Released;
-        if (leftPressed && hovered is not null && _state.SelectedVerb is Verb verb)
+        if (leftPressed && hovered is not null)
         {
-            if (verb == Verb.Walk)
+            if (_state.SelectedItem is Item selectedItem)
             {
-                var target = new Vector2(
-                    hovered.X + hovered.Width / 2f,
-                    Math.Min(hovered.Y + hovered.Height, WalkAreaBottom));
-                _flipHero = target.X < _movement.Position.X;
-                _movement.MoveTo(target);
-                _pendingArrivalHotspot = hovered;
+                _state.Say(hovered.GetItemResponse(selectedItem));
             }
-            else
+            else if (_state.SelectedVerb is Verb verb)
             {
-                _state.Say(hovered.GetResponse(verb));
+                if (verb == Verb.Walk)
+                {
+                    var target = new Vector2(
+                        hovered.X + hovered.Width / 2f,
+                        Math.Min(hovered.Y + hovered.Height, WalkAreaBottom));
+                    _flipHero = target.X < _movement.Position.X;
+                    _movement.MoveTo(target);
+                    _pendingArrivalHotspot = hovered;
+                }
+                else if (verb == Verb.Take && hovered.ItemId is not null)
+                {
+                    if (_items.TryGetValue(hovered.ItemId, out var item) && _state.TryTakeItem(hovered.Id, item))
+                    {
+                        _state.Say(hovered.GetResponse(Verb.Take));
+                    }
+                    else
+                    {
+                        _state.Say("There is nothing more to take here.");
+                    }
+                }
+                else
+                {
+                    _state.Say(hovered.GetResponse(verb));
+                }
             }
         }
 
@@ -198,8 +240,31 @@ public class LlmQuestGame : Game
         _pixel.Dispose();
         _hero.Dispose();
         _background.Dispose();
+        foreach (var icon in _itemIcons.Values)
+        {
+            icon.Dispose();
+        }
         _assets.Unload();
         base.UnloadContent();
+    }
+
+    private void ValidateItemReferences(Location location)
+    {
+        foreach (var hotspot in location.Hotspots)
+        {
+            if (hotspot.ItemId is not null && !_items.ContainsKey(hotspot.ItemId))
+            {
+                throw new InvalidDataException($"Hotspot '{hotspot.Id}' references unknown item '{hotspot.ItemId}'.");
+            }
+
+            foreach (var itemId in hotspot.ItemResponses.Keys)
+            {
+                if (!_items.ContainsKey(itemId))
+                {
+                    throw new InvalidDataException($"Hotspot '{hotspot.Id}' has an item response for unknown item '{itemId}'.");
+                }
+            }
+        }
     }
 
     private void OnClientSizeChanged(object? sender, EventArgs e)

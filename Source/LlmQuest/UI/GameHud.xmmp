@@ -21,12 +21,12 @@
           </Button>
           <Label Text="Inventory" VerticalAlignment="Center" Padding="16, 0, 0, 0" />
           <HorizontalStackPanel Id="_panelInventory" Spacing="4" VerticalAlignment="Center">
-            <Panel Background="#2B3148" Width="44" Height="44" />
-            <Panel Background="#2B3148" Width="44" Height="44" />
-            <Panel Background="#2B3148" Width="44" Height="44" />
-            <Panel Background="#2B3148" Width="44" Height="44" />
-            <Panel Background="#2B3148" Width="44" Height="44" />
-            <Panel Background="#2B3148" Width="44" Height="44" />
+            <Button Width="48" Height="48" Padding="2" />
+            <Button Width="48" Height="48" Padding="2" />
+            <Button Width="48" Height="48" Padding="2" />
+            <Button Width="48" Height="48" Padding="2" />
+            <Button Width="48" Height="48" Padding="2" />
+            <Button Width="48" Height="48" Padding="2" />
           </HorizontalStackPanel>
           <Label Id="_labelHover" VerticalAlignment="Center" TextColor="Gold" Padding="16, 0, 0, 0" />
         </HorizontalStackPanel>

@@ -268,4 +268,82 @@ public class LocationLoaderTests : IDisposable
         Assert.Throws<DirectoryNotFoundException>(() =>
             LocationLoader.LoadDirectory(Path.Combine(_tempDirectory, "missing")));
     }
+
+    [Fact]
+    public void Parse_WithItemHotspot_ReadsItemIdAndItemResponses()
+    {
+        var location = LocationLoader.Parse(
+            """
+            {
+              "id": "square",
+              "name": "Square",
+              "background": "Images/square.png",
+              "hotspots": [
+                {
+                  "id": "cottage",
+                  "name": "Cottage",
+                  "x": 0,
+                  "y": 0,
+                  "width": 100,
+                  "height": 100,
+                  "defaultResponse": "Nothing.",
+                  "itemId": "brass-key",
+                  "itemResponses": {
+                    "brass-key": "The key fits the lock."
+                  }
+                }
+              ]
+            }
+            """);
+
+        var hotspot = Assert.Single(location.Hotspots);
+        Assert.Equal("brass-key", hotspot.ItemId);
+        Assert.Equal("The key fits the lock.", hotspot.GetItemResponse(new Item { Id = "brass-key", Name = "Brass Key" }));
+        Assert.Equal("The Rope doesn't work on the Cottage.", hotspot.GetItemResponse(new Item { Id = "rope", Name = "Rope" }));
+    }
+
+    [Fact]
+    public void Parse_HotspotWithEmptyItemId_ThrowsInvalidDataException()
+    {
+        var json = """
+        {
+          "id": "a",
+          "name": "A",
+          "background": "a.png",
+          "hotspots": [
+            { "id": "well", "name": "Well", "x": 0, "y": 0, "width": 10, "height": 10, "defaultResponse": "Nothing.", "itemId": " " }
+          ]
+        }
+        """;
+
+        var ex = Assert.Throws<InvalidDataException>(() => LocationLoader.Parse(json));
+
+        Assert.Contains("itemId", ex.Message);
+    }
+
+    [Fact]
+    public void Parse_HotspotWithEmptyItemResponse_ThrowsInvalidDataException()
+    {
+        var json = """
+        {
+          "id": "a",
+          "name": "A",
+          "background": "a.png",
+          "hotspots": [
+            {
+              "id": "well",
+              "name": "Well",
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 10,
+              "defaultResponse": "Nothing.",
+              "itemResponses": { "brass-key": " " }
+            }
+          ]
+        }
+        """;
+
+        Assert.Throws<InvalidDataException>(() => LocationLoader.Parse(json));
+    }
 }

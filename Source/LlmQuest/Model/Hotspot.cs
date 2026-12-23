@@ -18,6 +18,10 @@ public sealed class Hotspot
 
     public Dictionary<Verb, string> Responses { get; init; } = new();
 
+    public string? ItemId { get; init; }
+
+    public Dictionary<string, string> ItemResponses { get; init; } = new();
+
     public bool Contains(int x, int y)
     {
         return x >= X && y >= Y && x < X + Width && y < Y + Height;
@@ -26,5 +30,14 @@ public sealed class Hotspot
     public string GetResponse(Verb verb)
     {
         return Responses.TryGetValue(verb, out var response) ? response : DefaultResponse;
+    }
+
+    public string GetItemResponse(Item item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return ItemResponses.TryGetValue(item.Id, out var response)
+            ? response
+            : $"The {item.Name} doesn't work on the {Name}.";
     }
 }

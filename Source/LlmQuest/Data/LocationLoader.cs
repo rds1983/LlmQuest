@@ -167,6 +167,24 @@ public static class LocationLoader
                     throw new InvalidDataException($"Hotspot '{hotspot.Id}' has an empty response for verb '{pair.Key.ToString().ToLowerInvariant()}'.");
                 }
             }
+
+            if (hotspot.ItemId is not null && string.IsNullOrWhiteSpace(hotspot.ItemId))
+            {
+                throw new InvalidDataException($"Hotspot '{hotspot.Id}' has an empty 'itemId'.");
+            }
+
+            if (hotspot.ItemResponses is null)
+            {
+                throw new InvalidDataException($"Hotspot '{hotspot.Id}' has invalid 'itemResponses' (expected an object).");
+            }
+
+            foreach (var pair in hotspot.ItemResponses)
+            {
+                if (string.IsNullOrWhiteSpace(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
+                {
+                    throw new InvalidDataException($"Hotspot '{hotspot.Id}' has an empty item response entry.");
+                }
+            }
         }
     }
 }
