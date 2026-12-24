@@ -18,6 +18,8 @@ public sealed class Location
 
 	public List<Hotspot> Hotspots { get; init; } = new();
 
+	public List<LocationEncounter> Encounters { get; init; } = new();
+
 	public Vector2 GetStartPosition(int backgroundWidth, int backgroundHeight)
 	{
 		var x = StartX ?? backgroundWidth / 2f;

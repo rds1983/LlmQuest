@@ -33,6 +33,44 @@
       "items": {
         "$ref": "hotspot.schema.json"
       }
+    },
+    "encounters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "type": "string",
+            "enum": ["enter", "walk"]
+          },
+          "chance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "monsters": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "monsterId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "weight": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": ["monsterId", "weight"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["trigger", "chance", "monsters"],
+        "additionalProperties": false
+      }
     }
   },
   "required": ["id", "name", "background"],

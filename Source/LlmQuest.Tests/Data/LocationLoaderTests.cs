@@ -44,6 +44,18 @@ public class LocationLoaderTests : IDisposable
 		""";
 	}
 
+	private static string LocationWithEncounters(string encountersJson)
+	{
+		return $$"""
+		{
+		  "id": "forest",
+		  "name": "Forest",
+		  "background": "Images/forest.png",
+		  "encounters": {{encountersJson}}
+		}
+		""";
+	}
+
 	[Fact]
 	public void Parse_ValidJson_ReturnsLocation()
 	{
@@ -330,6 +342,43 @@ public class LocationLoaderTests : IDisposable
 	public void Parse_NullJson_ThrowsInvalidDataException()
 	{
 		Assert.Throws<InvalidDataException>(() => LocationLoader.Parse("null"));
+	}
+
+	[Fact]
+	public void Parse_WithEncounters_ReadsTables()
+	{
+		var location = LocationLoader.Parse(LocationWithEncounters(
+			"""[{"trigger":"enter","chance":50,"monsters":[{"monsterId":"forest-wolf","weight":2},{"monsterId":"cave-rat","weight":1}]},{"trigger":"walk","chance":25,"monsters":[{"monsterId":"cave-rat","weight":1}]}]"""));
+
+		Assert.Equal(2, location.Encounters.Count);
+		Assert.Equal(EncounterTrigger.Enter, location.Encounters[0].Trigger);
+		Assert.Equal(50, location.Encounters[0].Chance);
+		Assert.Equal(2, location.Encounters[0].Monsters.Count);
+		Assert.Equal("forest-wolf", location.Encounters[0].Monsters[0].MonsterId);
+		Assert.Equal(2, location.Encounters[0].Monsters[0].Weight);
+		Assert.Equal(EncounterTrigger.Walk, location.Encounters[1].Trigger);
+		Assert.Equal(25, location.Encounters[1].Chance);
+		Assert.Equal("cave-rat", location.Encounters[1].Monsters[0].MonsterId);
+	}
+
+	[Theory]
+	[InlineData("null", "encounters")]
+	[InlineData("[null]", "null encounter")]
+	[InlineData("""[{"chance":50,"monsters":[{"monsterId":"wolf","weight":1}]}]""", "trigger")]
+	[InlineData("""[{"trigger":"sleep","chance":50,"monsters":[{"monsterId":"wolf","weight":1}]}]""", "JSON")]
+	[InlineData("""[{"trigger":"enter","chance":-1,"monsters":[{"monsterId":"wolf","weight":1}]}]""", "chance")]
+	[InlineData("""[{"trigger":"enter","chance":101,"monsters":[{"monsterId":"wolf","weight":1}]}]""", "chance")]
+	[InlineData("""[{"trigger":"enter","chance":50,"monsters":[]}]""", "at least one")]
+	[InlineData("""[{"trigger":"enter","chance":50}]""", "monsters")]
+	[InlineData("""[{"trigger":"enter","chance":50,"monsters":[null]}]""", "null monster entry")]
+	[InlineData("""[{"trigger":"enter","chance":50,"monsters":[{"weight":1}]}]""", "monsterId")]
+	[InlineData("""[{"trigger":"enter","chance":50,"monsters":[{"monsterId":"wolf","weight":0}]}]""", "weight")]
+	public void Parse_InvalidEncounters_ThrowsInvalidDataException(string encountersJson, string expected)
+	{
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			LocationLoader.Parse(LocationWithEncounters(encountersJson)));
+
+		Assert.Contains(expected, ex.Message, StringComparison.OrdinalIgnoreCase);
 	}
 
 	[Fact]

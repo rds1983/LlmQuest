@@ -212,11 +212,20 @@ public class LlmQuestGame : Game
 		if (_flow.Mode == GameMode.Playing && !IsModalOpen)
 		{
 			var elapsedSeconds = gameTime.ElapsedGameTime.TotalSeconds;
-			if (_movement.Update(elapsedSeconds) && _pendingArrivalHotspot is not null)
+			if (_movement.Update(elapsedSeconds))
 			{
-				var arrivedHotspot = _pendingArrivalHotspot;
-				_pendingArrivalHotspot = null;
-				ExecuteInteraction(arrivedHotspot, Verb.Walk, selectedItem: null);
+				var arrivedLocation = _location;
+				if (_pendingArrivalHotspot is not null)
+				{
+					var arrivedHotspot = _pendingArrivalHotspot;
+					_pendingArrivalHotspot = null;
+					ExecuteInteraction(arrivedHotspot, Verb.Walk, selectedItem: null);
+				}
+
+				if (ReferenceEquals(_location, arrivedLocation))
+				{
+					TryTriggerEncounter(EncounterTrigger.Walk);
+				}
 			}
 
 			if (_flow.Mode == GameMode.Playing && !IsModalOpen)
@@ -407,6 +416,20 @@ public class LlmQuestGame : Game
 		_audio?.PlayMusic(location.Music);
 	}
 
+	private void TryTriggerEncounter(EncounterTrigger trigger)
+	{
+		if (_flow.Mode != GameMode.Playing || IsModalOpen)
+		{
+			return;
+		}
+
+		var monsterId = EncounterResolver.TryTrigger(_location, trigger, Random.Shared.Next);
+		if (monsterId is not null)
+		{
+			StartCombat(monsterId);
+		}
+	}
+
 	private void StartCombat(string monsterId)
 	{
 		if (_flow.Mode != GameMode.Playing || IsModalOpen)
@@ -491,6 +514,7 @@ public class LlmQuestGame : Game
 		_flipHero = false;
 		_hud.SetHoverName(null);
 		PlayLocationMusic(_location);
+		TryTriggerEncounter(EncounterTrigger.Enter);
 	}
 
 	private void ExecuteInteraction(Hotspot hotspot, Verb? verb, Item? selectedItem)
@@ -857,6 +881,7 @@ public class LlmQuestGame : Game
 		_previousMouseState = default;
 		_hud.SetHoverName(null);
 		_desktop.Root = _hud;
+		TryTriggerEncounter(EncounterTrigger.Enter);
 	}
 
 	private void ReturnToTitle()

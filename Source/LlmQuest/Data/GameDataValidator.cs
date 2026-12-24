@@ -46,6 +46,27 @@ public static class GameDataValidator
 					$"Location '{location.Id}' references unknown music '{location.Music}'.");
 			}
 
+			if (monsters is not null && location.Encounters is not null)
+			{
+				foreach (var encounter in location.Encounters)
+				{
+					if (encounter?.Monsters is null)
+					{
+						continue;
+					}
+
+					foreach (var entry in encounter.Monsters)
+					{
+						if (entry is not null
+							&& !monsters.Any(monster => string.Equals(monster.Id, entry.MonsterId, StringComparison.OrdinalIgnoreCase)))
+						{
+							throw new InvalidDataException(
+								$"Location '{location.Id}' encounter references unknown monster '{entry.MonsterId}'.");
+						}
+					}
+				}
+			}
+
 			foreach (var hotspot in location.Hotspots)
 			{
 				var context = $"Hotspot '{hotspot.Id}'";

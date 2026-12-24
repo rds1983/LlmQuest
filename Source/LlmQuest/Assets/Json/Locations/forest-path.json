@@ -5,6 +5,24 @@
   "music": "Music/forest-path.wav",
   "startX": 800,
   "startY": 660,
+  "encounters": [
+    {
+      "trigger": "enter",
+      "chance": 50,
+      "monsters": [
+        { "monsterId": "forest-wolf", "weight": 2 },
+        { "monsterId": "cave-rat", "weight": 1 }
+      ]
+    },
+    {
+      "trigger": "walk",
+      "chance": 25,
+      "monsters": [
+        { "monsterId": "cave-rat", "weight": 1 },
+        { "monsterId": "forest-wolf", "weight": 1 }
+      ]
+    }
+  ],
   "hotspots": [
     {
       "id": "trailhead",

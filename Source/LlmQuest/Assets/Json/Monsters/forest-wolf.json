@@ -1,0 +1,11 @@
+{
+  "id": "forest-wolf",
+  "name": "Forest Wolf",
+  "description": "A lean grey wolf with hungry eyes.",
+  "maxHealth": 16,
+  "attack": 6,
+  "defense": 1,
+  "speed": 9,
+  "rewardXp": 15,
+  "rewardCoins": 4
+}

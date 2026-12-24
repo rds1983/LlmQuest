@@ -548,6 +548,59 @@ public class GameDataValidatorTests
 		Assert.Contains("missing-monster", ex.Message);
 	}
 
+	[Fact]
+	public void Validate_EncounterKnownMonster_DoesNotThrow()
+	{
+		var location = MakeEncounterLocation("forest-wolf");
+
+		GameDataValidator.Validate(
+			new[] { location },
+			new[] { MakeItem() },
+			new[] { MakeQuest() },
+			Array.Empty<Dialogue>(),
+			null,
+			new[] { MakeMonster("forest-wolf") });
+	}
+
+	[Fact]
+	public void Validate_EncounterUnknownMonster_ThrowsInvalidDataException()
+	{
+		var location = MakeEncounterLocation("missing-beast");
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			GameDataValidator.Validate(
+				new[] { location },
+				new[] { MakeItem() },
+				new[] { MakeQuest() },
+				Array.Empty<Dialogue>(),
+				null,
+				new[] { MakeMonster("forest-wolf") }));
+
+		Assert.Contains("missing-beast", ex.Message);
+	}
+
+	private static Location MakeEncounterLocation(string monsterId)
+	{
+		return new Location
+		{
+			Id = "forest",
+			Name = "Forest",
+			Background = "Images/forest.png",
+			Encounters = new List<LocationEncounter>
+			{
+				new()
+				{
+					Trigger = EncounterTrigger.Enter,
+					Chance = 50,
+					Monsters = new List<EncounterEntry>
+					{
+						new() { MonsterId = monsterId, Weight = 1 },
+					},
+				},
+			},
+		};
+	}
+
 	private static RuleEffect StartCombatEffect(string monsterId) =>
 		new() { Type = EffectKind.StartCombat, MonsterId = monsterId };
 

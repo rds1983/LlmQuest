@@ -139,6 +139,8 @@ public class MonsterLoaderTests : IDisposable
 		var monsters = MonsterLoader.LoadDirectory(directory);
 
 		Assert.Contains(monsters, monster => monster.Id == "moss-golem");
+		Assert.Contains(monsters, monster => monster.Id == "cave-rat");
+		Assert.Contains(monsters, monster => monster.Id == "forest-wolf");
 		Assert.All(monsters, monster => Assert.True(monster.MaxHealth > 0 && monster.Attack > 0 && monster.Speed > 0));
 	}
 }

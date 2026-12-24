@@ -1,0 +1,11 @@
+{
+  "id": "cave-rat",
+  "name": "Cave Rat",
+  "description": "A mangy rodent with ragged fur and yellow teeth.",
+  "maxHealth": 10,
+  "attack": 4,
+  "defense": 0,
+  "speed": 8,
+  "rewardXp": 8,
+  "rewardCoins": 2
+}

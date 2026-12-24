@@ -161,6 +161,24 @@ public class SchemaValidationTests
 	}
 
 	[Fact]
+	public void LocationSchema_AcceptsValidEncountersAndRejectsInvalidValues()
+	{
+		var schemas = BuildSchemas();
+
+		AssertValid(
+			schemas.Location,
+			"""{"id":"a","name":"A","background":"b.png","encounters":[{"trigger":"enter","chance":50,"monsters":[{"monsterId":"forest-wolf","weight":2},{"monsterId":"cave-rat","weight":1}]},{"trigger":"walk","chance":0,"monsters":[{"monsterId":"cave-rat","weight":1}]}]}""",
+			"location with encounters");
+		AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","encounters":[{"chance":50,"monsters":[{"monsterId":"wolf","weight":1}]}]}""");
+		AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","encounters":[{"trigger":"sleep","chance":50,"monsters":[{"monsterId":"wolf","weight":1}]}]}""");
+		AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","encounters":[{"trigger":"enter","chance":101,"monsters":[{"monsterId":"wolf","weight":1}]}]}""");
+		AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","encounters":[{"trigger":"enter","chance":50,"monsters":[]}]}""");
+		AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","encounters":[{"trigger":"enter","chance":50,"monsters":[{"monsterId":"wolf","weight":0}]}]}""");
+		AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","encounters":[{"trigger":"enter","chance":50,"monsters":[{"monsterId":"wolf","weight":1,"extra":true}]}]}""");
+		AssertInvalid(schemas.Location, """{"id":"a","name":"A","background":"b.png","encounters":[{"trigger":"enter","chance":50,"monsters":[{"monsterId":"wolf","weight":1}],"extra":true}]}""");
+	}
+
+	[Fact]
 	public void HotspotSchema_AcceptsValidRulesAndRejectsBadValues()
 	{
 		var schemas = BuildSchemas();
