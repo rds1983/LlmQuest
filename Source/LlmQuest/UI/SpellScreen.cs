@@ -20,6 +20,7 @@ public partial class SpellScreen
 		_onBack = onBack;
 
 		BuildUI();
+		_buttonBack.MouseCursor = MouseCursorType.Hand;
 		_buttonBack.Click += (_, _) => _onBack();
 		Refresh();
 	}
@@ -43,6 +44,7 @@ public partial class SpellScreen
 				Content = new Label { Text = $"{spell.Name} ({spell.ManaCost} MP)" },
 				Enabled = _state.Mana >= spell.ManaCost,
 				Tooltip = spell.Description,
+				MouseCursor = MouseCursorType.Hand,
 			};
 			button.Click += (_, _) => _onCast(capturedSpell.Id);
 			_panelSpells.Widgets.Add(button);

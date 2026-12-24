@@ -21,6 +21,13 @@ public partial class CombatScreen
 		_onDefeat = onDefeat;
 
 		BuildUI();
+		foreach (var button in new[]
+		{
+			_buttonAttack, _buttonSpell, _buttonItem, _buttonFlee, _buttonSpellBack, _buttonContinue,
+		})
+		{
+			button.MouseCursor = MouseCursorType.Hand;
+		}
 		_buttonAttack.Click += (_, _) => Perform(() => _encounter.Attack());
 		_buttonSpell.Click += (_, _) => ShowSpellPicker();
 		_buttonItem.Click += (_, _) => Perform(() => _encounter.UseItem());
@@ -145,6 +152,7 @@ public partial class CombatScreen
 				Content = new Label { Text = $"{spell.Name} ({spell.ManaCost} MP)" },
 				Enabled = _encounter.CanCastSpell(spell),
 				Tooltip = spell.Description,
+				MouseCursor = MouseCursorType.Hand,
 			};
 			button.Click += (_, _) => CastSpell(capturedSpell);
 			_panelSpellButtons.Widgets.Add(button);

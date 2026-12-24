@@ -32,6 +32,7 @@ public partial class ShopScreen
 		_onTrade = onTrade;
 
 		BuildUI();
+		_buttonClose.MouseCursor = MouseCursorType.Hand;
 		_buttonClose.Click += (_, _) => _onClose();
 		Refresh();
 	}
@@ -59,6 +60,7 @@ public partial class ShopScreen
 				Content = new Label { Text = "Buy" },
 				Enabled = ShopService.CanBuy(_shop, entry, _state, _items),
 				Tooltip = item.Description,
+				MouseCursor = MouseCursorType.Hand,
 			};
 			button.Click += (_, _) =>
 			{
@@ -94,6 +96,7 @@ public partial class ShopScreen
 					Content = new Label { Text = "Sell" },
 					Enabled = ShopService.CanSell(_shop, item.Id, _state),
 					Tooltip = item.Description,
+					MouseCursor = MouseCursorType.Hand,
 				};
 				button.Click += (_, _) =>
 				{

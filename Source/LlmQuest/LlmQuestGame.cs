@@ -103,6 +103,8 @@ public class LlmQuestGame : Game
 		base.LoadContent();
 
 		MyraEnvironment.Game = this;
+		MyraEnvironment.DefaultMouseCursorType = MouseCursorType.Arrow;
+		MyraEnvironment.SetMouseCursorFromWidget = true;
 
 		var assetsRoot = Path.Combine(AppContext.BaseDirectory, "Assets", "Binary");
 		var audioCatalog = AudioCatalog.Scan(assetsRoot);
@@ -111,8 +113,6 @@ public class LlmQuestGame : Game
 		Stylesheet.Current = _assets.LoadStylesheet("UI/styles.xmms");
 		_audio = new AudioManager(new MonoGameAudioBackend(_assets, _audioLog), _settings);
 
-		var cursorTexture = _assets.LoadTexture2D(GraphicsDevice, "Images/cursor.png");
-		Mouse.SetCursor(MouseCursor.FromTexture2D(cursorTexture, 1, 1));
 		_pixel = new Texture2D(GraphicsDevice, 1, 1);
 		_pixel.SetData(new[] { Color.White });
 		_spriteBatch = new SpriteBatch(GraphicsDevice);
@@ -262,6 +262,12 @@ public class LlmQuestGame : Game
 				0f,
 				_transitionAlpha - (float)gameTime.ElapsedGameTime.TotalSeconds / TransitionDuration);
 		}
+
+		MyraEnvironment.DefaultMouseCursorType = _flow.Mode == GameMode.Playing
+			&& !IsModalOpen
+			&& _hoveredHotspot is not null
+			? MouseCursorType.Hand
+			: MouseCursorType.Arrow;
 
 		if (_loadError is not null)
 		{

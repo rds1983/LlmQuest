@@ -18,6 +18,7 @@ public partial class CharacterSheetScreen
 		_onClose = onClose;
 
 		BuildUI();
+		_buttonClose.MouseCursor = MouseCursorType.Hand;
 		_buttonClose.Click += (_, _) => _onClose();
 		Refresh();
 	}
@@ -68,6 +69,7 @@ public partial class CharacterSheetScreen
 			Content = new Label { Text = "+" },
 			Enabled = canIncrease,
 			Tooltip = $"Spend 1 point to raise {kind}",
+			MouseCursor = MouseCursorType.Hand,
 		};
 		button.Click += (_, _) =>
 		{
@@ -92,6 +94,7 @@ public partial class CharacterSheetScreen
 			Content = new Label { Text = "+" },
 			Enabled = canIncrease,
 			Tooltip = $"Spend 1 point to raise {kind}",
+			MouseCursor = MouseCursorType.Hand,
 		};
 		button.Click += (_, _) =>
 		{

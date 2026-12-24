@@ -14,7 +14,6 @@ Every asset used in LLM Quest (art, audio, fonts, etc.) must have an entry in th
 | `Binary/Images/forest-path.png` | Image | Generated | LLM Quest contributors | MIT | 1600×900 forest path background generated for task 203. |
 | `Binary/Images/cottage-interior.png` | Image | Generated | LLM Quest contributors | MIT | 1600×900 cottage interior background generated for task 203. |
 | `Binary/Images/hero.png` | Image | Generated | LLM Quest contributors | MIT | 96×140 transparent player sprite generated for task 104. |
-| `Binary/Images/cursor.png` | Image | Generated | LLM Quest contributors | MIT | 24×24 transparent gold-arrow custom cursor generated procedurally with System.Drawing for task 403; applied with `Mouse.SetCursor`. |
 | `Binary/Images/Items/brass-key.png` | Image | Generated | LLM Quest contributors | MIT | 40×40 transparent inventory icon for the Brass Key generated for task 105. |
 | `Binary/Images/Items/healing-herb.png` | Image | Generated | LLM Quest contributors | MIT | 40×40 transparent inventory icon for the Healing Herb generated procedurally with System.Drawing for task 402. |
 | `Binary/Images/Items/trail-ration.png` | Image | Generated | LLM Quest contributors | MIT | 40×40 transparent inventory icon for the Trail Ration generated procedurally with System.Drawing for task 402. |

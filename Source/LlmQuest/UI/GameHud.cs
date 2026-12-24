@@ -33,6 +33,14 @@ public partial class GameHud
 		_state = state;
 		_itemIcons = itemIcons;
 		BuildUI();
+		foreach (var button in new[]
+		{
+			_buttonWalk, _buttonLook, _buttonTake, _buttonUse, _buttonTalk,
+			_buttonSave, _buttonJournal, _buttonSheet, _buttonSpells,
+		})
+		{
+			button.MouseCursor = MouseCursorType.Hand;
+		}
 		_buttonWalk.Tooltip = "Walk to a hotspot";
 		_buttonLook.Tooltip = "Examine a hotspot";
 		_buttonTake.Tooltip = "Take something from a hotspot";
@@ -67,6 +75,7 @@ public partial class GameHud
 		{
 			if (widget is Button button)
 			{
+				button.MouseCursor = MouseCursorType.Hand;
 				var slotIndex = _inventorySlots.Count;
 				button.Click += (_, _) =>
 				{
