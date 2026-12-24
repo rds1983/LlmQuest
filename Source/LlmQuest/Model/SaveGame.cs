@@ -18,6 +18,8 @@ public sealed class SaveGame
 
 	public int? Coins { get; init; }
 
+	public int? UnspentPoints { get; init; }
+
 	public string LocationId { get; init; } = string.Empty;
 
 	public float HeroX { get; init; }

@@ -272,9 +272,14 @@ public sealed class CombatEncounter
 	{
 		Outcome = CombatOutcome.Victory;
 		_log.Add($"{Monster.Name} is defeated!");
+		var previousLevel = _state.Level;
 		_state.AddExperience(Monster.RewardXp);
 		_state.AddCoins(Monster.RewardCoins);
 		_log.Add($"You gain {Monster.RewardXp} XP and {Monster.RewardCoins} coins.");
+		if (_state.Level > previousLevel)
+		{
+			_log.Add($"You reached level {_state.Level}! Unspent points: {_state.UnspentPoints}.");
+		}
 	}
 
 	private Character RequireCharacter()

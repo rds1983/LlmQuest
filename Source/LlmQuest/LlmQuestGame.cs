@@ -41,6 +41,7 @@ public class LlmQuestGame : Game
 	private CharacterCreationScreen? _characterCreationScreen;
 	private CombatScreen? _combatScreen;
 	private SpellScreen? _spellScreen;
+	private CharacterSheetScreen? _characterSheetScreen;
 	private SettingsStore _settingsStore = null!;
 	private GameSettings _settings = null!;
 	private SaveStore _saveStore = null!;
@@ -219,7 +220,7 @@ public class LlmQuestGame : Game
 
 		_spriteBatch = new SpriteBatch(GraphicsDevice);
 		_desktop = new Desktop();
-		_hud = new GameHud(_state, _itemIcons, ShowSaveNameScreen, ShowJournalScreen, ShowSpellScreen);
+		_hud = new GameHud(_state, _itemIcons, ShowSaveNameScreen, ShowJournalScreen, ShowSpellScreen, ShowCharacterSheet);
 		ShowTitle();
 	}
 
@@ -313,6 +314,10 @@ public class LlmQuestGame : Game
 			else if (_spellScreen is not null)
 			{
 				CloseSpellScreen();
+			}
+			else if (_characterSheetScreen is not null)
+			{
+				CloseCharacterSheet();
 			}
 			else if (_journalScreen is not null)
 			{
@@ -523,6 +528,31 @@ public class LlmQuestGame : Game
 		_desktop.Root = _hud;
 	}
 
+	private void ShowCharacterSheet()
+	{
+		if (_flow.Mode != GameMode.Playing || IsModalOpen)
+		{
+			return;
+		}
+
+		_hoveredHotspot = null;
+		_pendingArrivalHotspot = null;
+		_hud.SetHoverName(null);
+		_characterSheetScreen = new CharacterSheetScreen(_state, CloseCharacterSheet);
+		_desktop.Root = _characterSheetScreen;
+	}
+
+	private void CloseCharacterSheet()
+	{
+		if (_characterSheetScreen is null)
+		{
+			return;
+		}
+
+		_characterSheetScreen = null;
+		_desktop.Root = _hud;
+	}
+
 	private void CastExplorationSpell(string spellId)
 	{
 		if (_flow.Mode != GameMode.Playing || _spellScreen is null)
@@ -625,7 +655,8 @@ public class LlmQuestGame : Game
 		|| _journalScreen is not null
 		|| _characterCreationScreen is not null
 		|| _combatScreen is not null
-		|| _spellScreen is not null;
+		|| _spellScreen is not null
+		|| _characterSheetScreen is not null;
 
 	private void ShowTitle()
 	{
@@ -871,6 +902,7 @@ public class LlmQuestGame : Game
 			Mana = _state.Mana,
 			Experience = _state.Experience,
 			Coins = _state.Coins,
+			UnspentPoints = _state.UnspentPoints,
 			LocationId = _location.Id,
 			HeroX = _movement.Position.X,
 			HeroY = _movement.Position.Y,
@@ -931,6 +963,7 @@ public class LlmQuestGame : Game
 		_characterCreationScreen = null;
 		_combatScreen = null;
 		_spellScreen = null;
+		_characterSheetScreen = null;
 	}
 
 	private string ResolveLocationName(string locationId)

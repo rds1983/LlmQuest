@@ -48,9 +48,14 @@
         <Label Id="_labelRewards" />
         <Label Id="_labelAttributes" />
         <Label Id="_labelSkills" />
-        <Button Id="_buttonSpells" HorizontalAlignment="Left">
-          <Label Text="Cast Spell" />
-        </Button>
+        <HorizontalStackPanel Spacing="6" HorizontalAlignment="Left">
+          <Button Id="_buttonSheet">
+            <Label Text="Character" />
+          </Button>
+          <Button Id="_buttonSpells">
+            <Label Text="Cast Spell" />
+          </Button>
+        </HorizontalStackPanel>
       </VerticalStackPanel>
     </Panel>
   </Panel>

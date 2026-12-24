@@ -32,6 +32,14 @@ public sealed class AdventureState
 
 	public int Coins { get; private set; }
 
+	public int UnspentPoints { get; private set; }
+
+	public int Level => ProgressionRules.LevelForExperience(Experience);
+
+	public int ExperienceIntoLevel => ProgressionRules.ExperienceIntoLevel(Experience);
+
+	public int ExperienceToNextLevel => ProgressionRules.ExperienceToNextLevel(Experience);
+
 	public int MaxHealth => Character is null ? 0 : CharacterResources.MaxHealth(Character.Attributes);
 
 	public int MaxMana => Character is null ? 0 : CharacterResources.MaxMana(Character.Attributes);
@@ -295,6 +303,7 @@ public sealed class AdventureState
 		Mana = 0;
 		Experience = 0;
 		Coins = 0;
+		UnspentPoints = 0;
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
 
@@ -308,7 +317,14 @@ public sealed class AdventureState
 			return false;
 		}
 
+		var previousLevel = Level;
 		Experience += amount;
+		var gainedLevels = Level - previousLevel;
+		if (gainedLevels > 0)
+		{
+			UnspentPoints += gainedLevels * ProgressionRules.PointsPerLevel;
+		}
+
 		Changed?.Invoke(this, EventArgs.Empty);
 		return true;
 	}
@@ -344,6 +360,80 @@ public sealed class AdventureState
 		}
 
 		Coins -= amount;
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
+
+	public void SetUnspentPoints(int points)
+	{
+		if (points < 0)
+		{
+			throw new ArgumentOutOfRangeException(nameof(points), "Unspent points must be non-negative.");
+		}
+
+		if (UnspentPoints == points)
+		{
+			return;
+		}
+
+		UnspentPoints = points;
+		Changed?.Invoke(this, EventArgs.Empty);
+	}
+
+	public bool SpendAttributePoint(AttributeKind kind)
+	{
+		RequireCharacter();
+		if (UnspentPoints <= 0)
+		{
+			return false;
+		}
+
+		var character = Character!;
+		var current = character.Attributes.Get(kind);
+		if (current >= ProgressionRules.MaxStat)
+		{
+			return false;
+		}
+
+		var oldMaxHealth = MaxHealth;
+		var oldMaxMana = MaxMana;
+		character.Attributes.Set(kind, current + 1);
+		var newMaxHealth = MaxHealth;
+		var newMaxMana = MaxMana;
+		var healthGain = newMaxHealth - oldMaxHealth;
+		var manaGain = newMaxMana - oldMaxMana;
+		if (healthGain > 0 && Health > 0)
+		{
+			Health = Math.Min(newMaxHealth, Health + healthGain);
+		}
+
+		if (manaGain > 0)
+		{
+			Mana = Math.Min(newMaxMana, Mana + manaGain);
+		}
+
+		UnspentPoints--;
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
+
+	public bool SpendSkillPoint(SkillKind kind)
+	{
+		RequireCharacter();
+		if (UnspentPoints <= 0)
+		{
+			return false;
+		}
+
+		var character = Character!;
+		var current = character.Skills.Get(kind);
+		if (current >= ProgressionRules.MaxStat)
+		{
+			return false;
+		}
+
+		character.Skills.Set(kind, current + 1);
+		UnspentPoints--;
 		Changed?.Invoke(this, EventArgs.Empty);
 		return true;
 	}

@@ -51,6 +51,10 @@ public static class SaveRestorer
 		state.SetResources(save.Health ?? state.MaxHealth, save.Mana ?? state.MaxMana);
 		state.AddExperience(save.Experience ?? 0);
 		state.AddCoins(save.Coins ?? 0);
+		if (save.UnspentPoints is int unspentPoints)
+		{
+			state.SetUnspentPoints(unspentPoints);
+		}
 
 		foreach (var itemId in save.Inventory)
 		{

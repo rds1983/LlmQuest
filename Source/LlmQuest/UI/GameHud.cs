@@ -25,7 +25,8 @@ public partial class GameHud
 		IReadOnlyDictionary<string, Texture2D> itemIcons,
 		Action? onSave = null,
 		Action? onJournal = null,
-		Action? onSpells = null)
+		Action? onSpells = null,
+		Action? onSheet = null)
 	{
 		ArgumentNullException.ThrowIfNull(state);
 		ArgumentNullException.ThrowIfNull(itemIcons);
@@ -35,6 +36,7 @@ public partial class GameHud
 		_buttonSave.Click += (_, _) => onSave?.Invoke();
 		_buttonJournal.Click += (_, _) => onJournal?.Invoke();
 		_buttonSpells.Click += (_, _) => onSpells?.Invoke();
+		_buttonSheet.Click += (_, _) => onSheet?.Invoke();
 
 		_verbLabels = new Dictionary<Verb, Label>
 		{
@@ -106,7 +108,8 @@ public partial class GameHud
 
 		_labelCharacterName.Text = $"{character.Name} the {FormatArchetype(character.ArchetypeId)}";
 		_labelResources.Text = $"HP {_state.Health}/{_state.MaxHealth}    MP {_state.Mana}/{_state.MaxMana}";
-		_labelRewards.Text = $"XP {_state.Experience}    Coins {_state.Coins}";
+		_labelRewards.Text = $"Lv {_state.Level}    XP {_state.Experience}    Coins {_state.Coins}"
+			+ (_state.UnspentPoints > 0 ? $"    Points {_state.UnspentPoints}" : string.Empty);
 		_labelAttributes.Text = $"STR {character.Attributes.Strength}  AGI {character.Attributes.Agility}  INT {character.Attributes.Intelligence}  VIT {character.Attributes.Vitality}  CHA {character.Attributes.Charisma}";
 		_labelSkills.Text = $"Combat {character.Skills.Combat}  Magic {character.Skills.Magic}  Stealth {character.Skills.Stealth}  Lockpicking {character.Skills.Lockpicking}";
 		_buttonSpells.Enabled = _state.Spells.Any(spell => spell.ExplorationEffects.Count > 0 && _state.Mana >= spell.ManaCost);

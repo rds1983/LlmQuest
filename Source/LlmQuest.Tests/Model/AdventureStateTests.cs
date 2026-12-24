@@ -268,6 +268,140 @@ public class AdventureStateTests
 		Assert.False(state.HasSpell("spark"));
 	}
 
+	[Fact]
+	public void Progression_LevelsFromExperienceAndGrantsPoints()
+	{
+		var state = new AdventureState();
+		state.SetCharacter(MakeResourceCharacter());
+
+		Assert.Equal(1, state.Level);
+		Assert.Equal(0, state.ExperienceIntoLevel);
+		Assert.Equal(50, state.ExperienceToNextLevel);
+		Assert.Equal(0, state.UnspentPoints);
+
+		Assert.True(state.AddExperience(49));
+		Assert.Equal(1, state.Level);
+		Assert.Equal(0, state.UnspentPoints);
+
+		Assert.True(state.AddExperience(1));
+		Assert.Equal(2, state.Level);
+		Assert.Equal(0, state.ExperienceIntoLevel);
+		Assert.Equal(100, state.ExperienceToNextLevel);
+		Assert.Equal(2, state.UnspentPoints);
+
+		Assert.True(state.AddExperience(450));
+		Assert.Equal(5, state.Level);
+		Assert.Equal(0, state.ExperienceIntoLevel);
+		Assert.Equal(250, state.ExperienceToNextLevel);
+		Assert.Equal(8, state.UnspentPoints);
+	}
+
+	[Fact]
+	public void SpendAttributePoint_IncreasesStatsResourcesAndConsumesPoint()
+	{
+		var state = new AdventureState();
+		state.SetCharacter(MakeResourceCharacter());
+		state.AddExperience(50);
+		state.SetResources(30, 20);
+		var changedCount = 0;
+		state.Changed += (_, _) => changedCount++;
+
+		Assert.True(state.SpendAttributePoint(AttributeKind.Vitality));
+
+		Assert.Equal(11, state.Character!.Attributes.Vitality);
+		Assert.Equal(55, state.MaxHealth);
+		Assert.Equal(35, state.Health);
+		Assert.Equal(1, state.UnspentPoints);
+		Assert.Equal(1, changedCount);
+
+		Assert.True(state.SpendAttributePoint(AttributeKind.Intelligence));
+
+		Assert.Equal(11, state.Character.Attributes.Intelligence);
+		Assert.Equal(33, state.MaxMana);
+		Assert.Equal(23, state.Mana);
+		Assert.Equal(0, state.UnspentPoints);
+		Assert.Equal(2, changedCount);
+
+		Assert.False(state.SpendAttributePoint(AttributeKind.Strength));
+		Assert.Equal(7, state.Character.Attributes.Strength);
+		Assert.Equal(0, state.UnspentPoints);
+	}
+
+	[Fact]
+	public void SpendAttributePoint_AtMaxStat_ReturnsFalseWithoutConsumingPoint()
+	{
+		var state = new AdventureState();
+		state.SetCharacter(MakeResourceCharacter());
+		state.Character!.Attributes.Set(AttributeKind.Strength, ProgressionRules.MaxStat);
+		state.AddExperience(50);
+
+		Assert.False(state.SpendAttributePoint(AttributeKind.Strength));
+		Assert.Equal(ProgressionRules.MaxStat, state.Character.Attributes.Strength);
+		Assert.Equal(2, state.UnspentPoints);
+	}
+
+	[Fact]
+	public void SpendSkillPoint_IncreasesSkillAndConsumesPointWithClamp()
+	{
+		var state = new AdventureState();
+		state.SetCharacter(MakeResourceCharacter());
+		state.AddExperience(50);
+		state.Character!.Skills.Set(SkillKind.Combat, ProgressionRules.MaxStat - 1);
+
+		Assert.True(state.SpendSkillPoint(SkillKind.Combat));
+		Assert.Equal(ProgressionRules.MaxStat, state.Character.Skills.Combat);
+		Assert.Equal(1, state.UnspentPoints);
+
+		Assert.False(state.SpendSkillPoint(SkillKind.Combat));
+		Assert.Equal(1, state.UnspentPoints);
+
+		Assert.True(state.SpendSkillPoint(SkillKind.Lockpicking));
+		Assert.Equal(6, state.Character.Skills.Lockpicking);
+		Assert.Equal(0, state.UnspentPoints);
+	}
+
+	[Fact]
+	public void SpendPoints_WithoutCharacterOrPoints_ReturnsFalseOrThrows()
+	{
+		var state = new AdventureState();
+		Assert.Throws<InvalidOperationException>(() => state.SpendAttributePoint(AttributeKind.Strength));
+		Assert.Throws<InvalidOperationException>(() => state.SpendSkillPoint(SkillKind.Combat));
+
+		state.SetCharacter(MakeResourceCharacter());
+		Assert.False(state.SpendAttributePoint(AttributeKind.Strength));
+		Assert.False(state.SpendSkillPoint(SkillKind.Combat));
+	}
+
+	[Fact]
+	public void SetUnspentPoints_ValidatesClampsAndRaisesChanged()
+	{
+		var state = new AdventureState();
+		Assert.Throws<ArgumentOutOfRangeException>(() => state.SetUnspentPoints(-1));
+
+		var changedCount = 0;
+		state.Changed += (_, _) => changedCount++;
+		state.SetUnspentPoints(3);
+		Assert.Equal(3, state.UnspentPoints);
+		Assert.Equal(1, changedCount);
+
+		state.SetUnspentPoints(3);
+		Assert.Equal(1, changedCount);
+	}
+
+	[Fact]
+	public void Reset_ClearsProgressionPoints()
+	{
+		var state = new AdventureState();
+		state.SetCharacter(MakeResourceCharacter());
+		state.AddExperience(50);
+
+		state.Reset();
+
+		Assert.Equal(0, state.UnspentPoints);
+		Assert.Equal(1, state.Level);
+		Assert.Equal(0, state.Experience);
+	}
+
 	private static Spell MakeSpell(string id)
 	{
 		return new Spell

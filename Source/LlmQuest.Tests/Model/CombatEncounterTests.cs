@@ -177,6 +177,24 @@ public class CombatEncounterTests
 	}
 
 	[Fact]
+	public void Victory_CrossingXpThreshold_LogsLevelUp()
+	{
+		var state = MakeState();
+		var encounter = new CombatEncounter(
+			MakeMonster(maxHealth: 8, rewardXp: 50, rewardCoins: 0),
+			state,
+			Rolls(4));
+
+		Assert.True(encounter.Attack());
+
+		Assert.Equal(CombatOutcome.Victory, encounter.Outcome);
+		Assert.Equal(2, state.Level);
+		Assert.Equal(2, state.UnspentPoints);
+		Assert.Contains(encounter.Log, line => line == "You gain 50 XP and 0 coins.");
+		Assert.Contains(encounter.Log, line => line == "You reached level 2! Unspent points: 2.");
+	}
+
+	[Fact]
 	public void CastSpell_SpendsManaDealsDamageAndMonsterRetaliates()
 	{
 		var state = MakeState();

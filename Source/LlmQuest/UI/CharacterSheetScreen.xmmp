@@ -1,0 +1,17 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="CharacterSheetScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#000000AA">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="760" Spacing="10" Padding="20" Background="#1E2235">
+      <Label Id="_labelTitle" Text="Character" HorizontalAlignment="Center" TextColor="Gold" />
+      <Label Id="_labelSummary" HorizontalAlignment="Center" />
+      <Label Id="_labelProgress" HorizontalAlignment="Center" />
+      <HorizontalStackPanel Spacing="32" HorizontalAlignment="Center">
+        <VerticalStackPanel Id="_panelAttributes" Spacing="4" />
+        <VerticalStackPanel Id="_panelSkills" Spacing="4" />
+      </HorizontalStackPanel>
+      <Button Id="_buttonClose" HorizontalAlignment="Center">
+        <Label Text="Close" />
+      </Button>
+    </VerticalStackPanel>
+  </Panel>
+</Project>

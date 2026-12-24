@@ -52,6 +52,11 @@ public static class SaveGameValidator
 			throw new InvalidDataException("Save 'coins' must be non-negative.");
 		}
 
+		if (save.UnspentPoints is int unspentPoints && unspentPoints < 0)
+		{
+			throw new InvalidDataException("Save 'unspentPoints' must be non-negative.");
+		}
+
 		if (string.IsNullOrWhiteSpace(save.LocationId))
 		{
 			throw new InvalidDataException("Save is missing required field 'locationId'.");

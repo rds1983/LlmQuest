@@ -67,7 +67,7 @@ public class SaveRestorerTests
 		};
 	}
 
-	private static Character MakeCharacter()
+	private static Character MakeCharacter(int strength = 10)
 	{
 		return new Character
 		{
@@ -75,7 +75,7 @@ public class SaveRestorerTests
 			ArchetypeId = "warrior",
 			Attributes = new CharacterAttributes
 			{
-				Strength = 10,
+				Strength = strength,
 				Agility = 10,
 				Intelligence = 10,
 				Vitality = 10,
@@ -91,17 +91,18 @@ public class SaveRestorerTests
 		};
 	}
 
-	private static SaveGame MakeSave(IEnumerable<string>? knownSpells = null)
+	private static SaveGame MakeSave(IEnumerable<string>? knownSpells = null, int? unspentPoints = null, int strength = 10)
 	{
 		return new SaveGame
 		{
 			Version = SaveGame.CurrentVersion,
 			SavedAt = FixedTime,
-			Character = MakeCharacter(),
+			Character = MakeCharacter(strength),
 			Health = 25,
 			Mana = 12,
 			Experience = 120,
 			Coins = 45,
+			UnspentPoints = unspentPoints,
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -379,5 +380,46 @@ public class SaveRestorerTests
 			SaveRestorer.ApplyState(save, new AdventureState(), MakeItems()));
 
 		Assert.Contains("spark", ex.Message);
+	}
+
+	[Fact]
+	public void RestoreState_RestoresUnspentPointsAndImprovedStats()
+	{
+		var save = MakeSave(unspentPoints: 1, strength: 12);
+		var state = new AdventureState();
+
+		SaveRestorer.RestoreState(
+			save,
+			state,
+			MakeCatalog(),
+			MakeItems(),
+			MakeQuests(),
+			spells: MakeSpells());
+
+		Assert.Equal(120, state.Experience);
+		Assert.Equal(2, state.Level);
+		Assert.Equal(1, state.UnspentPoints);
+		Assert.Equal(12, state.Character!.Attributes.Strength);
+		Assert.Equal(25, state.Health);
+		Assert.Equal(12, state.Mana);
+	}
+
+	[Fact]
+	public void RestoreState_MissingUnspentPoints_UsesPointsEarnedFromExperience()
+	{
+		var save = MakeSave();
+		var state = new AdventureState();
+
+		SaveRestorer.RestoreState(
+			save,
+			state,
+			MakeCatalog(),
+			MakeItems(),
+			MakeQuests(),
+			spells: MakeSpells());
+
+		Assert.Null(save.UnspentPoints);
+		Assert.Equal(2, state.Level);
+		Assert.Equal(2, state.UnspentPoints);
 	}
 }

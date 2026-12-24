@@ -34,9 +34,9 @@ dotnet run --project Source/LlmQuest -- --audio-log audio.log
 
 | Project | Size | LOC |
 | --- | ---: | ---: |
-| LlmQuest | 248,783 B | 7,939 |
-| LlmQuest.Tests | 237,985 B | 6,808 |
-| **Total** | **486,768 B** | **14,747** |
+| LlmQuest | 262,430 B | 8,368 |
+| LlmQuest.Tests | 247,914 B | 7,065 |
+| **Total** | **510,344 B** | **15,433** |
 
 Counts source/data files in project directories (`.cs`, `.csproj`, `.xmmp`, `.xmms`, `.json`; excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
 
