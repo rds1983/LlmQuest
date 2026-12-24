@@ -1,8 +1,8 @@
 {
   "id": "village-key",
-  "name": "The Cottage Key",
-  "description": "Find the key to the cottage and open its door.",
-  "victoryText": "The cottage door swings open. Warm firelight spills out to welcome you home. You have completed your first quest!",
+  "name": "The Hearth's Welcome",
+  "description": "Find the brass key, defeat the moss guardian, open the woodland cottage, and receive the Hearth Spirit's blessing.",
+  "victoryText": "The hearth flares gold as the Hearth Spirit speaks: \"The guardian sleeps, the door is open, and the cottage remembers its warmth. You are welcome here, traveller.\" The long night has ended and dawn breaks over the forest. The End.",
   "objectives": [
     {
       "id": "find-brass-key",
@@ -12,10 +12,24 @@
       ]
     },
     {
+      "id": "defeat-moss-golem",
+      "text": "Defeat the moss guardian on the forest path.",
+      "conditions": [
+        { "type": "flag", "flagId": "moss-golem-defeated", "value": true }
+      ]
+    },
+    {
       "id": "unlock-cottage",
-      "text": "Unlock the cottage door.",
+      "text": "Unlock the woodland cottage.",
       "conditions": [
         { "type": "flag", "flagId": "cottage-unlocked", "value": true }
+      ]
+    },
+    {
+      "id": "receive-hearth-blessing",
+      "text": "Receive the Hearth Spirit's blessing.",
+      "conditions": [
+        { "type": "flag", "flagId": "hearth-blessing", "value": true }
       ]
     }
   ]

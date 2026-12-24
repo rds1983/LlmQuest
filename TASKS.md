@@ -72,8 +72,10 @@ Goal: content grows in JSON without engine changes.
 
 ## Phase 4 — Content and polish
 
-- [ ] **401 — Mini adventure content pass**
+- [x] **401 — Mini adventure content pass**
   Turn the prototype into a complete short adventure: expand the quest chain to multiple gated steps (find the key, deal with the forest guardian/defeat the Moss Golem, open the cottage, etc.) with objectives/conditions and quest text; add NPCs/dialogue branches across 3+ locations (Hearth Spirit, Travelling Merchant, forest guardian/guide) and integrate combat, shops, spells, and progression into the path leading to a distinct real ending (epilogue/victory screen with restart/quit). Ensure all content validates (quests/objectives/dialogue/locations/encounters/shops/spells) with content tests, update docs/metrics/screenshots, and manually play a full start-to-ending run including saving/loading along the way.
+- [ ] **402 — Art and audio polish**
+  Audit and polish the shipped assets for consistency: add missing item icons in the existing pixel-art style for `healing-herb`, `trail-ration`, and `lucky-charm` (wire `icon` paths, verify icon files exist and load in tests), add a generated coin/transaction SFX played on successful shop buy/sell through `AudioManager` (and any missing polish audio if warranted), keep all assets MIT-compatible, and record every new/updated asset (path, source/author, license) in `Licenses/Assets.md`. Verify visually via gameplay/shop screenshots and `--audio-log`, refresh README screenshot/metrics and Architecture/Data docs, and run the full test suite.
 - [ ] **402 — Art and audio polish**
   Consistent generated/downloaded assets; attributions recorded in `Licenses/`.
 - [ ] **403 — UX polish**

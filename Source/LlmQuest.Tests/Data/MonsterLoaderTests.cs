@@ -36,6 +36,19 @@ public class MonsterLoaderTests : IDisposable
 		Assert.Equal(6, monster.Speed);
 		Assert.Equal(30, monster.RewardXp);
 		Assert.Equal(12, monster.RewardCoins);
+		Assert.Null(monster.VictoryFlag);
+	}
+
+	[Fact]
+	public void Parse_VictoryFlag_ParsesAndRejectsEmpty()
+	{
+		var monster = MonsterLoader.Parse(
+			"""{"id":"golem","name":"Golem","description":"Stone.","maxHealth":10,"attack":2,"defense":0,"speed":1,"rewardXp":0,"rewardCoins":0,"victoryFlag":"golem-down"}""");
+		Assert.Equal("golem-down", monster.VictoryFlag);
+
+		var ex = Assert.Throws<InvalidDataException>(() => MonsterLoader.Parse(
+			"""{"id":"golem","name":"Golem","description":"Stone.","maxHealth":10,"attack":2,"defense":0,"speed":1,"rewardXp":0,"rewardCoins":0,"victoryFlag":"   "}"""));
+		Assert.Contains("victoryFlag", ex.Message, StringComparison.OrdinalIgnoreCase);
 	}
 
 	[Fact]
@@ -141,6 +154,7 @@ public class MonsterLoaderTests : IDisposable
 		Assert.Contains(monsters, monster => monster.Id == "moss-golem");
 		Assert.Contains(monsters, monster => monster.Id == "cave-rat");
 		Assert.Contains(monsters, monster => monster.Id == "forest-wolf");
+		Assert.Equal("moss-golem-defeated", monsters.Single(monster => monster.Id == "moss-golem").VictoryFlag);
 		Assert.All(monsters, monster => Assert.True(monster.MaxHealth > 0 && monster.Attack > 0 && monster.Speed > 0));
 	}
 }

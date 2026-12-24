@@ -275,6 +275,11 @@ public sealed class CombatEncounter
 		var previousLevel = _state.Level;
 		_state.AddExperience(Monster.RewardXp);
 		_state.AddCoins(Monster.RewardCoins);
+		if (!string.IsNullOrWhiteSpace(Monster.VictoryFlag))
+		{
+			_state.SetFlag(Monster.VictoryFlag);
+		}
+
 		_log.Add($"You gain {Monster.RewardXp} XP and {Monster.RewardCoins} coins.");
 		if (_state.Level > previousLevel)
 		{

@@ -25,6 +25,28 @@
   ],
   "hotspots": [
     {
+      "id": "guide",
+      "name": "Forest Guide",
+      "x": 460,
+      "y": 280,
+      "width": 170,
+      "height": 230,
+      "interactions": [
+        {
+          "conditions": [ { "type": "verb", "verb": "look" } ],
+          "effects": [
+            { "type": "say", "text": "A weathered guide watches the forest paths." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "talk" } ],
+          "effects": [
+            { "type": "startDialogue", "dialogueId": "forest-guide" }
+          ]
+        }
+      ]
+    },
+    {
       "id": "trailhead",
       "name": "Village Trail",
       "x": 60,
@@ -127,10 +149,22 @@
           ]
         },
         {
-          "conditions": [ { "type": "verb", "verb": "talk" } ],
+          "conditions": [
+            { "type": "verb", "verb": "talk" },
+            { "type": "flag", "flagId": "moss-golem-defeated", "value": false }
+          ],
           "effects": [
             { "type": "say", "text": "The mossy boulder shifts, and a Moss Golem rises to block the path!" },
             { "type": "startCombat", "monsterId": "moss-golem" }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "verb", "verb": "talk" },
+            { "type": "flag", "flagId": "moss-golem-defeated", "value": true }
+          ],
+          "effects": [
+            { "type": "say", "text": "The mossy boulder rests quietly. The guardian will not rise again." }
           ]
         }
       ]

@@ -72,7 +72,8 @@ public class CombatEncounterTests
 		int defense = 2,
 		int speed = 5,
 		int rewardXp = 25,
-		int rewardCoins = 7)
+		int rewardCoins = 7,
+		string? victoryFlag = null)
 	{
 		return new Monster
 		{
@@ -85,6 +86,7 @@ public class CombatEncounterTests
 			Speed = speed,
 			RewardXp = rewardXp,
 			RewardCoins = rewardCoins,
+			VictoryFlag = victoryFlag,
 		};
 	}
 
@@ -174,6 +176,21 @@ public class CombatEncounterTests
 		Assert.False(encounter.CastSpell("spark"));
 		Assert.False(encounter.UseItem());
 		Assert.False(encounter.TryFlee());
+	}
+
+	[Fact]
+	public void Victory_SetsMonsterVictoryFlag()
+	{
+		var state = MakeState();
+		var encounter = new CombatEncounter(
+			MakeMonster(maxHealth: 8, victoryFlag: "beast-defeated"),
+			state,
+			Rolls(4));
+
+		Assert.True(encounter.Attack());
+
+		Assert.Equal(CombatOutcome.Victory, encounter.Outcome);
+		Assert.True(state.HasFlag("beast-defeated"));
 	}
 
 	[Fact]

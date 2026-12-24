@@ -151,6 +151,13 @@ public class SchemaValidationTests
 			schemas.Monster,
 			"""{"id":"m","name":"Monster","description":"Dangerous.","maxHealth":20,"attack":6,"defense":1,"speed":5,"rewardXp":10,"rewardCoins":3}""",
 			"valid monster");
+		AssertValid(
+			schemas.Monster,
+			"""{"id":"m","name":"Monster","description":"Dangerous.","maxHealth":20,"attack":6,"defense":1,"speed":5,"rewardXp":10,"rewardCoins":3,"victoryFlag":"m-defeated"}""",
+			"monster with victoryFlag");
+		AssertInvalid(
+			schemas.Monster,
+			"""{"id":"m","name":"Monster","description":"Dangerous.","maxHealth":20,"attack":6,"defense":1,"speed":5,"rewardXp":10,"rewardCoins":3,"victoryFlag":""}""");
 		AssertInvalid(
 			schemas.Monster,
 			"""{"id":"m","name":"Monster","description":"Dangerous.","maxHealth":0,"attack":6,"defense":1,"speed":5,"rewardXp":10,"rewardCoins":3}""");

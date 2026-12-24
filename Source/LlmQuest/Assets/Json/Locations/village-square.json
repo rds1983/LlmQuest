@@ -242,11 +242,7 @@
             { "type": "selectedItem", "itemId": "brass-key" }
           ],
           "effects": [
-            { "type": "say", "text": "The brass key turns in the cottage lock with a soft click. The door swings open!" },
-            { "type": "playSound", "soundId": "door-unlock" },
-            { "type": "completeQuest", "questId": "village-key" },
-            { "type": "setFlag", "flagId": "cottage-unlocked" },
-            { "type": "goToLocation", "locationId": "cottage-interior" }
+            { "type": "say", "text": "The brass key doesn't fit this door. The woodland cottage must lie past the forest path." }
           ]
         },
         {

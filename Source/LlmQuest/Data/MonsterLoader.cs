@@ -132,5 +132,10 @@ public static class MonsterLoader
 		{
 			throw new InvalidDataException($"Monster '{monster.Id}' rewardCoins must be non-negative.");
 		}
+
+		if (monster.VictoryFlag is not null && string.IsNullOrWhiteSpace(monster.VictoryFlag))
+		{
+			throw new InvalidDataException($"Monster '{monster.Id}' victoryFlag must not be empty.");
+		}
 	}
 }

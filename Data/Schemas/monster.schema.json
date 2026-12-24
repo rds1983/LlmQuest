@@ -39,6 +39,10 @@
     "rewardCoins": {
       "type": "integer",
       "minimum": 0
+    },
+    "victoryFlag": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "required": ["id", "name", "description", "maxHealth", "attack", "defense", "speed", "rewardXp", "rewardCoins"],

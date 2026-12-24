@@ -1,0 +1,50 @@
+{
+  "id": "forest-guide",
+  "start": "greeting",
+  "nodes": [
+    {
+      "id": "greeting",
+      "speaker": "Forest Guide",
+      "text": "Hold, traveller. The woodland cottage lies beyond the clearing, and its guardian watches the old path.",
+      "effects": [
+        { "type": "setFlag", "flagId": "forest-guide-met" }
+      ],
+      "choices": [
+        {
+          "text": "Who guards the path?",
+          "next": "guardian"
+        },
+        {
+          "text": "How do I open the cottage?",
+          "next": "cottage"
+        },
+        {
+          "text": "What waits inside?",
+          "next": "hearth"
+        },
+        {
+          "text": "Farewell.",
+          "next": null
+        }
+      ]
+    },
+    {
+      "id": "guardian",
+      "speaker": "Forest Guide",
+      "text": "A Moss Golem slumbers among the mossy rocks. Wake it with a challenge and strike it down; fire and magic bite deeper than steel.",
+      "next": "greeting"
+    },
+    {
+      "id": "cottage",
+      "speaker": "Forest Guide",
+      "text": "A brass key sleeps in the village well. Carry it to the cottage clearing and step up to the door.",
+      "next": "greeting"
+    },
+    {
+      "id": "hearth",
+      "speaker": "Forest Guide",
+      "text": "The Hearth Spirit keeps the cottage. When the guardian falls and the door is open, ask for its blessing.",
+      "next": "greeting"
+    }
+  ]
+}

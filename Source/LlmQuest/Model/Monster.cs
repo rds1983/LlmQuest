@@ -19,4 +19,6 @@ public sealed class Monster
 	public int RewardXp { get; init; }
 
 	public int RewardCoins { get; init; }
+
+	public string? VictoryFlag { get; init; }
 }

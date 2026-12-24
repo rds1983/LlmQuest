@@ -33,6 +33,18 @@
           "next": "key"
         },
         {
+          "text": "The Moss Golem has fallen. Grant me the hearth's blessing.",
+          "conditions": [
+            { "type": "flag", "flagId": "moss-golem-defeated", "value": true },
+            { "type": "flag", "flagId": "cottage-unlocked", "value": true }
+          ],
+          "effects": [
+            { "type": "setFlag", "flagId": "hearth-blessing" },
+            { "type": "completeQuest", "questId": "village-key" }
+          ],
+          "next": null
+        },
+        {
           "text": "Farewell.",
           "next": null
         }
@@ -47,7 +59,7 @@
     {
       "id": "advice",
       "speaker": "Hearth Spirit",
-      "text": "The old well hides more than water. Look closely at what others overlook.",
+      "text": "The old well hides more than water. The moss-covered rocks on the forest path shelter a guardian; it must fall before I may give my blessing. Fire and clever spells serve well against stone and moss.",
       "effects": [
         { "type": "setFlag", "flagId": "hearth-advice-heard" }
       ],
@@ -62,7 +74,7 @@
     {
       "id": "key",
       "speaker": "Hearth Spirit",
-      "text": "Then the door stands open, and my watch is nearly done. Thank you, traveller.",
+      "text": "The key opens the cottage door, but the guardian on the path will test you before the hearth can truly welcome you.",
       "next": "greeting"
     }
   ]

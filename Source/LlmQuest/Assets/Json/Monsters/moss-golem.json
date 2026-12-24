@@ -7,5 +7,6 @@
   "defense": 2,
   "speed": 6,
   "rewardXp": 30,
-  "rewardCoins": 12
+  "rewardCoins": 12,
+  "victoryFlag": "moss-golem-defeated"
 }
