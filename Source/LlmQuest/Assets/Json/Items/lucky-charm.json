@@ -1,5 +1,6 @@
 {
   "id": "lucky-charm",
   "name": "Lucky Charm",
-  "description": "A small polished stone said to bring travellers good fortune."
+  "description": "A small polished stone said to bring travellers good fortune.",
+  "icon": "Images/Items/lucky-charm.png"
 }

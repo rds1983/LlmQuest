@@ -26,6 +26,9 @@ public class LlmQuestGame : Game
 	private readonly GraphicsDeviceManager _graphics;
 	private readonly GameFlow _flow = new();
 	private readonly TextWriter? _audioLog;
+	private const float TransitionDuration = 0.25f;
+	private float _transitionAlpha;
+	private string? _loadError;
 	private AudioManager? _audio;
 	private AssetManager _assets = null!;
 	private SpriteBatch _spriteBatch = null!;
@@ -108,6 +111,15 @@ public class LlmQuestGame : Game
 		Stylesheet.Current = _assets.LoadStylesheet("UI/styles.xmms");
 		_audio = new AudioManager(new MonoGameAudioBackend(_assets, _audioLog), _settings);
 
+		var cursorTexture = _assets.LoadTexture2D(GraphicsDevice, "Images/cursor.png");
+		Mouse.SetCursor(MouseCursor.FromTexture2D(cursorTexture, 1, 1));
+		_pixel = new Texture2D(GraphicsDevice, 1, 1);
+		_pixel.SetData(new[] { Color.White });
+		_spriteBatch = new SpriteBatch(GraphicsDevice);
+		_desktop = new Desktop();
+
+		try
+		{
 		var locationsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Locations");
 		var locations = LocationLoader.LoadDirectory(locationsDirectory);
 		if (locations.Count == 0)
@@ -228,20 +240,42 @@ public class LlmQuestGame : Game
 		_location = _catalog.Get(StartingLocationId);
 		_background = _backgrounds[_location.Id];
 		_hero = _assets.LoadTexture2D(GraphicsDevice, HeroTexturePath);
-		_pixel = new Texture2D(GraphicsDevice, 1, 1);
-		_pixel.SetData(new[] { Color.White });
 		_movement = new PlayerMovement(_location.GetStartPosition(_background.Width, _background.Height));
 
 		_state = new AdventureState();
 
-		_spriteBatch = new SpriteBatch(GraphicsDevice);
-		_desktop = new Desktop();
 		_hud = new GameHud(_state, _itemIcons, ShowSaveNameScreen, ShowJournalScreen, ShowSpellScreen, ShowCharacterSheet);
 		ShowTitle();
+		}
+		catch (Exception ex)
+		{
+			_loadError = ex.Message;
+			_desktop.Root = new ErrorScreen(ex.Message, Exit);
+		}
 	}
 
 	protected override void Update(GameTime gameTime)
 	{
+		if (_transitionAlpha > 0f)
+		{
+			_transitionAlpha = Math.Max(
+				0f,
+				_transitionAlpha - (float)gameTime.ElapsedGameTime.TotalSeconds / TransitionDuration);
+		}
+
+		if (_loadError is not null)
+		{
+			var errorKeyboard = Keyboard.GetState();
+			if (errorKeyboard.IsKeyDown(Keys.Escape) && !_previousKeyboardState.IsKeyDown(Keys.Escape))
+			{
+				Exit();
+			}
+
+			_previousKeyboardState = errorKeyboard;
+			base.Update(gameTime);
+			return;
+		}
+
 		if (_flow.Mode == GameMode.Playing && !IsModalOpen)
 		{
 			var elapsedSeconds = gameTime.ElapsedGameTime.TotalSeconds;
@@ -385,6 +419,13 @@ public class LlmQuestGame : Game
 	{
 		GraphicsDevice.Clear(Color.Black);
 
+		if (_loadError is not null)
+		{
+			_desktop.Render();
+			base.Draw(gameTime);
+			return;
+		}
+
 		var viewport = GraphicsDevice.Viewport;
 		var destination = ViewportFit.Fit(_background.Width, _background.Height, viewport.Width, viewport.Height);
 
@@ -428,6 +469,12 @@ public class LlmQuestGame : Game
 		_spriteBatch.End();
 
 		_desktop.Render();
+		if (_transitionAlpha > 0f)
+		{
+			_spriteBatch.Begin();
+			_spriteBatch.Draw(_pixel, viewport.Bounds, Color.Black * _transitionAlpha);
+			_spriteBatch.End();
+		}
 		base.Draw(gameTime);
 	}
 
@@ -435,19 +482,27 @@ public class LlmQuestGame : Game
 	{
 		_audio?.Dispose();
 		_audio = null;
-		_desktop.Dispose();
-		_spriteBatch.Dispose();
-		_pixel.Dispose();
-		_hero.Dispose();
-		foreach (var background in _backgrounds.Values)
+		_desktop?.Dispose();
+		_spriteBatch?.Dispose();
+		_pixel?.Dispose();
+		_hero?.Dispose();
+		if (_backgrounds is not null)
 		{
-			background.Dispose();
+			foreach (var background in _backgrounds.Values)
+			{
+				background.Dispose();
+			}
 		}
-		foreach (var icon in _itemIcons.Values)
+
+		if (_itemIcons is not null)
 		{
-			icon.Dispose();
+			foreach (var icon in _itemIcons.Values)
+			{
+				icon.Dispose();
+			}
 		}
-		_assets.Unload();
+
+		_assets?.Unload();
 		base.UnloadContent();
 	}
 
@@ -588,7 +643,7 @@ public class LlmQuestGame : Game
 		_hoveredHotspot = null;
 		_pendingArrivalHotspot = null;
 		_hud.SetHoverName(null);
-		_shopScreen = new ShopScreen(shop, _state, _items, CloseShopScreen);
+		_shopScreen = new ShopScreen(shop, _state, _items, CloseShopScreen, onTrade: () => PlaySound("coin"));
 		_desktop.Root = _shopScreen;
 	}
 
@@ -678,6 +733,7 @@ public class LlmQuestGame : Game
 		_hud.SetHoverName(null);
 		PlayLocationMusic(_location);
 		TryTriggerEncounter(EncounterTrigger.Enter);
+		BeginTransition();
 	}
 
 	private void ExecuteInteraction(Hotspot hotspot, Verb? verb, Item? selectedItem)
@@ -709,6 +765,11 @@ public class LlmQuestGame : Game
 		|| _characterSheetScreen is not null
 		|| _shopScreen is not null;
 
+	private void BeginTransition()
+	{
+		_transitionAlpha = 1f;
+	}
+
 	private void ShowTitle()
 	{
 		ClearModals();
@@ -721,6 +782,7 @@ public class LlmQuestGame : Game
 			ShowLoadScreen,
 			ShowSettingsScreen,
 			Exit);
+		BeginTransition();
 	}
 
 	private void ShowCharacterCreationScreen()
@@ -1000,6 +1062,8 @@ public class LlmQuestGame : Game
 		{
 			_desktop.Root = _hud;
 		}
+
+		BeginTransition();
 	}
 
 	private void ClearModals()
@@ -1064,6 +1128,7 @@ public class LlmQuestGame : Game
 		_hud.SetHoverName(null);
 		_desktop.Root = _hud;
 		TryTriggerEncounter(EncounterTrigger.Enter);
+		BeginTransition();
 	}
 
 	private void ReturnToTitle()
@@ -1088,6 +1153,7 @@ public class LlmQuestGame : Game
 		_pendingArrivalHotspot = null;
 		_hud.SetHoverName(null);
 		_desktop.Root = new VictoryScreen(_quest, ShowCharacterCreationScreen, Exit);
+		BeginTransition();
 	}
 
 	private void OnClientSizeChanged(object? sender, EventArgs e)

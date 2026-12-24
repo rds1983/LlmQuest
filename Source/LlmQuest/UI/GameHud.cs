@@ -33,6 +33,15 @@ public partial class GameHud
 		_state = state;
 		_itemIcons = itemIcons;
 		BuildUI();
+		_buttonWalk.Tooltip = "Walk to a hotspot";
+		_buttonLook.Tooltip = "Examine a hotspot";
+		_buttonTake.Tooltip = "Take something from a hotspot";
+		_buttonUse.Tooltip = "Use a hotspot";
+		_buttonTalk.Tooltip = "Talk to a hotspot";
+		_buttonSave.Tooltip = "Save game";
+		_buttonJournal.Tooltip = "Open quest journal";
+		_buttonSheet.Tooltip = "Open character sheet";
+		_buttonSpells.Tooltip = "Cast an exploration spell";
 		_buttonSave.Click += (_, _) => onSave?.Invoke();
 		_buttonJournal.Click += (_, _) => onJournal?.Invoke();
 		_buttonSpells.Click += (_, _) => onSpells?.Invoke();
@@ -144,7 +153,7 @@ public partial class GameHud
 			else
 			{
 				slot.Content = null;
-				slot.Tooltip = null;
+				slot.Tooltip = "Empty inventory slot";
 				slot.Border = EmptySlotBorder;
 				slot.BorderThickness = new Thickness(0);
 			}

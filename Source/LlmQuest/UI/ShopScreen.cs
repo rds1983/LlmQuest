@@ -10,9 +10,15 @@ public partial class ShopScreen
 	private readonly AdventureState _state;
 	private readonly IReadOnlyDictionary<string, Item> _items;
 	private readonly Action _onClose;
+	private readonly Action? _onTrade;
 	private string _message = string.Empty;
 
-	public ShopScreen(Shop shop, AdventureState state, IReadOnlyDictionary<string, Item> items, Action onClose)
+	public ShopScreen(
+		Shop shop,
+		AdventureState state,
+		IReadOnlyDictionary<string, Item> items,
+		Action onClose,
+		Action? onTrade = null)
 	{
 		ArgumentNullException.ThrowIfNull(shop);
 		ArgumentNullException.ThrowIfNull(state);
@@ -23,6 +29,7 @@ public partial class ShopScreen
 		_state = state;
 		_items = items;
 		_onClose = onClose;
+		_onTrade = onTrade;
 
 		BuildUI();
 		_buttonClose.Click += (_, _) => _onClose();
@@ -55,7 +62,10 @@ public partial class ShopScreen
 			};
 			button.Click += (_, _) =>
 			{
-				ShopService.TryBuy(_shop, capturedEntry.ItemId, _state, _items, out _message);
+				if (ShopService.TryBuy(_shop, capturedEntry.ItemId, _state, _items, out _message))
+				{
+					_onTrade?.Invoke();
+				}
 				Refresh();
 			};
 			row.Widgets.Add(button);
@@ -87,7 +97,10 @@ public partial class ShopScreen
 				};
 				button.Click += (_, _) =>
 				{
-					ShopService.TrySell(_shop, capturedItem.Id, _state, out _message);
+					if (ShopService.TrySell(_shop, capturedItem.Id, _state, out _message))
+					{
+						_onTrade?.Invoke();
+					}
 					Refresh();
 				};
 				row.Widgets.Add(button);

@@ -1,0 +1,12 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="ErrorScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#1E2235">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="900" Spacing="16" Padding="24">
+      <Label Id="_labelTitle" Text="Unable to Load Game Data" HorizontalAlignment="Center" TextColor="Gold" />
+      <Label Id="_labelMessage" HorizontalAlignment="Center" Wrap="true" />
+      <Button Id="_buttonQuit" HorizontalAlignment="Center">
+        <Label Text="Quit" />
+      </Button>
+    </VerticalStackPanel>
+  </Panel>
+</Project>

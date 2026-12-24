@@ -97,6 +97,7 @@ public class AudioCatalogTests : IDisposable
 		Assert.Contains("pickup", catalog.SoundIds);
 		Assert.Contains("door-unlock", catalog.SoundIds);
 		Assert.Contains("fire-pop", catalog.SoundIds);
+		Assert.Contains("coin", catalog.SoundIds);
 
 		var jsonRoot = Path.Combine(testData, "GameJson");
 		var locations = LocationLoader.LoadDirectory(Path.Combine(jsonRoot, "Locations"));

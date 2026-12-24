@@ -28,6 +28,7 @@
     <Content Include="..\LlmQuest\Assets\Json\**\*.json" Link="TestData\GameJson\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\LlmQuest\Assets\Binary\Music\*.wav" Link="TestData\Audio\Music\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\LlmQuest\Assets\Binary\Sounds\*.wav" Link="TestData\Audio\Sounds\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\LlmQuest\Assets\Binary\Images\Items\*.png" Link="TestData\Binary\Images\Items\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

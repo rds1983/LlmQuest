@@ -94,6 +94,30 @@ public class AdventureContentTests
 	}
 
 	[Fact]
+	public void ShippedItems_HaveIconsAndFilesExist()
+	{
+		var items = ItemLoader.LoadDirectory(CategoryDirectory("Items"));
+
+		Assert.All(items, item => Assert.False(string.IsNullOrWhiteSpace(item.Icon)));
+		Assert.Equal("Images/Items/healing-herb.png", items.Single(item => item.Id == "healing-herb").Icon);
+		Assert.Equal("Images/Items/trail-ration.png", items.Single(item => item.Id == "trail-ration").Icon);
+		Assert.Equal("Images/Items/lucky-charm.png", items.Single(item => item.Id == "lucky-charm").Icon);
+
+		foreach (var item in items)
+		{
+			var path = Path.Combine(
+				TestDataDirectory,
+				"Binary",
+				item.Icon.Replace('/', Path.DirectorySeparatorChar));
+			Assert.True(File.Exists(path), $"Missing icon file for item '{item.Id}': '{path}'.");
+			var bytes = File.ReadAllBytes(path);
+			Assert.True(
+				bytes.Length > 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47,
+				$"Item icon '{item.Id}' must be a PNG.");
+		}
+	}
+
+	[Fact]
 	public void ShippedHearthDialogue_ProvidesGuardianGatedEnding()
 	{
 		var golem = MonsterLoader.LoadDirectory(CategoryDirectory("Monsters")).Single(monster => monster.Id == "moss-golem");
