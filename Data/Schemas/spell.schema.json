@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llmquest.example/schemas/spell.schema.json",
+  "title": "Spell",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "manaCost": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "combatEffect": {
+      "type": "string",
+      "enum": ["damage", "heal", "defend"]
+    },
+    "combatPower": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "explorationEffects": {
+      "type": "array",
+      "items": {
+        "$ref": "rule.schema.json#/$defs/effect"
+      }
+    }
+  },
+  "required": ["id", "name", "description", "manaCost"],
+  "additionalProperties": false
+}

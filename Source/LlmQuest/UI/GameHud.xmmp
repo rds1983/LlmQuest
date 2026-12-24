@@ -48,6 +48,9 @@
         <Label Id="_labelRewards" />
         <Label Id="_labelAttributes" />
         <Label Id="_labelSkills" />
+        <Button Id="_buttonSpells" HorizontalAlignment="Left">
+          <Label Text="Cast Spell" />
+        </Button>
       </VerticalStackPanel>
     </Panel>
   </Panel>

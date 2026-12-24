@@ -1,0 +1,8 @@
+{
+  "id": "firebolt",
+  "name": "Firebolt",
+  "description": "A blazing dart of flame that scorches a foe.",
+  "manaCost": 15,
+  "combatEffect": "damage",
+  "combatPower": 5
+}

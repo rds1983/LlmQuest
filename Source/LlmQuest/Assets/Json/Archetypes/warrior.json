@@ -14,5 +14,6 @@
     "magic": 2,
     "stealth": 3,
     "lockpicking": 3
-  }
+  },
+  "spells": []
 }

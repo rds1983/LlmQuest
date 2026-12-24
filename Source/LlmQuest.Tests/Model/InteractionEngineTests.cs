@@ -17,9 +17,10 @@ public class InteractionEngineTests
 		Action<string>? playSound = null,
 		Action<string>? goToLocation = null,
 		Action<string>? startDialogue = null,
-		Action<string>? startCombat = null)
+		Action<string>? startCombat = null,
+		Action<string>? learnSpell = null)
 	{
-		return new InteractionEngine(MakeItems(), playSound, goToLocation, startDialogue, startCombat);
+		return new InteractionEngine(MakeItems(), playSound, goToLocation, startDialogue, startCombat, learnSpell);
 	}
 
 	private static RuleCondition VerbCondition(Verb verb) => new() { Type = ConditionKind.Verb, Verb = verb };
@@ -61,6 +62,9 @@ public class InteractionEngineTests
 
 	private static RuleEffect StartCombatEffect(string monsterId) =>
 		new() { Type = EffectKind.StartCombat, MonsterId = monsterId };
+
+	private static RuleEffect LearnSpellEffect(string spellId) =>
+		new() { Type = EffectKind.LearnSpell, SpellId = spellId };
 
 	private static InteractionRule Rule(IEnumerable<RuleCondition> conditions, IEnumerable<RuleEffect> effects)
 	{
@@ -279,14 +283,29 @@ public class InteractionEngineTests
 	}
 
 	[Fact]
-	public void TryExecute_WithoutHooks_IgnoresLocationSoundDialogueAndCombatEffects()
+	public void TryExecute_LearnSpellEffect_InvokesHook()
+	{
+		var state = new AdventureState();
+		string? learnedSpell = null;
+		var engine = MakeEngine(learnSpell: id => learnedSpell = id);
+		var rules = new[]
+		{
+			Rule(new[] { VerbCondition(Verb.Use) }, new[] { LearnSpellEffect("glow") }),
+		};
+
+		Assert.True(engine.TryExecute(rules, state, Verb.Use, null));
+		Assert.Equal("glow", learnedSpell);
+	}
+
+	[Fact]
+	public void TryExecute_WithoutHooks_IgnoresLocationSoundDialogueCombatAndSpellEffects()
 	{
 		var state = new AdventureState();
 		var rules = new[]
 		{
 			Rule(
 				new[] { VerbCondition(Verb.Walk) },
-				new[] { GoToLocationEffect("market"), PlaySoundEffect("door-creak"), StartDialogueEffect("hearth-spirit"), StartCombatEffect("moss-golem") }),
+				new[] { GoToLocationEffect("market"), PlaySoundEffect("door-creak"), StartDialogueEffect("hearth-spirit"), StartCombatEffect("moss-golem"), LearnSpellEffect("glow") }),
 		};
 
 		Assert.True(MakeEngine().TryExecute(rules, state, Verb.Walk, null));

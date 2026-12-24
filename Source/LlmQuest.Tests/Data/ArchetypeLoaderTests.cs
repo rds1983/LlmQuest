@@ -19,15 +19,16 @@ public class ArchetypeLoaderTests : IDisposable
 		}
 	}
 
-	private static string ArchetypeJson(string attributes = """{"strength":14,"agility":10,"intelligence":8,"vitality":14,"charisma":9}""", string skills = """{"combat":12,"magic":2,"stealth":3,"lockpicking":3}""")
+	private static string ArchetypeJson(string attributes = """{"strength":14,"agility":10,"intelligence":8,"vitality":14,"charisma":9}""", string skills = """{"combat":12,"magic":2,"stealth":3,"lockpicking":3}""", string? spells = null)
 	{
+		var spellsProperty = spells is null ? string.Empty : $",{Environment.NewLine}  \"spells\": {spells}";
 		return $$"""
 		{
 		  "id": "warrior",
 		  "name": "Warrior",
 		  "description": "A sturdy fighter.",
 		  "attributes": {{attributes}},
-		  "skills": {{skills}}
+		  "skills": {{skills}}{{spellsProperty}}
 		}
 		""";
 	}
@@ -49,6 +50,27 @@ public class ArchetypeLoaderTests : IDisposable
 		Assert.Equal(2, archetype.Skills.Magic);
 		Assert.Equal(3, archetype.Skills.Stealth);
 		Assert.Equal(3, archetype.Skills.Lockpicking);
+		Assert.Empty(archetype.Spells);
+	}
+
+	[Fact]
+	public void Parse_WithSpells_ReadsSpellIds()
+	{
+		var archetype = ArchetypeLoader.Parse(ArchetypeJson(spells: """["spark", "mend"]"""));
+
+		Assert.Equal(new[] { "spark", "mend" }, archetype.Spells);
+	}
+
+	[Theory]
+	[InlineData("null", "spells")]
+	[InlineData("""["spark", ""]""", "empty")]
+	[InlineData("""["spark", "SPARK"]""", "duplicate")]
+	public void Parse_InvalidSpells_ThrowsInvalidDataException(string spells, string expected)
+	{
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			ArchetypeLoader.Parse(ArchetypeJson(spells: spells)));
+
+		Assert.Contains(expected, ex.Message, StringComparison.OrdinalIgnoreCase);
 	}
 
 	[Fact]

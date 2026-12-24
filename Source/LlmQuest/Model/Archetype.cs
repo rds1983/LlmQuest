@@ -11,4 +11,6 @@ public sealed class Archetype
 	public CharacterAttributes Attributes { get; init; } = new();
 
 	public CharacterSkills Skills { get; init; } = new();
+
+	public List<string> Spells { get; init; } = new();
 }

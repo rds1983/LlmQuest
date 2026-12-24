@@ -123,5 +123,25 @@ public static class ArchetypeLoader
 		CharacterValidator.ValidateStat(archetype.Skills.Magic, $"Archetype '{archetype.Id}' Magic");
 		CharacterValidator.ValidateStat(archetype.Skills.Stealth, $"Archetype '{archetype.Id}' Stealth");
 		CharacterValidator.ValidateStat(archetype.Skills.Lockpicking, $"Archetype '{archetype.Id}' Lockpicking");
+
+		if (archetype.Spells is null)
+		{
+			throw new InvalidDataException($"Archetype '{archetype.Id}' has invalid 'spells' (expected an array).");
+		}
+
+		var spellIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		for (var i = 0; i < archetype.Spells.Count; i++)
+		{
+			var spellId = archetype.Spells[i];
+			if (string.IsNullOrWhiteSpace(spellId))
+			{
+				throw new InvalidDataException($"Archetype '{archetype.Id}' spell entry {i} is empty.");
+			}
+
+			if (!spellIds.Add(spellId))
+			{
+				throw new InvalidDataException($"Archetype '{archetype.Id}' contains duplicate spell '{spellId}'.");
+			}
+		}
 	}
 }

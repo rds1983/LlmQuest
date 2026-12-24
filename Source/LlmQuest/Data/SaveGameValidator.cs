@@ -74,6 +74,13 @@ public static class SaveGameValidator
 
 		ValidateNameList(save.Inventory, "inventory");
 
+		if (save.KnownSpells is null)
+		{
+			throw new InvalidDataException("Save has invalid 'knownSpells' (expected an array).");
+		}
+
+		ValidateNameList(save.KnownSpells, "knownSpells");
+
 		if (save.Flags is null)
 		{
 			throw new InvalidDataException("Save has invalid 'flags' (expected an array).");
@@ -136,7 +143,8 @@ public static class SaveGameValidator
 		LocationCatalog catalog,
 		IReadOnlyDictionary<string, Item> items,
 		IReadOnlyDictionary<string, Quest> quests,
-		IReadOnlyCollection<Archetype>? archetypes = null)
+		IReadOnlyCollection<Archetype>? archetypes = null,
+		IReadOnlyDictionary<string, Spell>? spells = null)
 	{
 		ArgumentNullException.ThrowIfNull(save);
 		ArgumentNullException.ThrowIfNull(catalog);
@@ -151,6 +159,17 @@ public static class SaveGameValidator
 			if (!archetypes.Any(archetype => string.Equals(archetype.Id, archetypeId, StringComparison.OrdinalIgnoreCase)))
 			{
 				throw new InvalidDataException($"Save references unknown archetype '{archetypeId}'.");
+			}
+		}
+
+		if (spells is not null)
+		{
+			foreach (var spellId in save.KnownSpells)
+			{
+				if (!spells.ContainsKey(spellId))
+				{
+					throw new InvalidDataException($"Save references unknown spell '{spellId}'.");
+				}
 			}
 		}
 

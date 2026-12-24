@@ -24,7 +24,8 @@ public partial class GameHud
 		AdventureState state,
 		IReadOnlyDictionary<string, Texture2D> itemIcons,
 		Action? onSave = null,
-		Action? onJournal = null)
+		Action? onJournal = null,
+		Action? onSpells = null)
 	{
 		ArgumentNullException.ThrowIfNull(state);
 		ArgumentNullException.ThrowIfNull(itemIcons);
@@ -33,6 +34,7 @@ public partial class GameHud
 		BuildUI();
 		_buttonSave.Click += (_, _) => onSave?.Invoke();
 		_buttonJournal.Click += (_, _) => onJournal?.Invoke();
+		_buttonSpells.Click += (_, _) => onSpells?.Invoke();
 
 		_verbLabels = new Dictionary<Verb, Label>
 		{
@@ -107,6 +109,7 @@ public partial class GameHud
 		_labelRewards.Text = $"XP {_state.Experience}    Coins {_state.Coins}";
 		_labelAttributes.Text = $"STR {character.Attributes.Strength}  AGI {character.Attributes.Agility}  INT {character.Attributes.Intelligence}  VIT {character.Attributes.Vitality}  CHA {character.Attributes.Charisma}";
 		_labelSkills.Text = $"Combat {character.Skills.Combat}  Magic {character.Skills.Magic}  Stealth {character.Skills.Stealth}  Lockpicking {character.Skills.Lockpicking}";
+		_buttonSpells.Enabled = _state.Spells.Any(spell => spell.ExplorationEffects.Count > 0 && _state.Mana >= spell.ManaCost);
 	}
 
 	private static string FormatArchetype(string archetypeId)

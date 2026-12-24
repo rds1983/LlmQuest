@@ -14,5 +14,6 @@
     "magic": 14,
     "stealth": 3,
     "lockpicking": 5
-  }
+  },
+  "spells": ["spark", "mend", "ward"]
 }

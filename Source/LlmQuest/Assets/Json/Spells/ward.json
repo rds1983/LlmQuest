@@ -1,0 +1,8 @@
+{
+  "id": "ward",
+  "name": "Ward",
+  "description": "Raises a shimmering barrier that absorbs the next blow.",
+  "manaCost": 8,
+  "combatEffect": "defend",
+  "combatPower": 6
+}

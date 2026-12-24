@@ -601,6 +601,145 @@ public class GameDataValidatorTests
 		};
 	}
 
+	[Fact]
+	public void Validate_LearnSpellKnownSpell_DoesNotThrow()
+	{
+		var location = MakeLocation(
+			"village",
+			MakeHotspot(
+				"well",
+				MakeRule(
+					new RuleCondition[] { VerbCondition(Verb.Use) },
+					new RuleEffect[] { LearnSpellEffect("glow") })));
+
+		GameDataValidator.Validate(
+			new[] { location },
+			new[] { MakeItem() },
+			new[] { MakeQuest() },
+			Array.Empty<Dialogue>(),
+			null,
+			null,
+			new[] { MakeSpell("glow") },
+			null);
+	}
+
+	[Fact]
+	public void Validate_LearnSpellUnknownSpell_ThrowsInvalidDataException()
+	{
+		var location = MakeLocation(
+			"village",
+			MakeHotspot(
+				"well",
+				MakeRule(
+					new RuleCondition[] { VerbCondition(Verb.Use) },
+					new RuleEffect[] { LearnSpellEffect("missing-spell") })));
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			GameDataValidator.Validate(
+				new[] { location },
+				new[] { MakeItem() },
+				new[] { MakeQuest() },
+				Array.Empty<Dialogue>(),
+				null,
+				null,
+				new[] { MakeSpell("glow") },
+				null));
+
+		Assert.Contains("missing-spell", ex.Message);
+	}
+
+	[Fact]
+	public void Validate_SpellExplorationEffectReferences_AreChecked()
+	{
+		var spell = new Spell
+		{
+			Id = "wish",
+			Name = "Wish",
+			Description = "Creates an item.",
+			ManaCost = 5,
+			ExplorationEffects = new List<RuleEffect>
+			{
+				new() { Type = EffectKind.GiveItem, ItemId = "missing-item" },
+			},
+		};
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			GameDataValidator.Validate(
+				Array.Empty<Location>(),
+				new[] { MakeItem() },
+				new[] { MakeQuest() },
+				Array.Empty<Dialogue>(),
+				null,
+				null,
+				new[] { spell },
+				null));
+
+		Assert.Contains("missing-item", ex.Message);
+	}
+
+	[Fact]
+	public void Validate_ArchetypeStartingSpells_AreChecked()
+	{
+		var archetype = new Archetype
+		{
+			Id = "mage",
+			Name = "Mage",
+			Description = "Spellcaster.",
+			Attributes = new CharacterAttributes { Strength = 1, Agility = 1, Intelligence = 1, Vitality = 1, Charisma = 1 },
+			Skills = new CharacterSkills { Combat = 1, Magic = 1, Stealth = 1, Lockpicking = 1 },
+			Spells = new List<string> { "spark" },
+		};
+
+		GameDataValidator.Validate(
+			Array.Empty<Location>(),
+			new[] { MakeItem() },
+			new[] { MakeQuest() },
+			Array.Empty<Dialogue>(),
+			null,
+			null,
+			new[] { MakeSpell("spark") },
+			new[] { archetype });
+
+		archetype = new Archetype
+		{
+			Id = "mage",
+			Name = "Mage",
+			Description = "Spellcaster.",
+			Attributes = archetype.Attributes,
+			Skills = archetype.Skills,
+			Spells = new List<string> { "missing-spell" },
+		};
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			GameDataValidator.Validate(
+				Array.Empty<Location>(),
+				new[] { MakeItem() },
+				new[] { MakeQuest() },
+				Array.Empty<Dialogue>(),
+				null,
+				null,
+				new[] { MakeSpell("spark") },
+				new[] { archetype }));
+
+		Assert.Contains("missing-spell", ex.Message);
+	}
+
+	private static RuleEffect LearnSpellEffect(string spellId) =>
+		new() { Type = EffectKind.LearnSpell, SpellId = spellId };
+
+	private static Spell MakeSpell(string id)
+	{
+		return new Spell
+		{
+			Id = id,
+			Name = id,
+			Description = "Spell.",
+			ManaCost = 5,
+			CombatEffect = SpellCombatEffect.Damage,
+			CombatPower = 1,
+		};
+	}
+
 	private static RuleEffect StartCombatEffect(string monsterId) =>
 		new() { Type = EffectKind.StartCombat, MonsterId = monsterId };
 

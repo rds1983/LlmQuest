@@ -42,6 +42,31 @@ public class SaveRestorerTests
 		};
 	}
 
+	private static Dictionary<string, Spell> MakeSpells()
+	{
+		return new Dictionary<string, Spell>(StringComparer.OrdinalIgnoreCase)
+		{
+			["spark"] = new Spell
+			{
+				Id = "spark",
+				Name = "Spark",
+				Description = "Zap.",
+				ManaCost = 10,
+				CombatEffect = SpellCombatEffect.Damage,
+				CombatPower = 1,
+			},
+			["mend"] = new Spell
+			{
+				Id = "mend",
+				Name = "Mend",
+				Description = "Heal.",
+				ManaCost = 10,
+				CombatEffect = SpellCombatEffect.Heal,
+				CombatPower = 12,
+			},
+		};
+	}
+
 	private static Character MakeCharacter()
 	{
 		return new Character
@@ -66,7 +91,7 @@ public class SaveRestorerTests
 		};
 	}
 
-	private static SaveGame MakeSave()
+	private static SaveGame MakeSave(IEnumerable<string>? knownSpells = null)
 	{
 		return new SaveGame
 		{
@@ -81,6 +106,7 @@ public class SaveRestorerTests
 			HeroX = 100f,
 			HeroY = 200f,
 			Inventory = new List<string>(),
+			KnownSpells = knownSpells?.ToList() ?? new List<string>(),
 			Flags = new List<string>(),
 			Mode = GameMode.Playing,
 			Narration = "Restored.",
@@ -306,5 +332,52 @@ public class SaveRestorerTests
 		Assert.Equal(state.MaxMana, state.Mana);
 		Assert.Equal(0, state.Experience);
 		Assert.Equal(0, state.Coins);
+	}
+
+	[Fact]
+	public void RestoreState_RestoresKnownSpells()
+	{
+		var save = MakeSave(new[] { "spark", "mend" });
+		var state = new AdventureState();
+
+		SaveRestorer.RestoreState(
+			save,
+			state,
+			MakeCatalog(),
+			MakeItems(),
+			MakeQuests(),
+			spells: MakeSpells());
+
+		Assert.Equal(2, state.Spells.Count);
+		Assert.True(state.HasSpell("spark"));
+		Assert.True(state.HasSpell("MEND"));
+	}
+
+	[Fact]
+	public void RestoreState_UnknownKnownSpell_ThrowsInvalidDataException()
+	{
+		var save = MakeSave(new[] { "missing-spell" });
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			SaveRestorer.RestoreState(
+				save,
+				new AdventureState(),
+				MakeCatalog(),
+				MakeItems(),
+				MakeQuests(),
+				spells: MakeSpells()));
+
+		Assert.Contains("missing-spell", ex.Message);
+	}
+
+	[Fact]
+	public void ApplyState_KnownSpellsWithoutCatalog_ThrowsInvalidDataException()
+	{
+		var save = MakeSave(new[] { "spark" });
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			SaveRestorer.ApplyState(save, new AdventureState(), MakeItems()));
+
+		Assert.Contains("spark", ex.Message);
 	}
 }

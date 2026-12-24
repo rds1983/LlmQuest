@@ -234,6 +234,54 @@ public class AdventureStateTests
 	}
 
 	[Fact]
+	public void LearnSpell_TracksKnownSpellsAndRaisesChanged()
+	{
+		var state = new AdventureState();
+		Assert.Empty(state.Spells);
+		Assert.False(state.HasSpell("spark"));
+		Assert.Throws<InvalidOperationException>(() => state.LearnSpell(MakeSpell("spark")));
+
+		state.SetCharacter(MakeResourceCharacter());
+		var changedCount = 0;
+		state.Changed += (_, _) => changedCount++;
+
+		Assert.True(state.LearnSpell(MakeSpell("spark")));
+		Assert.True(state.HasSpell("SPARK"));
+		Assert.Single(state.Spells);
+		Assert.Equal(1, changedCount);
+		Assert.False(state.LearnSpell(MakeSpell("spark")));
+		Assert.Equal(1, changedCount);
+		Assert.False(state.HasSpell(string.Empty));
+		Assert.Throws<ArgumentNullException>(() => state.LearnSpell(null!));
+	}
+
+	[Fact]
+	public void Reset_ClearsKnownSpells()
+	{
+		var state = new AdventureState();
+		state.SetCharacter(MakeResourceCharacter());
+		state.LearnSpell(MakeSpell("spark"));
+
+		state.Reset();
+
+		Assert.Empty(state.Spells);
+		Assert.False(state.HasSpell("spark"));
+	}
+
+	private static Spell MakeSpell(string id)
+	{
+		return new Spell
+		{
+			Id = id,
+			Name = id,
+			Description = "Spell.",
+			ManaCost = 1,
+			CombatEffect = SpellCombatEffect.Damage,
+			CombatPower = 1,
+		};
+	}
+
+	[Fact]
 	public void SelectVerb_SetsSelection_AndRaisesChanged()
 	{
 		var state = new AdventureState();

@@ -10,7 +10,8 @@ public static class SaveRestorer
 		LocationCatalog catalog,
 		IReadOnlyDictionary<string, Item> items,
 		IReadOnlyDictionary<string, Quest> quests,
-		IReadOnlyCollection<Archetype>? archetypes = null)
+		IReadOnlyCollection<Archetype>? archetypes = null,
+		IReadOnlyDictionary<string, Spell>? spells = null)
 	{
 		ArgumentNullException.ThrowIfNull(save);
 		ArgumentNullException.ThrowIfNull(state);
@@ -18,14 +19,21 @@ public static class SaveRestorer
 		ArgumentNullException.ThrowIfNull(items);
 		ArgumentNullException.ThrowIfNull(quests);
 
-		SaveGameValidator.ValidateReferences(save, catalog, items, quests, archetypes);
-		ApplyState(save, state, items);
+		SaveGameValidator.ValidateReferences(
+			save,
+			catalog,
+			items,
+			quests,
+			archetypes,
+			spells);
+		ApplyState(save, state, items, spells);
 	}
 
 	public static void ApplyState(
 		SaveGame save,
 		AdventureState state,
-		IReadOnlyDictionary<string, Item> items)
+		IReadOnlyDictionary<string, Item> items,
+		IReadOnlyDictionary<string, Spell>? spells = null)
 	{
 		ArgumentNullException.ThrowIfNull(save);
 		ArgumentNullException.ThrowIfNull(state);
@@ -52,6 +60,16 @@ public static class SaveRestorer
 			}
 
 			state.AddItem(item);
+		}
+
+		foreach (var spellId in save.KnownSpells)
+		{
+			if (spells is null || !spells.TryGetValue(spellId, out var spell))
+			{
+				throw new InvalidDataException($"Save references unknown spell '{spellId}'.");
+			}
+
+			state.LearnSpell(spell);
 		}
 
 		foreach (var flagId in save.Flags)

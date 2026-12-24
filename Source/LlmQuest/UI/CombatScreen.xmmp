@@ -22,6 +22,12 @@
           <Label Text="Flee" />
         </Button>
       </HorizontalStackPanel>
+      <VerticalStackPanel Id="_panelSpells" HorizontalAlignment="Center" Spacing="6" Visible="false">
+        <VerticalStackPanel Id="_panelSpellButtons" HorizontalAlignment="Center" Spacing="6" />
+        <Button Id="_buttonSpellBack" HorizontalAlignment="Center">
+          <Label Text="Back" />
+        </Button>
+      </VerticalStackPanel>
       <Button Id="_buttonContinue" HorizontalAlignment="Center" Visible="false">
         <Label Text="Continue" />
       </Button>

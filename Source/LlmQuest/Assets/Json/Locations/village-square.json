@@ -103,6 +103,18 @@
         },
         {
           "conditions": [
+            { "type": "verb", "verb": "use" },
+            { "type": "flag", "flagId": "village-square.well.spells", "value": false }
+          ],
+          "effects": [
+            { "type": "say", "text": "You draw a bucket of cold water. Runes glimmer on the well's rim, and the spells Glow and Firebolt imprint themselves on your memory." },
+            { "type": "learnSpell", "spellId": "glow" },
+            { "type": "learnSpell", "spellId": "firebolt" },
+            { "type": "setFlag", "flagId": "village-square.well.spells" }
+          ]
+        },
+        {
+          "conditions": [
             { "type": "verb", "verb": "use" }
           ],
           "effects": [

@@ -1,0 +1,13 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="SpellScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#000000AA">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="640" Spacing="10" Padding="20" Background="#1E2235">
+      <Label Id="_labelTitle" Text="Spells" HorizontalAlignment="Center" TextColor="Gold" />
+      <Label Id="_labelInfo" HorizontalAlignment="Center" />
+      <VerticalStackPanel Id="_panelSpells" Spacing="6" HorizontalAlignment="Center" />
+      <Button Id="_buttonBack" HorizontalAlignment="Center">
+        <Label Text="Back" />
+      </Button>
+    </VerticalStackPanel>
+  </Panel>
+</Project>

@@ -8,6 +8,7 @@ public partial class CombatScreen
 	private readonly CombatEncounter _encounter;
 	private readonly Action _onExit;
 	private readonly Action _onDefeat;
+	private bool _spellPickerOpen;
 
 	public CombatScreen(CombatEncounter encounter, Action onExit, Action onDefeat)
 	{
@@ -21,9 +22,14 @@ public partial class CombatScreen
 
 		BuildUI();
 		_buttonAttack.Click += (_, _) => Perform(() => _encounter.Attack());
-		_buttonSpell.Click += (_, _) => Perform(() => _encounter.CastSpell());
+		_buttonSpell.Click += (_, _) => ShowSpellPicker();
 		_buttonItem.Click += (_, _) => Perform(() => _encounter.UseItem());
 		_buttonFlee.Click += (_, _) => Perform(() => _encounter.TryFlee());
+		_buttonSpellBack.Click += (_, _) =>
+		{
+			_spellPickerOpen = false;
+			Refresh();
+		};
 		_buttonContinue.Click += (_, _) =>
 		{
 			if (_encounter.Outcome == CombatOutcome.Defeat)
@@ -36,6 +42,29 @@ public partial class CombatScreen
 			}
 		};
 
+		Refresh();
+	}
+
+	private void ShowSpellPicker()
+	{
+		if (_encounter.IsFinished || !_encounter.CanCastAnySpell)
+		{
+			return;
+		}
+
+		_spellPickerOpen = true;
+		Refresh();
+	}
+
+	private void CastSpell(Spell spell)
+	{
+		if (_encounter.IsFinished || !_encounter.CanCastSpell(spell))
+		{
+			return;
+		}
+
+		_encounter.CastSpell(spell);
+		_spellPickerOpen = false;
 		Refresh();
 	}
 
@@ -59,6 +88,7 @@ public partial class CombatScreen
 
 		if (_encounter.IsFinished)
 		{
+			_spellPickerOpen = false;
 			_labelTitle.Text = _encounter.Outcome switch
 			{
 				CombatOutcome.Victory => "Victory!",
@@ -67,6 +97,8 @@ public partial class CombatScreen
 				_ => "Combat",
 			};
 			_panelActions.Visible = false;
+			_panelSpells.Visible = false;
+			_panelLog.Height = 260;
 			_buttonContinue.Visible = true;
 			((Label)_buttonContinue.Content!).Text = _encounter.Outcome == CombatOutcome.Defeat
 				? "Return to Title"
@@ -75,11 +107,47 @@ public partial class CombatScreen
 		}
 
 		_labelTitle.Text = "Combat";
-		_panelActions.Visible = true;
 		_buttonContinue.Visible = false;
-		_buttonSpell.Enabled = _encounter.CanCastSpell;
-		_buttonSpell.Tooltip = $"Costs {CombatRules.SpellManaCost} mana";
+		_buttonSpell.Enabled = _encounter.CanCastAnySpell;
+		_buttonSpell.Tooltip = "Choose a spell";
 		_buttonItem.Enabled = _encounter.CanUseItem;
 		_buttonItem.Tooltip = _encounter.FindUsableItem()?.Name;
+
+		if (_spellPickerOpen)
+		{
+			_panelLog.Height = 120;
+			_panelActions.Visible = false;
+			_panelSpells.Visible = true;
+			RefreshSpellButtons();
+			return;
+		}
+
+		_panelLog.Height = 260;
+		_panelSpells.Visible = false;
+		_panelActions.Visible = true;
+	}
+
+	private void RefreshSpellButtons()
+	{
+		_panelSpellButtons.Widgets.Clear();
+		var spells = _encounter.KnownSpells.Where(spell => spell.CombatEffect is not null).ToList();
+		if (spells.Count == 0)
+		{
+			_panelSpellButtons.Widgets.Add(new Label { Text = "No combat spells known." });
+			return;
+		}
+
+		foreach (var spell in spells)
+		{
+			var capturedSpell = spell;
+			var button = new Button
+			{
+				Content = new Label { Text = $"{spell.Name} ({spell.ManaCost} MP)" },
+				Enabled = _encounter.CanCastSpell(spell),
+				Tooltip = spell.Description,
+			};
+			button.Click += (_, _) => CastSpell(capturedSpell);
+			_panelSpellButtons.Widgets.Add(button);
+		}
 	}
 }

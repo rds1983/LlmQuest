@@ -12,4 +12,5 @@ public enum EffectKind
 	PlaySound,
 	StartDialogue,
 	StartCombat,
+	LearnSpell,
 }

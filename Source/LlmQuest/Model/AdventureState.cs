@@ -3,6 +3,7 @@ namespace LlmQuest.Model;
 public sealed class AdventureState
 {
 	private readonly List<Item> _inventory = new();
+	private readonly List<Spell> _spells = new();
 	private readonly HashSet<string> _flags = new(StringComparer.OrdinalIgnoreCase);
 
 	public Verb? SelectedVerb { get; private set; }
@@ -10,6 +11,8 @@ public sealed class AdventureState
 	public Item? SelectedItem { get; private set; }
 
 	public IReadOnlyList<Item> Inventory => _inventory;
+
+	public IReadOnlyList<Spell> Spells => _spells;
 
 	public IReadOnlyCollection<string> Flags => _flags;
 
@@ -107,6 +110,31 @@ public sealed class AdventureState
 			SelectedItem = null;
 		}
 
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
+
+	public bool HasSpell(string spellId)
+	{
+		if (string.IsNullOrWhiteSpace(spellId))
+		{
+			return false;
+		}
+
+		return _spells.Any(spell => string.Equals(spell.Id, spellId, StringComparison.OrdinalIgnoreCase));
+	}
+
+	public bool LearnSpell(Spell spell)
+	{
+		ArgumentNullException.ThrowIfNull(spell);
+		RequireCharacter();
+
+		if (HasSpell(spell.Id))
+		{
+			return false;
+		}
+
+		_spells.Add(spell);
 		Changed?.Invoke(this, EventArgs.Empty);
 		return true;
 	}
@@ -256,6 +284,7 @@ public sealed class AdventureState
 	public void Reset()
 	{
 		_inventory.Clear();
+		_spells.Clear();
 		_flags.Clear();
 		SelectedVerb = null;
 		SelectedItem = null;

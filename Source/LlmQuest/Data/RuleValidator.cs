@@ -148,6 +148,13 @@ public static class RuleValidator
 				}
 				break;
 
+			case EffectKind.LearnSpell:
+				if (string.IsNullOrWhiteSpace(effect.SpellId))
+				{
+					throw new InvalidDataException($"{context} has a 'learnSpell' effect without spellId.");
+				}
+				break;
+
 			case null:
 				throw new InvalidDataException($"{context} has an effect without a type.");
 

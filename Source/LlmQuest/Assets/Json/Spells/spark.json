@@ -1,0 +1,8 @@
+{
+  "id": "spark",
+  "name": "Spark",
+  "description": "A quick crackle of arcane energy that strikes a foe.",
+  "manaCost": 10,
+  "combatEffect": "damage",
+  "combatPower": 1
+}

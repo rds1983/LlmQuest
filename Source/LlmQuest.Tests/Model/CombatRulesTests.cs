@@ -55,13 +55,14 @@ public class CombatRulesTests
 	}
 
 	[Fact]
-	public void SpellDamage_AddsIntelligenceHalfMagicAndRollMinusDefense()
+	public void SpellDamage_AddsPowerIntelligenceHalfMagicAndRollMinusDefense()
 	{
 		var character = MakeMage();
 		var monster = MakeMonster();
 
-		Assert.Equal(23, CombatRules.SpellDamage(character, monster, 4));
-		Assert.Equal(1, CombatRules.SpellDamage(character, MakeMonster(defense: 30), 1));
+		Assert.Equal(24, CombatRules.SpellDamage(character, monster, 1, 4));
+		Assert.Equal(28, CombatRules.SpellDamage(character, monster, 5, 4));
+		Assert.Equal(1, CombatRules.SpellDamage(character, MakeMonster(defense: 30), 1, 1));
 	}
 
 	[Fact]
@@ -111,8 +112,8 @@ public class CombatRulesTests
 
 		Assert.Throws<ArgumentNullException>(() => CombatRules.PlayerAttackDamage(null!, monster, 1));
 		Assert.Throws<ArgumentNullException>(() => CombatRules.PlayerAttackDamage(character, null!, 1));
-		Assert.Throws<ArgumentNullException>(() => CombatRules.SpellDamage(null!, monster, 1));
-		Assert.Throws<ArgumentNullException>(() => CombatRules.SpellDamage(character, null!, 1));
+		Assert.Throws<ArgumentNullException>(() => CombatRules.SpellDamage(null!, monster, 1, 1));
+		Assert.Throws<ArgumentNullException>(() => CombatRules.SpellDamage(character, null!, 1, 1));
 		Assert.Throws<ArgumentNullException>(() => CombatRules.PlayerDefense(null!));
 		Assert.Throws<ArgumentNullException>(() => CombatRules.MonsterDamage(null!, character, 1));
 		Assert.Throws<ArgumentNullException>(() => CombatRules.MonsterDamage(monster, null!, 1));

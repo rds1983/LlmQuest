@@ -40,6 +40,7 @@ public class LlmQuestGame : Game
 	private JournalScreen? _journalScreen;
 	private CharacterCreationScreen? _characterCreationScreen;
 	private CombatScreen? _combatScreen;
+	private SpellScreen? _spellScreen;
 	private SettingsStore _settingsStore = null!;
 	private GameSettings _settings = null!;
 	private SaveStore _saveStore = null!;
@@ -53,6 +54,7 @@ public class LlmQuestGame : Game
 	private Dictionary<string, Quest> _quests = null!;
 	private Dictionary<string, Archetype> _archetypes = null!;
 	private Dictionary<string, Monster> _monsters = null!;
+	private Dictionary<string, Spell> _spells = null!;
 	private InteractionEngine _interactions = null!;
 	private Dictionary<string, Texture2D> _itemIcons = null!;
 	private Texture2D _background = null!;
@@ -167,14 +169,28 @@ public class LlmQuestGame : Game
 			_monsters[monster.Id] = monster;
 		}
 
-		GameDataValidator.Validate(locations, items, quests, dialogues, audioCatalog, monsters);
+		var spellsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Spells");
+		var spells = SpellLoader.LoadDirectory(spellsDirectory);
+		if (spells.Count == 0)
+		{
+			throw new InvalidOperationException($"No spells found in '{spellsDirectory}'.");
+		}
+
+		_spells = new Dictionary<string, Spell>(StringComparer.OrdinalIgnoreCase);
+		foreach (var spell in spells)
+		{
+			_spells[spell.Id] = spell;
+		}
+
+		GameDataValidator.Validate(locations, items, quests, dialogues, audioCatalog, monsters, spells, archetypes);
 		_quest = quests[0];
 		_interactions = new InteractionEngine(
 			_items,
 			playSound: PlaySound,
 			goToLocation: TravelToLocation,
 			startDialogue: StartDialogue,
-			startCombat: StartCombat);
+			startCombat: StartCombat,
+			learnSpell: LearnSpell);
 		_saveStore = new SaveStore(Path.Combine(AppContext.BaseDirectory, "Saves"));
 
 		_itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
@@ -203,7 +219,7 @@ public class LlmQuestGame : Game
 
 		_spriteBatch = new SpriteBatch(GraphicsDevice);
 		_desktop = new Desktop();
-		_hud = new GameHud(_state, _itemIcons, ShowSaveNameScreen, ShowJournalScreen);
+		_hud = new GameHud(_state, _itemIcons, ShowSaveNameScreen, ShowJournalScreen, ShowSpellScreen);
 		ShowTitle();
 	}
 
@@ -293,6 +309,10 @@ public class LlmQuestGame : Game
 			}
 			else if (_combatScreen is not null)
 			{
+			}
+			else if (_spellScreen is not null)
+			{
+				CloseSpellScreen();
 			}
 			else if (_journalScreen is not null)
 			{
@@ -468,6 +488,69 @@ public class LlmQuestGame : Game
 		ReturnToTitle();
 	}
 
+	private void LearnSpell(string spellId)
+	{
+		if (!_spells.TryGetValue(spellId, out var spell))
+		{
+			throw new InvalidOperationException($"Cannot learn unknown spell '{spellId}'.");
+		}
+
+		_state.LearnSpell(spell);
+	}
+
+	private void ShowSpellScreen()
+	{
+		if (_flow.Mode != GameMode.Playing || IsModalOpen)
+		{
+			return;
+		}
+
+		_hoveredHotspot = null;
+		_pendingArrivalHotspot = null;
+		_hud.SetHoverName(null);
+		_spellScreen = new SpellScreen(_state, CastExplorationSpell, CloseSpellScreen);
+		_desktop.Root = _spellScreen;
+	}
+
+	private void CloseSpellScreen()
+	{
+		if (_spellScreen is null)
+		{
+			return;
+		}
+
+		_spellScreen = null;
+		_desktop.Root = _hud;
+	}
+
+	private void CastExplorationSpell(string spellId)
+	{
+		if (_flow.Mode != GameMode.Playing || _spellScreen is null)
+		{
+			return;
+		}
+
+		if (!_spells.TryGetValue(spellId, out var spell)
+			|| !_state.HasSpell(spell.Id)
+			|| spell.ExplorationEffects.Count == 0)
+		{
+			return;
+		}
+
+		if (!_state.SpendMana(spell.ManaCost))
+		{
+			return;
+		}
+
+		CloseSpellScreen();
+		_interactions.Apply(spell.ExplorationEffects, _state);
+		if (_state.IsQuestCompleted && _flow.Mode == GameMode.Playing)
+		{
+			_flow.CompleteQuest();
+			ShowVictory();
+		}
+	}
+
 	private void StartDialogue(string dialogueId)
 	{
 		if (!_dialogues.TryGetValue(dialogueId, out var dialogue))
@@ -541,7 +624,8 @@ public class LlmQuestGame : Game
 		|| _settingsScreen is not null
 		|| _journalScreen is not null
 		|| _characterCreationScreen is not null
-		|| _combatScreen is not null;
+		|| _combatScreen is not null
+		|| _spellScreen is not null;
 
 	private void ShowTitle()
 	{
@@ -791,6 +875,7 @@ public class LlmQuestGame : Game
 			HeroX = _movement.Position.X,
 			HeroY = _movement.Position.Y,
 			Inventory = _state.Inventory.Select(item => item.Id).ToList(),
+			KnownSpells = _state.Spells.Select(spell => spell.Id).ToList(),
 			Flags = _state.Flags.OrderBy(flag => flag, StringComparer.OrdinalIgnoreCase).ToList(),
 			CompletedQuestId = _state.CompletedQuestId,
 			Mode = _flow.Mode,
@@ -802,13 +887,13 @@ public class LlmQuestGame : Game
 
 	private void LoadSave(SaveGame save)
 	{
-		SaveGameValidator.ValidateReferences(save, _catalog, _items, _quests, _archetypes.Values);
+		SaveGameValidator.ValidateReferences(save, _catalog, _items, _quests, _archetypes.Values, _spells);
 		if (!_flow.StartNewGame())
 		{
 			return;
 		}
 
-		SaveRestorer.ApplyState(save, _state, _items);
+		SaveRestorer.ApplyState(save, _state, _items, _spells);
 		_quest = save.CompletedQuestId is not null && _quests.TryGetValue(save.CompletedQuestId, out var completedQuest)
 			? completedQuest
 			: _quests.Values.First();
@@ -845,6 +930,7 @@ public class LlmQuestGame : Game
 		_journalScreen = null;
 		_characterCreationScreen = null;
 		_combatScreen = null;
+		_spellScreen = null;
 	}
 
 	private string ResolveLocationName(string locationId)
@@ -867,6 +953,17 @@ public class LlmQuestGame : Game
 		if (_items.TryGetValue("healing-herb", out var herb))
 		{
 			_state.AddItem(herb);
+		}
+
+		if (_archetypes.TryGetValue(character.ArchetypeId, out var archetype))
+		{
+			foreach (var spellId in archetype.Spells)
+			{
+				if (_spells.TryGetValue(spellId, out var spell))
+				{
+					_state.LearnSpell(spell);
+				}
+			}
 		}
 
 		_quest = _quests.Values.First();

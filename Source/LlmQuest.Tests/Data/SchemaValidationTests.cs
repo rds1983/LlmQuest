@@ -73,6 +73,51 @@ public class SchemaValidationTests
 	}
 
 	[Fact]
+	public void ShippedSpells_ConformToSpellSchema()
+	{
+		var schemas = BuildSchemas();
+		AssertDirectoryValid("Spells", schemas.Spell);
+	}
+
+	[Fact]
+	public void SpellSchema_AcceptsValidSpellsAndRejectsInvalidValues()
+	{
+		var schemas = BuildSchemas();
+
+		AssertValid(
+			schemas.Spell,
+			"""{"id":"spark","name":"Spark","description":"Zap.","manaCost":10,"combatEffect":"damage","combatPower":1}""",
+			"combat spell");
+		AssertValid(
+			schemas.Spell,
+			"""{"id":"glow","name":"Glow","description":"Light.","manaCost":5,"explorationEffects":[{"type":"say","text":"Glow."}]}""",
+			"exploration spell");
+		AssertInvalid(schemas.Spell, """{"id":"s","name":"S","description":"D"}""");
+		AssertInvalid(schemas.Spell, """{"id":"s","name":"S","description":"D","manaCost":0}""");
+		AssertInvalid(schemas.Spell, """{"id":"s","name":"S","description":"D","manaCost":1,"combatEffect":"dance","combatPower":1}""");
+		AssertInvalid(schemas.Spell, """{"id":"s","name":"S","description":"D","manaCost":1,"combatPower":0}""");
+		AssertInvalid(schemas.Spell, """{"id":"s","name":"S","description":"D","manaCost":1,"extra":true}""");
+		AssertInvalid(schemas.Spell, """{"id":"s","name":"S","description":"D","manaCost":1,"explorationEffects":[{"type":"dance"}]}""");
+	}
+
+	[Fact]
+	public void ArchetypeSchema_AcceptsAndValidatesSpells()
+	{
+		var schemas = BuildSchemas();
+		var baseStats = """
+			"attributes":{"strength":10,"agility":10,"intelligence":10,"vitality":10,"charisma":10},
+			"skills":{"combat":10,"magic":10,"stealth":10,"lockpicking":10}
+			""";
+
+		AssertValid(
+			schemas.Archetype,
+			$$"""{"id":"a","name":"A","description":"D",{{baseStats}},"spells":["spark","mend"]}""",
+			"archetype with spells");
+		AssertInvalid(schemas.Archetype, $$"""{"id":"a","name":"A","description":"D",{{baseStats}},"spells":["spark","spark"]}""");
+		AssertInvalid(schemas.Archetype, $$"""{"id":"a","name":"A","description":"D",{{baseStats}},"spells":[1]}""");
+	}
+
+	[Fact]
 	public void MonsterSchema_AcceptsValidMonsterAndRejectsInvalidValues()
 	{
 		var schemas = BuildSchemas();
@@ -312,8 +357,10 @@ public class SchemaValidationTests
 		registry.Register(archetype);
 		var monster = JsonSchema.FromFile(Path.Combine(schemasDirectory, "monster.schema.json"), options);
 		registry.Register(monster);
+		var spell = JsonSchema.FromFile(Path.Combine(schemasDirectory, "spell.schema.json"), options);
+		registry.Register(spell);
 
-		return new Schemas(location, hotspot, item, quest, dialogue, archetype, monster);
+		return new Schemas(location, hotspot, item, quest, dialogue, archetype, monster, spell);
 	}
 
 	private static void AssertDirectoryValid(string category, JsonSchema schema)
@@ -348,5 +395,5 @@ public class SchemaValidationTests
 		Assert.False(result.IsValid, $"Expected schema validation to fail for: {json}");
 	}
 
-	private sealed record Schemas(JsonSchema Location, JsonSchema Hotspot, JsonSchema Item, JsonSchema Quest, JsonSchema Dialogue, JsonSchema Archetype, JsonSchema Monster);
+	private sealed record Schemas(JsonSchema Location, JsonSchema Hotspot, JsonSchema Item, JsonSchema Quest, JsonSchema Dialogue, JsonSchema Archetype, JsonSchema Monster, JsonSchema Spell);
 }

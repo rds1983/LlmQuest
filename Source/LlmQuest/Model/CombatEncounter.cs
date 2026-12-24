@@ -44,6 +44,8 @@ public sealed class CombatEncounter
 
 	public IReadOnlyList<string> Log => _log;
 
+	public IReadOnlyList<Spell> KnownSpells => _state.Spells;
+
 	public int PlayerHealth => _state.Health;
 
 	public int PlayerMaxHealth => _state.MaxHealth;
@@ -54,9 +56,21 @@ public sealed class CombatEncounter
 
 	public string PlayerName => _state.Character?.Name ?? string.Empty;
 
-	public bool CanCastSpell => !IsFinished && _state.Mana >= CombatRules.SpellManaCost;
+	public int PlayerGuard { get; private set; }
+
+	public bool CanCastAnySpell => !IsFinished && KnownSpells.Any(CanCastSpell);
 
 	public bool CanUseItem => !IsFinished && _state.Health < _state.MaxHealth && FindUsableItem() is not null;
+
+	public bool CanCastSpell(Spell spell)
+	{
+		if (spell is null || IsFinished || spell.CombatEffect is null)
+		{
+			return false;
+		}
+
+		return _state.HasSpell(spell.Id) && _state.Mana >= spell.ManaCost;
+	}
 
 	public Item? FindUsableItem()
 	{
@@ -83,29 +97,63 @@ public sealed class CombatEncounter
 		return true;
 	}
 
-	public bool CastSpell()
+	public bool CastSpell(string spellId)
 	{
-		if (IsFinished)
+		if (IsFinished || string.IsNullOrWhiteSpace(spellId))
+		{
+			return false;
+		}
+
+		var spell = _state.Spells.FirstOrDefault(knownSpell =>
+			string.Equals(knownSpell.Id, spellId, StringComparison.OrdinalIgnoreCase));
+		return spell is not null && CastSpell(spell);
+	}
+
+	public bool CastSpell(Spell spell)
+	{
+		ArgumentNullException.ThrowIfNull(spell);
+		if (!CanCastSpell(spell))
+		{
+			return false;
+		}
+
+		if (!_state.SpendMana(spell.ManaCost))
 		{
 			return false;
 		}
 
 		var character = RequireCharacter();
-		if (!_state.SpendMana(CombatRules.SpellManaCost))
+		switch (spell.CombatEffect)
 		{
-			return false;
-		}
+			case SpellCombatEffect.Damage:
+				var damage = CombatRules.SpellDamage(character, Monster, spell.CombatPower, Roll(CombatRules.SpellDieSides));
+				DamageMonster(damage, $"Your {spell.Name} spell strikes {Monster.Name} for {damage} damage.");
+				if (MonsterHealth == 0)
+				{
+					Win();
+					return true;
+				}
 
-		var damage = CombatRules.SpellDamage(character, Monster, Roll(CombatRules.SpellDieSides));
-		DamageMonster(damage, $"Your spell strikes {Monster.Name} for {damage} damage.");
-		if (MonsterHealth == 0)
-		{
-			Win();
-			return true;
-		}
+				MonsterTurn();
+				return true;
 
-		MonsterTurn();
-		return true;
+			case SpellCombatEffect.Heal:
+				var beforeHeal = _state.Health;
+				_state.Heal(spell.CombatPower);
+				var healed = _state.Health - beforeHeal;
+				_log.Add($"Your {spell.Name} spell restores {healed} health.");
+				MonsterTurn();
+				return true;
+
+			case SpellCombatEffect.Defend:
+				PlayerGuard = Math.Max(PlayerGuard, spell.CombatPower);
+				_log.Add($"Your {spell.Name} spell raises a protective ward.");
+				MonsterTurn();
+				return true;
+
+			default:
+				return false;
+		}
 	}
 
 	public bool UseItem()
@@ -201,9 +249,17 @@ public sealed class CombatEncounter
 
 		var character = RequireCharacter();
 		var damage = CombatRules.MonsterDamage(Monster, character, Roll(CombatRules.MonsterDieSides));
+		var absorbed = Math.Min(PlayerGuard, damage);
+		var remaining = damage - absorbed;
+		PlayerGuard = 0;
 		var before = _state.Health;
-		_state.ApplyDamage(damage);
+		_state.ApplyDamage(remaining);
 		var dealt = before - _state.Health;
+		if (absorbed > 0)
+		{
+			_log.Add($"Your ward absorbs {absorbed} damage.");
+		}
+
 		_log.Add($"{Monster.Name} hits you for {dealt} damage.");
 		if (_state.Health == 0)
 		{

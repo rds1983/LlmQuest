@@ -51,6 +51,7 @@ public class SaveCodecTests
 			HeroX = 812.5f,
 			HeroY = 610.25f,
 			Inventory = new List<string> { "brass-key" },
+			KnownSpells = new List<string> { "spark", "mend" },
 			Flags = new List<string> { "well-taken", "cottage-unlocked" },
 			CompletedQuestId = null,
 			Mode = GameMode.Playing,
@@ -90,6 +91,7 @@ public class SaveCodecTests
 		Assert.Equal(812.5f, loaded.HeroX);
 		Assert.Equal(610.25f, loaded.HeroY);
 		Assert.Equal(new[] { "brass-key" }, loaded.Inventory);
+		Assert.Equal(new[] { "spark", "mend" }, loaded.KnownSpells);
 		Assert.Equal(new[] { "well-taken", "cottage-unlocked" }, loaded.Flags);
 		Assert.Null(loaded.CompletedQuestId);
 		Assert.Equal(GameMode.Playing, loaded.Mode);
@@ -141,6 +143,8 @@ public class SaveCodecTests
 		Assert.Contains("\"mana\": 21", json);
 		Assert.Contains("\"experience\": 120", json);
 		Assert.Contains("\"coins\": 45", json);
+		Assert.Contains("\"knownSpells\": [", json);
+		Assert.Contains("\"spark\"", json);
 		Assert.Contains("\"locationId\": \"village-square\"", json);
 		Assert.Contains("\"mode\": \"playing\"", json);
 		Assert.Contains("\"selectedVerb\": \"look\"", json);
@@ -373,6 +377,21 @@ public class SaveCodecTests
 		{
 			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing","coins":-1,{{ValidCharacterJson}}}""",
 			"coins",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"knownSpells":null,"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"knownSpells",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"knownSpells":["spark",""],"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"knownSpells",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"knownSpells":["spark","SPARK"],"flags":[],"narration":"","mode":"playing",{{ValidCharacterJson}}}""",
+			"knownSpells",
 		};
 	}
 

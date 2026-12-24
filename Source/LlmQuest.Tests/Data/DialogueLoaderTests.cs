@@ -234,6 +234,16 @@ public class DialogueLoaderTests : IDisposable
 		Assert.Contains("startCombat", ex.Message, StringComparison.OrdinalIgnoreCase);
 	}
 
+	[Fact]
+	public void Parse_LearnSpellEffectInsideDialogue_IsAllowed()
+	{
+		var dialogue = DialogueLoader.Parse(SingleNodeDialogue(
+			"""{"id":"a","speaker":"S","text":"Hi","choices":[{"text":"Learn","effects":[{"type":"learnSpell","spellId":"glow"}]}]}"""));
+
+		Assert.Equal(EffectKind.LearnSpell, dialogue.Nodes[0].Choices[0].Effects[0].Type);
+		Assert.Equal("glow", dialogue.Nodes[0].Choices[0].Effects[0].SpellId);
+	}
+
 	[Theory]
 	[InlineData("""{"id":"a","speaker":"S","text":"Hi","choices":[{"text":"Go","conditions":[{"type":"dance"}]}]}""")]
 	[InlineData("""{"id":"a","speaker":"S","text":"Hi","choices":[{"text":"Go","effects":[{"type":"dance"}]}]}""")]

@@ -26,6 +26,8 @@ public sealed class SaveGame
 
 	public List<string> Inventory { get; init; } = new();
 
+	public List<string> KnownSpells { get; init; } = new();
+
 	public List<string> Flags { get; init; } = new();
 
 	public string? CompletedQuestId { get; init; }

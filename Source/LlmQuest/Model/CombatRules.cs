@@ -21,12 +21,12 @@ public static class CombatRules
 		return Math.Max(1, bonus + roll - monster.Defense);
 	}
 
-	public static int SpellDamage(Character character, Monster monster, int roll)
+	public static int SpellDamage(Character character, Monster monster, int spellPower, int roll)
 	{
 		ArgumentNullException.ThrowIfNull(character);
 		ArgumentNullException.ThrowIfNull(monster);
 
-		var bonus = character.Attributes.Intelligence / 2 + character.Skills.Magic;
+		var bonus = spellPower + character.Attributes.Intelligence / 2 + character.Skills.Magic;
 		return Math.Max(1, bonus + roll - monster.Defense);
 	}
 

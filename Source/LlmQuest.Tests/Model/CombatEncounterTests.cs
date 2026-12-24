@@ -28,7 +28,7 @@ public class CombatEncounterTests
 		});
 	}
 
-	private static AdventureState MakeState(bool withHerb = false)
+	private static AdventureState MakeState(bool withHerb = false, bool withSpells = true)
 	{
 		var state = new AdventureState();
 		state.SetCharacter(MakeMage());
@@ -37,7 +37,33 @@ public class CombatEncounterTests
 			state.AddItem(new Item { Id = "healing-herb", Name = "Healing Herb", CombatHeal = 15 });
 		}
 
+		if (withSpells)
+		{
+			state.LearnSpell(MakeSpell("spark", SpellCombatEffect.Damage, 1, 10));
+			state.LearnSpell(MakeSpell("mend", SpellCombatEffect.Heal, 12, 10));
+			state.LearnSpell(MakeSpell("ward", SpellCombatEffect.Defend, 6, 8));
+		}
+
 		return state;
+	}
+
+	private static Spell MakeSpell(
+		string id,
+		SpellCombatEffect? effect,
+		int power,
+		int manaCost,
+		params RuleEffect[] explorationEffects)
+	{
+		return new Spell
+		{
+			Id = id,
+			Name = char.ToUpperInvariant(id[0]) + id[1..],
+			Description = "A test spell.",
+			ManaCost = manaCost,
+			CombatEffect = effect,
+			CombatPower = power,
+			ExplorationEffects = explorationEffects.ToList(),
+		};
 	}
 
 	private static Monster MakeMonster(
@@ -92,7 +118,10 @@ public class CombatEncounterTests
 		Assert.Equal(45, encounter.PlayerMana);
 		Assert.Equal(45, encounter.PlayerMaxMana);
 		Assert.Equal("Aria", encounter.PlayerName);
-		Assert.True(encounter.CanCastSpell);
+		Assert.Equal(3, encounter.KnownSpells.Count);
+		Assert.True(encounter.CanCastAnySpell);
+		Assert.True(encounter.CanCastSpell(encounter.KnownSpells[0]));
+		Assert.Equal(0, encounter.PlayerGuard);
 		Assert.False(encounter.CanUseItem);
 		Assert.Equal(new[] { "Test Beast appears!" }, encounter.Log);
 	}
@@ -142,7 +171,7 @@ public class CombatEncounterTests
 		Assert.Contains(encounter.Log, line => line == "Test Beast is defeated!");
 		Assert.Contains(encounter.Log, line => line == "You gain 25 XP and 7 coins.");
 		Assert.False(encounter.Attack());
-		Assert.False(encounter.CastSpell());
+		Assert.False(encounter.CastSpell("spark"));
 		Assert.False(encounter.UseItem());
 		Assert.False(encounter.TryFlee());
 	}
@@ -153,13 +182,13 @@ public class CombatEncounterTests
 		var state = MakeState();
 		var encounter = new CombatEncounter(MakeMonster(maxHealth: 30), state, Rolls(6, 4));
 
-		Assert.True(encounter.CastSpell());
+		Assert.True(encounter.CastSpell("spark"));
 
 		Assert.Equal(35, state.Mana);
-		Assert.Equal(5, encounter.MonsterHealth);
+		Assert.Equal(4, encounter.MonsterHealth);
 		Assert.Equal(36, state.Health);
 		Assert.Equal(CombatOutcome.Ongoing, encounter.Outcome);
-		Assert.Contains(encounter.Log, line => line == "Your spell strikes Test Beast for 25 damage.");
+		Assert.Contains(encounter.Log, line => line == "Your Spark spell strikes Test Beast for 26 damage.");
 		Assert.Contains(encounter.Log, line => line == "Test Beast hits you for 9 damage.");
 	}
 
@@ -169,7 +198,7 @@ public class CombatEncounterTests
 		var state = MakeState();
 		var encounter = new CombatEncounter(MakeMonster(maxHealth: 20), state, Rolls(6));
 
-		Assert.True(encounter.CastSpell());
+		Assert.True(encounter.CastSpell("spark"));
 
 		Assert.Equal(0, encounter.MonsterHealth);
 		Assert.Equal(CombatOutcome.Victory, encounter.Outcome);
@@ -186,12 +215,98 @@ public class CombatEncounterTests
 		state.SetResources(45, 5);
 		var encounter = new CombatEncounter(MakeMonster(), state, Rolls());
 		var logCount = encounter.Log.Count;
+		var spark = state.Spells.First(spell => spell.Id == "spark");
 
-		Assert.False(encounter.CanCastSpell);
-		Assert.False(encounter.CastSpell());
+		Assert.False(encounter.CanCastAnySpell);
+		Assert.False(encounter.CanCastSpell(spark));
+		Assert.False(encounter.CastSpell("spark"));
 		Assert.Equal(5, state.Mana);
 		Assert.Equal(20, encounter.MonsterHealth);
 		Assert.Equal(logCount, encounter.Log.Count);
+		Assert.Equal(CombatOutcome.Ongoing, encounter.Outcome);
+	}
+
+	[Fact]
+	public void CastSpell_HealSpell_RestoresHealthAndMonsterRetaliates()
+	{
+		var state = MakeState();
+		state.SetResources(20, 45);
+		var encounter = new CombatEncounter(MakeMonster(), state, Rolls(1));
+
+		Assert.True(encounter.CastSpell("mend"));
+
+		Assert.Equal(35, state.Mana);
+		Assert.Equal(26, state.Health);
+		Assert.Equal(CombatOutcome.Ongoing, encounter.Outcome);
+		Assert.Contains(encounter.Log, line => line == "Your Mend spell restores 12 health.");
+		Assert.Contains(encounter.Log, line => line == "Test Beast hits you for 6 damage.");
+	}
+
+	[Fact]
+	public void CastSpell_HealSpell_ClampsAndReportsActualHealing()
+	{
+		var state = MakeState();
+		state.SetResources(40, 45);
+		var encounter = new CombatEncounter(MakeMonster(), state, Rolls(1));
+
+		Assert.True(encounter.CastSpell("mend"));
+
+		Assert.Equal(35, state.Mana);
+		Assert.Equal(39, state.Health);
+		Assert.Contains(encounter.Log, line => line == "Your Mend spell restores 5 health.");
+	}
+
+	[Fact]
+	public void CastSpell_DefendSpell_AbsorbsPartOfMonsterDamage()
+	{
+		var state = MakeState();
+		var encounter = new CombatEncounter(MakeMonster(), state, Rolls(4));
+
+		Assert.True(encounter.CastSpell("ward"));
+
+		Assert.Equal(37, state.Mana);
+		Assert.Equal(42, state.Health);
+		Assert.Equal(0, encounter.PlayerGuard);
+		Assert.Equal(CombatOutcome.Ongoing, encounter.Outcome);
+		Assert.Contains(encounter.Log, line => line == "Your Ward spell raises a protective ward.");
+		Assert.Contains(encounter.Log, line => line == "Your ward absorbs 6 damage.");
+		Assert.Contains(encounter.Log, line => line == "Test Beast hits you for 3 damage.");
+	}
+
+	[Fact]
+	public void CastSpell_DefendSpell_AbsorbsFullBlow()
+	{
+		var state = MakeState();
+		var encounter = new CombatEncounter(MakeMonster(attack: 2), state, Rolls(1));
+
+		Assert.True(encounter.CastSpell("ward"));
+
+		Assert.Equal(45, state.Health);
+		Assert.Equal(0, encounter.PlayerGuard);
+		Assert.Contains(encounter.Log, line => line == "Your ward absorbs 1 damage.");
+		Assert.Contains(encounter.Log, line => line == "Test Beast hits you for 0 damage.");
+	}
+
+	[Fact]
+	public void CastSpell_UnlearnedOrExplorationOnly_ReturnsFalseWithoutManaSpent()
+	{
+		var state = MakeState(withSpells: false);
+		var encounter = new CombatEncounter(MakeMonster(), state, Rolls());
+		var glitter = MakeSpell(
+			"glitter",
+			effect: null,
+			power: 0,
+			manaCost: 5,
+			new RuleEffect { Type = EffectKind.SetFlag, FlagId = "glitter" });
+		state.LearnSpell(glitter);
+
+		Assert.False(encounter.CanCastAnySpell);
+		Assert.False(encounter.CastSpell("spark"));
+		Assert.False(encounter.CastSpell(MakeSpell("spark", SpellCombatEffect.Damage, 1, 10)));
+		Assert.False(encounter.CastSpell("glitter"));
+		Assert.False(encounter.CastSpell(string.Empty));
+		Assert.Equal(45, state.Mana);
+		Assert.Equal(20, encounter.MonsterHealth);
 		Assert.Equal(CombatOutcome.Ongoing, encounter.Outcome);
 	}
 

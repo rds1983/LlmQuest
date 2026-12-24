@@ -74,6 +74,14 @@
       },
       "required": ["combat", "magic", "stealth", "lockpicking"],
       "additionalProperties": false
+    },
+    "spells": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
     }
   },
   "required": ["id", "name", "description", "attributes", "skills"],

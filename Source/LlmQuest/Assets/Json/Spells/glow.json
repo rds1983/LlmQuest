@@ -1,0 +1,10 @@
+{
+  "id": "glow",
+  "name": "Glow",
+  "description": "Kindles a soft golden light that pushes back the shadows.",
+  "manaCost": 5,
+  "explorationEffects": [
+    { "type": "say", "text": "A soft golden light gathers around your hand, pushing back the shadows." },
+    { "type": "setFlag", "flagId": "spell.glow.cast" }
+  ]
+}

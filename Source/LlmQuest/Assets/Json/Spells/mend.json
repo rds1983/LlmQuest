@@ -1,0 +1,8 @@
+{
+  "id": "mend",
+  "name": "Mend",
+  "description": "Knits wounds closed with a warm pulse of healing magic.",
+  "manaCost": 10,
+  "combatEffect": "heal",
+  "combatPower": 12
+}
