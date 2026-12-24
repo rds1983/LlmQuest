@@ -724,6 +724,88 @@ public class GameDataValidatorTests
 		Assert.Contains("missing-spell", ex.Message);
 	}
 
+	[Fact]
+	public void Validate_ShopStockKnownItem_DoesNotThrow()
+	{
+		var shop = MakeShop("market", "brass-key");
+		GameDataValidator.Validate(
+			Array.Empty<Location>(),
+			new[] { MakeItem() },
+			new[] { MakeQuest() },
+			Array.Empty<Dialogue>(),
+			shops: new[] { shop });
+	}
+
+	[Fact]
+	public void Validate_ShopStockUnknownItem_ThrowsInvalidDataException()
+	{
+		var shop = MakeShop("market", "missing-item");
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			GameDataValidator.Validate(
+				Array.Empty<Location>(),
+				new[] { MakeItem() },
+				new[] { MakeQuest() },
+				Array.Empty<Dialogue>(),
+				shops: new[] { shop }));
+
+		Assert.Contains("missing-item", ex.Message);
+	}
+
+	[Fact]
+	public void Validate_OpenShopKnownAndUnknownShop()
+	{
+		var location = MakeLocation(
+			"village",
+			MakeHotspot(
+				"merchant",
+				MakeRule(
+					new RuleCondition[] { VerbCondition(Verb.Talk) },
+					new RuleEffect[] { OpenShopEffect("market") })));
+
+		GameDataValidator.Validate(
+			new[] { location },
+			new[] { MakeItem() },
+			new[] { MakeQuest() },
+			Array.Empty<Dialogue>(),
+			shops: new[] { MakeShop("market", "brass-key") });
+
+		location = MakeLocation(
+			"village",
+			MakeHotspot(
+				"merchant",
+				MakeRule(
+					new RuleCondition[] { VerbCondition(Verb.Talk) },
+					new RuleEffect[] { OpenShopEffect("missing-shop") })));
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			GameDataValidator.Validate(
+				new[] { location },
+				new[] { MakeItem() },
+				new[] { MakeQuest() },
+				Array.Empty<Dialogue>(),
+				shops: new[] { MakeShop("market", "brass-key") }));
+
+		Assert.Contains("missing-shop", ex.Message);
+	}
+
+	private static RuleEffect OpenShopEffect(string shopId) =>
+		new() { Type = EffectKind.OpenShop, ShopId = shopId };
+
+	private static Shop MakeShop(string id, string itemId)
+	{
+		return new Shop
+		{
+			Id = id,
+			Name = id,
+			Description = "Shop.",
+			Stock = new List<ShopEntry>
+			{
+				new() { ItemId = itemId, BuyPrice = 5, SellPrice = 2 },
+			},
+		};
+	}
+
 	private static RuleEffect LearnSpellEffect(string spellId) =>
 		new() { Type = EffectKind.LearnSpell, SpellId = spellId };
 

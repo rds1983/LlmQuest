@@ -13,4 +13,5 @@ public enum EffectKind
 	StartDialogue,
 	StartCombat,
 	LearnSpell,
+	OpenShop,
 }

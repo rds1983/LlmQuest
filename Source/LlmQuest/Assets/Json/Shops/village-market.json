@@ -1,0 +1,10 @@
+{
+  "id": "village-market",
+  "name": "Village Market",
+  "description": "A travelling merchant spreads out a colourful assortment of wares.",
+  "stock": [
+    { "itemId": "healing-herb", "buyPrice": 8, "sellPrice": 3 },
+    { "itemId": "trail-ration", "buyPrice": 5, "sellPrice": 2 },
+    { "itemId": "lucky-charm", "buyPrice": 20, "sellPrice": 8 }
+  ]
+}

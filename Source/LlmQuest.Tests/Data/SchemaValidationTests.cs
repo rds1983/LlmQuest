@@ -80,6 +80,31 @@ public class SchemaValidationTests
 	}
 
 	[Fact]
+	public void ShippedShops_ConformToShopSchema()
+	{
+		var schemas = BuildSchemas();
+		AssertDirectoryValid("Shops", schemas.Shop);
+	}
+
+	[Fact]
+	public void ShopSchema_AcceptsValidShopAndRejectsInvalidValues()
+	{
+		var schemas = BuildSchemas();
+
+		AssertValid(
+			schemas.Shop,
+			"""{"id":"market","name":"Market","description":"Wares.","stock":[{"itemId":"healing-herb","buyPrice":8,"sellPrice":3}]}""",
+			"valid shop");
+		AssertInvalid(schemas.Shop, """{"id":"m","name":"M","description":"D","stock":[]}""");
+		AssertInvalid(schemas.Shop, """{"id":"m","name":"M","description":"D"}""");
+		AssertInvalid(schemas.Shop, """{"id":"m","name":"M","description":"D","stock":[{"itemId":"a","buyPrice":0,"sellPrice":0}]}""");
+		AssertInvalid(schemas.Shop, """{"id":"m","name":"M","description":"D","stock":[{"itemId":"a","buyPrice":2,"sellPrice":-1}]}""");
+		AssertInvalid(schemas.Shop, """{"id":"m","name":"M","description":"D","stock":[{"itemId":"a","buyPrice":2}]}""");
+		AssertInvalid(schemas.Shop, """{"id":"m","name":"M","description":"D","stock":[{"itemId":"a","buyPrice":2,"sellPrice":1,"extra":true}]}""");
+		AssertInvalid(schemas.Shop, """{"id":"m","name":"M","description":"D","stock":[],"extra":true}""");
+	}
+
+	[Fact]
 	public void SpellSchema_AcceptsValidSpellsAndRejectsInvalidValues()
 	{
 		var schemas = BuildSchemas();
@@ -359,8 +384,10 @@ public class SchemaValidationTests
 		registry.Register(monster);
 		var spell = JsonSchema.FromFile(Path.Combine(schemasDirectory, "spell.schema.json"), options);
 		registry.Register(spell);
+		var shop = JsonSchema.FromFile(Path.Combine(schemasDirectory, "shop.schema.json"), options);
+		registry.Register(shop);
 
-		return new Schemas(location, hotspot, item, quest, dialogue, archetype, monster, spell);
+		return new Schemas(location, hotspot, item, quest, dialogue, archetype, monster, spell, shop);
 	}
 
 	private static void AssertDirectoryValid(string category, JsonSchema schema)
@@ -395,5 +422,5 @@ public class SchemaValidationTests
 		Assert.False(result.IsValid, $"Expected schema validation to fail for: {json}");
 	}
 
-	private sealed record Schemas(JsonSchema Location, JsonSchema Hotspot, JsonSchema Item, JsonSchema Quest, JsonSchema Dialogue, JsonSchema Archetype, JsonSchema Monster, JsonSchema Spell);
+	private sealed record Schemas(JsonSchema Location, JsonSchema Hotspot, JsonSchema Item, JsonSchema Quest, JsonSchema Dialogue, JsonSchema Archetype, JsonSchema Monster, JsonSchema Spell, JsonSchema Shop);
 }

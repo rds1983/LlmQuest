@@ -155,6 +155,13 @@ public static class RuleValidator
 				}
 				break;
 
+			case EffectKind.OpenShop:
+				if (string.IsNullOrWhiteSpace(effect.ShopId))
+				{
+					throw new InvalidDataException($"{context} has an 'openShop' effect without shopId.");
+				}
+				break;
+
 			case null:
 				throw new InvalidDataException($"{context} has an effect without a type.");
 

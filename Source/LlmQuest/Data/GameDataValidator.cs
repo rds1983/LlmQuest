@@ -12,7 +12,8 @@ public static class GameDataValidator
 		AudioCatalog? audio = null,
 		IReadOnlyCollection<Monster>? monsters = null,
 		IReadOnlyCollection<Spell>? spells = null,
-		IReadOnlyCollection<Archetype>? archetypes = null)
+		IReadOnlyCollection<Archetype>? archetypes = null,
+		IReadOnlyCollection<Shop>? shops = null)
 	{
 		ArgumentNullException.ThrowIfNull(locations);
 		ArgumentNullException.ThrowIfNull(items);
@@ -26,6 +27,9 @@ public static class GameDataValidator
 		IReadOnlySet<string>? spellIds = spells is null
 			? null
 			: new HashSet<string>(spells.Select(spell => spell.Id), StringComparer.OrdinalIgnoreCase);
+		IReadOnlySet<string>? shopIds = shops is null
+			? null
+			: new HashSet<string>(shops.Select(shop => shop.Id), StringComparer.OrdinalIgnoreCase);
 
 		foreach (var quest in quests)
 		{
@@ -58,6 +62,26 @@ public static class GameDataValidator
 					{
 						throw new InvalidDataException(
 							$"Archetype '{archetype.Id}' references unknown spell '{spellId}'.");
+					}
+				}
+			}
+		}
+
+		if (shops is not null)
+		{
+			foreach (var shop in shops)
+			{
+				if (shop.Stock is null)
+				{
+					continue;
+				}
+
+				foreach (var entry in shop.Stock)
+				{
+					if (entry is not null && !itemIds.Contains(entry.ItemId ?? string.Empty))
+					{
+						throw new InvalidDataException(
+							$"Shop '{shop.Id}' stock references unknown item '{entry.ItemId}'.");
 					}
 				}
 			}
@@ -97,7 +121,7 @@ public static class GameDataValidator
 				var context = $"Hotspot '{hotspot.Id}'";
 				foreach (var rule in hotspot.Interactions)
 				{
-					ValidateRuleReferences(rule, context, itemIds, questIds, locationIds, dialogueIds, audio, monsters, spellIds);
+					ValidateRuleReferences(rule, context, itemIds, questIds, locationIds, dialogueIds, audio, monsters, spellIds, shopIds);
 				}
 			}
 		}
@@ -110,7 +134,7 @@ public static class GameDataValidator
 
 				foreach (var effect in node.Effects)
 				{
-					ValidateEffectReferences(effect, nodeContext, itemIds, questIds, locationIds, dialogueIds, audio, monsters, spellIds);
+					ValidateEffectReferences(effect, nodeContext, itemIds, questIds, locationIds, dialogueIds, audio, monsters, spellIds, shopIds);
 				}
 
 				foreach (var choice in node.Choices)
@@ -125,7 +149,8 @@ public static class GameDataValidator
 						dialogueIds,
 						audio,
 						monsters,
-						spellIds);
+						spellIds,
+						shopIds);
 				}
 			}
 		}
@@ -150,7 +175,8 @@ public static class GameDataValidator
 						dialogueIds,
 						audio,
 						monsters,
-						spellIds);
+						spellIds,
+						shopIds);
 				}
 			}
 		}
@@ -165,7 +191,8 @@ public static class GameDataValidator
 		IReadOnlySet<string> dialogueIds,
 		AudioCatalog? audio,
 		IReadOnlyCollection<Monster>? monsters,
-		IReadOnlySet<string>? spellIds)
+		IReadOnlySet<string>? spellIds,
+		IReadOnlySet<string>? shopIds)
 	{
 		ValidateRuleReferences(
 			rule.Conditions,
@@ -177,7 +204,8 @@ public static class GameDataValidator
 			dialogueIds,
 			audio,
 			monsters,
-			spellIds);
+			spellIds,
+			shopIds);
 	}
 
 	private static void ValidateRuleReferences(
@@ -190,7 +218,8 @@ public static class GameDataValidator
 		IReadOnlySet<string> dialogueIds,
 		AudioCatalog? audio,
 		IReadOnlyCollection<Monster>? monsters,
-		IReadOnlySet<string>? spellIds)
+		IReadOnlySet<string>? spellIds,
+		IReadOnlySet<string>? shopIds)
 	{
 		foreach (var condition in conditions)
 		{
@@ -204,7 +233,7 @@ public static class GameDataValidator
 
 		foreach (var effect in effects)
 		{
-			ValidateEffectReferences(effect, context, itemIds, questIds, locationIds, dialogueIds, audio, monsters, spellIds);
+			ValidateEffectReferences(effect, context, itemIds, questIds, locationIds, dialogueIds, audio, monsters, spellIds, shopIds);
 		}
 	}
 
@@ -217,7 +246,8 @@ public static class GameDataValidator
 		IReadOnlySet<string> dialogueIds,
 		AudioCatalog? audio,
 		IReadOnlyCollection<Monster>? monsters,
-		IReadOnlySet<string>? spellIds)
+		IReadOnlySet<string>? spellIds,
+		IReadOnlySet<string>? shopIds)
 	{
 		switch (effect.Type)
 		{
@@ -268,6 +298,14 @@ public static class GameDataValidator
 				{
 					throw new InvalidDataException(
 						$"{context} effect references unknown spell '{effect.SpellId}'.");
+				}
+				break;
+
+			case EffectKind.OpenShop:
+				if (shopIds is not null && !shopIds.Contains(effect.ShopId ?? string.Empty))
+				{
+					throw new InvalidDataException(
+						$"{context} effect references unknown shop '{effect.ShopId}'.");
 				}
 				break;
 

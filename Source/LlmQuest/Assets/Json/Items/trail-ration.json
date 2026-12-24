@@ -1,0 +1,6 @@
+{
+  "id": "trail-ration",
+  "name": "Trail Ration",
+  "description": "A dense pack of dried fruit and nuts that restores 8 health in combat.",
+  "combatHeal": 8
+}

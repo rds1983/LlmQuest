@@ -308,6 +308,7 @@ public class LocationLoaderTests : IDisposable
 	[InlineData("""[{"type":"goToLocation"}]""")]
 	[InlineData("""[{"type":"playSound"}]""")]
 	[InlineData("""[{"type":"learnSpell"}]""")]
+	[InlineData("""[{"type":"openShop"}]""")]
 	[InlineData("""[{}]""")]
 	public void Parse_EffectMissingRequiredField_ThrowsInvalidDataException(string effects)
 	{

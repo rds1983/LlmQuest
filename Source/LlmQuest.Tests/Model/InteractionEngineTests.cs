@@ -18,9 +18,10 @@ public class InteractionEngineTests
 		Action<string>? goToLocation = null,
 		Action<string>? startDialogue = null,
 		Action<string>? startCombat = null,
-		Action<string>? learnSpell = null)
+		Action<string>? learnSpell = null,
+		Action<string>? openShop = null)
 	{
-		return new InteractionEngine(MakeItems(), playSound, goToLocation, startDialogue, startCombat, learnSpell);
+		return new InteractionEngine(MakeItems(), playSound, goToLocation, startDialogue, startCombat, learnSpell, openShop);
 	}
 
 	private static RuleCondition VerbCondition(Verb verb) => new() { Type = ConditionKind.Verb, Verb = verb };
@@ -65,6 +66,9 @@ public class InteractionEngineTests
 
 	private static RuleEffect LearnSpellEffect(string spellId) =>
 		new() { Type = EffectKind.LearnSpell, SpellId = spellId };
+
+	private static RuleEffect OpenShopEffect(string shopId) =>
+		new() { Type = EffectKind.OpenShop, ShopId = shopId };
 
 	private static InteractionRule Rule(IEnumerable<RuleCondition> conditions, IEnumerable<RuleEffect> effects)
 	{
@@ -298,14 +302,29 @@ public class InteractionEngineTests
 	}
 
 	[Fact]
-	public void TryExecute_WithoutHooks_IgnoresLocationSoundDialogueCombatAndSpellEffects()
+	public void TryExecute_OpenShopEffect_InvokesHook()
+	{
+		var state = new AdventureState();
+		string? openedShop = null;
+		var engine = MakeEngine(openShop: id => openedShop = id);
+		var rules = new[]
+		{
+			Rule(new[] { VerbCondition(Verb.Talk) }, new[] { OpenShopEffect("village-market") }),
+		};
+
+		Assert.True(engine.TryExecute(rules, state, Verb.Talk, null));
+		Assert.Equal("village-market", openedShop);
+	}
+
+	[Fact]
+	public void TryExecute_WithoutHooks_IgnoresLocationSoundDialogueCombatSpellAndShopEffects()
 	{
 		var state = new AdventureState();
 		var rules = new[]
 		{
 			Rule(
 				new[] { VerbCondition(Verb.Walk) },
-				new[] { GoToLocationEffect("market"), PlaySoundEffect("door-creak"), StartDialogueEffect("hearth-spirit"), StartCombatEffect("moss-golem"), LearnSpellEffect("glow") }),
+				new[] { GoToLocationEffect("market"), PlaySoundEffect("door-creak"), StartDialogueEffect("hearth-spirit"), StartCombatEffect("moss-golem"), LearnSpellEffect("glow"), OpenShopEffect("village-market") }),
 		};
 
 		Assert.True(MakeEngine().TryExecute(rules, state, Verb.Walk, null));

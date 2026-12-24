@@ -8,6 +8,7 @@ public sealed class InteractionEngine
 	private readonly Action<string>? _startDialogue;
 	private readonly Action<string>? _startCombat;
 	private readonly Action<string>? _learnSpell;
+	private readonly Action<string>? _openShop;
 
 	public InteractionEngine(
 		IReadOnlyDictionary<string, Item> items,
@@ -15,7 +16,8 @@ public sealed class InteractionEngine
 		Action<string>? goToLocation = null,
 		Action<string>? startDialogue = null,
 		Action<string>? startCombat = null,
-		Action<string>? learnSpell = null)
+		Action<string>? learnSpell = null,
+		Action<string>? openShop = null)
 	{
 		ArgumentNullException.ThrowIfNull(items);
 		_items = items;
@@ -24,6 +26,7 @@ public sealed class InteractionEngine
 		_startDialogue = startDialogue;
 		_startCombat = startCombat;
 		_learnSpell = learnSpell;
+		_openShop = openShop;
 	}
 
 	public bool TryExecute(IReadOnlyList<InteractionRule> rules, AdventureState state, Verb? verb, Item? selectedItem)
@@ -155,6 +158,10 @@ public sealed class InteractionEngine
 
 			case EffectKind.LearnSpell:
 				_learnSpell?.Invoke(effect.SpellId ?? string.Empty);
+				break;
+
+			case EffectKind.OpenShop:
+				_openShop?.Invoke(effect.ShopId ?? string.Empty);
 				break;
 
 			default:

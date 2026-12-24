@@ -167,6 +167,35 @@
       ]
     },
     {
+      "id": "merchant",
+      "name": "Travelling Merchant",
+      "x": 800,
+      "y": 400,
+      "width": 150,
+      "height": 220,
+      "interactions": [
+        {
+          "conditions": [ { "type": "verb", "verb": "walk" } ],
+          "effects": [
+            { "type": "say", "text": "You walk over to the travelling merchant's stall." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "look" } ],
+          "effects": [
+            { "type": "say", "text": "A travelling merchant with a pack full of useful odds and ends." }
+          ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "talk" } ],
+          "effects": [
+            { "type": "say", "text": "A travelling merchant spreads out a colourful assortment of wares." },
+            { "type": "openShop", "shopId": "village-market" }
+          ]
+        }
+      ]
+    },
+    {
       "id": "lamp",
       "name": "Street Lamp",
       "x": 960,

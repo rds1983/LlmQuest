@@ -21,4 +21,6 @@ public sealed class RuleEffect
 	public string? MonsterId { get; init; }
 
 	public string? SpellId { get; init; }
+
+	public string? ShopId { get; init; }
 }

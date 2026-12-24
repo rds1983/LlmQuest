@@ -1,0 +1,24 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="ShopScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#000000AA">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="980" Spacing="10" Padding="20" Background="#1E2235">
+      <Label Id="_labelTitle" Text="Shop" HorizontalAlignment="Center" TextColor="Gold" />
+      <Label Id="_labelDescription" HorizontalAlignment="Center" />
+      <Label Id="_labelCoins" HorizontalAlignment="Center" />
+      <HorizontalStackPanel Spacing="32" HorizontalAlignment="Center">
+        <VerticalStackPanel Spacing="4">
+          <Label Text="Buy" TextColor="Gold" HorizontalAlignment="Center" />
+          <VerticalStackPanel Id="_panelBuy" Spacing="4" />
+        </VerticalStackPanel>
+        <VerticalStackPanel Spacing="4">
+          <Label Text="Sell" TextColor="Gold" HorizontalAlignment="Center" />
+          <VerticalStackPanel Id="_panelSell" Spacing="4" />
+        </VerticalStackPanel>
+      </HorizontalStackPanel>
+      <Label Id="_labelMessage" HorizontalAlignment="Center" />
+      <Button Id="_buttonClose" HorizontalAlignment="Center">
+        <Label Text="Close" />
+      </Button>
+    </VerticalStackPanel>
+  </Panel>
+</Project>

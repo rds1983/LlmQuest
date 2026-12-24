@@ -31,7 +31,7 @@
       "type": "object",
       "properties": {
         "type": {
-          "enum": ["say", "giveItem", "takeItem", "setFlag", "clearFlag", "completeQuest", "goToLocation", "playSound", "startDialogue", "startCombat", "learnSpell"]
+          "enum": ["say", "giveItem", "takeItem", "setFlag", "clearFlag", "completeQuest", "goToLocation", "playSound", "startDialogue", "startCombat", "learnSpell", "openShop"]
         },
         "text": {
           "type": "string",
@@ -66,6 +66,10 @@
           "minLength": 1
         },
         "spellId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shopId": {
           "type": "string",
           "minLength": 1
         }

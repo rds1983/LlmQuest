@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llmquest.example/schemas/shop.schema.json",
+  "title": "Shop",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stock": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "buyPrice": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sellPrice": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["itemId", "buyPrice", "sellPrice"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["id", "name", "description", "stock"],
+  "additionalProperties": false
+}

@@ -42,6 +42,7 @@ public class LlmQuestGame : Game
 	private CombatScreen? _combatScreen;
 	private SpellScreen? _spellScreen;
 	private CharacterSheetScreen? _characterSheetScreen;
+	private ShopScreen? _shopScreen;
 	private SettingsStore _settingsStore = null!;
 	private GameSettings _settings = null!;
 	private SaveStore _saveStore = null!;
@@ -56,6 +57,7 @@ public class LlmQuestGame : Game
 	private Dictionary<string, Archetype> _archetypes = null!;
 	private Dictionary<string, Monster> _monsters = null!;
 	private Dictionary<string, Spell> _spells = null!;
+	private Dictionary<string, Shop> _shops = null!;
 	private InteractionEngine _interactions = null!;
 	private Dictionary<string, Texture2D> _itemIcons = null!;
 	private Texture2D _background = null!;
@@ -183,7 +185,20 @@ public class LlmQuestGame : Game
 			_spells[spell.Id] = spell;
 		}
 
-		GameDataValidator.Validate(locations, items, quests, dialogues, audioCatalog, monsters, spells, archetypes);
+		var shopsDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Shops");
+		var shops = ShopLoader.LoadDirectory(shopsDirectory);
+		if (shops.Count == 0)
+		{
+			throw new InvalidOperationException($"No shops found in '{shopsDirectory}'.");
+		}
+
+		_shops = new Dictionary<string, Shop>(StringComparer.OrdinalIgnoreCase);
+		foreach (var shop in shops)
+		{
+			_shops[shop.Id] = shop;
+		}
+
+		GameDataValidator.Validate(locations, items, quests, dialogues, audioCatalog, monsters, spells, archetypes, shops);
 		_quest = quests[0];
 		_interactions = new InteractionEngine(
 			_items,
@@ -191,7 +206,8 @@ public class LlmQuestGame : Game
 			goToLocation: TravelToLocation,
 			startDialogue: StartDialogue,
 			startCombat: StartCombat,
-			learnSpell: LearnSpell);
+			learnSpell: LearnSpell,
+			openShop: ShowShopScreen);
 		_saveStore = new SaveStore(Path.Combine(AppContext.BaseDirectory, "Saves"));
 
 		_itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
@@ -318,6 +334,10 @@ public class LlmQuestGame : Game
 			else if (_characterSheetScreen is not null)
 			{
 				CloseCharacterSheet();
+			}
+			else if (_shopScreen is not null)
+			{
+				CloseShopScreen();
 			}
 			else if (_journalScreen is not null)
 			{
@@ -553,6 +573,36 @@ public class LlmQuestGame : Game
 		_desktop.Root = _hud;
 	}
 
+	private void ShowShopScreen(string shopId)
+	{
+		if (_flow.Mode != GameMode.Playing || IsModalOpen)
+		{
+			return;
+		}
+
+		if (!_shops.TryGetValue(shopId, out var shop))
+		{
+			throw new InvalidOperationException($"Cannot open unknown shop '{shopId}'.");
+		}
+
+		_hoveredHotspot = null;
+		_pendingArrivalHotspot = null;
+		_hud.SetHoverName(null);
+		_shopScreen = new ShopScreen(shop, _state, _items, CloseShopScreen);
+		_desktop.Root = _shopScreen;
+	}
+
+	private void CloseShopScreen()
+	{
+		if (_shopScreen is null)
+		{
+			return;
+		}
+
+		_shopScreen = null;
+		_desktop.Root = _hud;
+	}
+
 	private void CastExplorationSpell(string spellId)
 	{
 		if (_flow.Mode != GameMode.Playing || _spellScreen is null)
@@ -656,7 +706,8 @@ public class LlmQuestGame : Game
 		|| _characterCreationScreen is not null
 		|| _combatScreen is not null
 		|| _spellScreen is not null
-		|| _characterSheetScreen is not null;
+		|| _characterSheetScreen is not null
+		|| _shopScreen is not null;
 
 	private void ShowTitle()
 	{
@@ -964,6 +1015,7 @@ public class LlmQuestGame : Game
 		_combatScreen = null;
 		_spellScreen = null;
 		_characterSheetScreen = null;
+		_shopScreen = null;
 	}
 
 	private string ResolveLocationName(string locationId)
