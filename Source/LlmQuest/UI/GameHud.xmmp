@@ -45,6 +45,7 @@
       <VerticalStackPanel Spacing="2">
         <Label Id="_labelCharacterName" TextColor="Gold" />
         <Label Id="_labelResources" />
+        <Label Id="_labelRewards" />
         <Label Id="_labelAttributes" />
         <Label Id="_labelSkills" />
       </VerticalStackPanel>

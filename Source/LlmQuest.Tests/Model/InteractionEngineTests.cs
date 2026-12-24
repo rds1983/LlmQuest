@@ -16,9 +16,10 @@ public class InteractionEngineTests
 	private static InteractionEngine MakeEngine(
 		Action<string>? playSound = null,
 		Action<string>? goToLocation = null,
-		Action<string>? startDialogue = null)
+		Action<string>? startDialogue = null,
+		Action<string>? startCombat = null)
 	{
-		return new InteractionEngine(MakeItems(), playSound, goToLocation, startDialogue);
+		return new InteractionEngine(MakeItems(), playSound, goToLocation, startDialogue, startCombat);
 	}
 
 	private static RuleCondition VerbCondition(Verb verb) => new() { Type = ConditionKind.Verb, Verb = verb };
@@ -57,6 +58,9 @@ public class InteractionEngineTests
 
 	private static RuleEffect StartDialogueEffect(string dialogueId) =>
 		new() { Type = EffectKind.StartDialogue, DialogueId = dialogueId };
+
+	private static RuleEffect StartCombatEffect(string monsterId) =>
+		new() { Type = EffectKind.StartCombat, MonsterId = monsterId };
 
 	private static InteractionRule Rule(IEnumerable<RuleCondition> conditions, IEnumerable<RuleEffect> effects)
 	{
@@ -260,14 +264,29 @@ public class InteractionEngineTests
 	}
 
 	[Fact]
-	public void TryExecute_WithoutHooks_IgnoresLocationSoundAndDialogueEffects()
+	public void TryExecute_StartCombatEffect_InvokesHook()
+	{
+		var state = new AdventureState();
+		string? startedMonster = null;
+		var engine = MakeEngine(startCombat: id => startedMonster = id);
+		var rules = new[]
+		{
+			Rule(new[] { VerbCondition(Verb.Talk) }, new[] { StartCombatEffect("moss-golem") }),
+		};
+
+		Assert.True(engine.TryExecute(rules, state, Verb.Talk, null));
+		Assert.Equal("moss-golem", startedMonster);
+	}
+
+	[Fact]
+	public void TryExecute_WithoutHooks_IgnoresLocationSoundDialogueAndCombatEffects()
 	{
 		var state = new AdventureState();
 		var rules = new[]
 		{
 			Rule(
 				new[] { VerbCondition(Verb.Walk) },
-				new[] { GoToLocationEffect("market"), PlaySoundEffect("door-creak"), StartDialogueEffect("hearth-spirit") }),
+				new[] { GoToLocationEffect("market"), PlaySoundEffect("door-creak"), StartDialogueEffect("hearth-spirit"), StartCombatEffect("moss-golem") }),
 		};
 
 		Assert.True(MakeEngine().TryExecute(rules, state, Verb.Walk, null));

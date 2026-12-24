@@ -41,6 +41,8 @@ public static class SaveRestorer
 
 		state.SetCharacter(save.Character);
 		state.SetResources(save.Health ?? state.MaxHealth, save.Mana ?? state.MaxMana);
+		state.AddExperience(save.Experience ?? 0);
+		state.AddCoins(save.Coins ?? 0);
 
 		foreach (var itemId in save.Inventory)
 		{

@@ -104,6 +104,7 @@ public partial class GameHud
 
 		_labelCharacterName.Text = $"{character.Name} the {FormatArchetype(character.ArchetypeId)}";
 		_labelResources.Text = $"HP {_state.Health}/{_state.MaxHealth}    MP {_state.Mana}/{_state.MaxMana}";
+		_labelRewards.Text = $"XP {_state.Experience}    Coins {_state.Coins}";
 		_labelAttributes.Text = $"STR {character.Attributes.Strength}  AGI {character.Attributes.Agility}  INT {character.Attributes.Intelligence}  VIT {character.Attributes.Vitality}  CHA {character.Attributes.Charisma}";
 		_labelSkills.Text = $"Combat {character.Skills.Combat}  Magic {character.Skills.Magic}  Stealth {character.Skills.Stealth}  Lockpicking {character.Skills.Lockpicking}";
 	}

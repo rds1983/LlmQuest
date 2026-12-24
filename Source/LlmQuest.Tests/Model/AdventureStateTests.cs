@@ -23,6 +23,8 @@ public class AdventureStateTests
 		Assert.Null(state.Character);
 		Assert.Equal(0, state.Health);
 		Assert.Equal(0, state.Mana);
+		Assert.Equal(0, state.Experience);
+		Assert.Equal(0, state.Coins);
 		Assert.Equal(0, state.MaxHealth);
 		Assert.Equal(0, state.MaxMana);
 	}
@@ -179,6 +181,56 @@ public class AdventureStateTests
 		Assert.Throws<InvalidOperationException>(() => state.SpendMana(1));
 		Assert.Throws<InvalidOperationException>(() => state.RestoreMana(1));
 		Assert.Throws<InvalidOperationException>(() => state.SetResources(1, 1));
+	}
+
+	[Fact]
+	public void ExperienceAndCoins_AddSpendAndClampWithChangedEvents()
+	{
+		var state = new AdventureState();
+		state.SetCharacter(MakeResourceCharacter());
+		var changedCount = 0;
+		state.Changed += (_, _) => changedCount++;
+
+		Assert.True(state.AddExperience(25));
+		Assert.Equal(25, state.Experience);
+		Assert.Equal(1, changedCount);
+
+		Assert.False(state.AddExperience(0));
+		Assert.Equal(1, changedCount);
+
+		Assert.True(state.AddCoins(12));
+		Assert.Equal(12, state.Coins);
+		Assert.Equal(2, changedCount);
+
+		Assert.False(state.AddCoins(0));
+		Assert.Equal(2, changedCount);
+
+		Assert.False(state.SpendCoins(13));
+		Assert.Equal(12, state.Coins);
+		Assert.Equal(2, changedCount);
+
+		Assert.True(state.SpendCoins(7));
+		Assert.Equal(5, state.Coins);
+		Assert.Equal(3, changedCount);
+
+		Assert.True(state.SpendCoins(0));
+		Assert.Equal(3, changedCount);
+	}
+
+	[Fact]
+	public void ExperienceAndCoins_NegativeAmountsOrMissingCharacter_Throw()
+	{
+		var state = new AdventureState();
+
+		Assert.Throws<InvalidOperationException>(() => state.AddExperience(1));
+		Assert.Throws<InvalidOperationException>(() => state.AddCoins(1));
+		Assert.Throws<InvalidOperationException>(() => state.SpendCoins(1));
+
+		state.SetCharacter(MakeResourceCharacter());
+
+		Assert.Throws<ArgumentOutOfRangeException>(() => state.AddExperience(-1));
+		Assert.Throws<ArgumentOutOfRangeException>(() => state.AddCoins(-1));
+		Assert.Throws<ArgumentOutOfRangeException>(() => state.SpendCoins(-1));
 	}
 
 	[Fact]
@@ -414,6 +466,8 @@ public class AdventureStateTests
 		state.SetFlag("well.taken");
 		state.CompleteQuest("village-key");
 		state.SetCharacter(Character.Create("Ada", new Archetype { Id = "warrior", Name = "Warrior" }));
+		state.AddExperience(25);
+		state.AddCoins(12);
 		var changedCount = 0;
 		state.Changed += (_, _) => changedCount++;
 
@@ -427,6 +481,8 @@ public class AdventureStateTests
 		Assert.False(state.IsQuestCompleted);
 		Assert.Null(state.CompletedQuestId);
 		Assert.Null(state.Character);
+		Assert.Equal(0, state.Experience);
+		Assert.Equal(0, state.Coins);
 		Assert.Equal(1, changedCount);
 
 		Assert.True(state.AddItem(item));

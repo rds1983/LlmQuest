@@ -11,4 +11,5 @@ public enum EffectKind
 	GoToLocation,
 	PlaySound,
 	StartDialogue,
+	StartCombat,
 }

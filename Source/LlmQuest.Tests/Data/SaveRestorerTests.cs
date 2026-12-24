@@ -75,6 +75,8 @@ public class SaveRestorerTests
 			Character = MakeCharacter(),
 			Health = 25,
 			Mana = 12,
+			Experience = 120,
+			Coins = 45,
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -103,6 +105,8 @@ public class SaveRestorerTests
 			Character = MakeCharacter(),
 			Health = 25,
 			Mana = 12,
+			Experience = 120,
+			Coins = 45,
 			LocationId = "village-square",
 			HeroX = 100f,
 			HeroY = 200f,
@@ -129,6 +133,8 @@ public class SaveRestorerTests
 		Assert.Equal(10, state.Character.Attributes.Strength);
 		Assert.Equal(25, state.Health);
 		Assert.Equal(12, state.Mana);
+		Assert.Equal(120, state.Experience);
+		Assert.Equal(45, state.Coins);
 		Assert.Equal("brass-key", state.SelectedItem?.Id);
 		Assert.Null(state.SelectedVerb);
 	}
@@ -298,5 +304,7 @@ public class SaveRestorerTests
 		Assert.Equal(30, state.MaxMana);
 		Assert.Equal(state.MaxHealth, state.Health);
 		Assert.Equal(state.MaxMana, state.Mana);
+		Assert.Equal(0, state.Experience);
+		Assert.Equal(0, state.Coins);
 	}
 }

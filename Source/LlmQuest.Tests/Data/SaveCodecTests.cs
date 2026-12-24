@@ -45,6 +45,8 @@ public class SaveCodecTests
 			Character = MakeCharacter(),
 			Health = 37,
 			Mana = 21,
+			Experience = 120,
+			Coins = 45,
 			LocationId = "village-square",
 			HeroX = 812.5f,
 			HeroY = 610.25f,
@@ -82,6 +84,8 @@ public class SaveCodecTests
 		Assert.Equal(10, loaded.Character.Skills.Lockpicking);
 		Assert.Equal(37, loaded.Health);
 		Assert.Equal(21, loaded.Mana);
+		Assert.Equal(120, loaded.Experience);
+		Assert.Equal(45, loaded.Coins);
 		Assert.Equal("village-square", loaded.LocationId);
 		Assert.Equal(812.5f, loaded.HeroX);
 		Assert.Equal(610.25f, loaded.HeroY);
@@ -135,6 +139,8 @@ public class SaveCodecTests
 		Assert.Contains("\"strength\": 10", json);
 		Assert.Contains("\"health\": 37", json);
 		Assert.Contains("\"mana\": 21", json);
+		Assert.Contains("\"experience\": 120", json);
+		Assert.Contains("\"coins\": 45", json);
 		Assert.Contains("\"locationId\": \"village-square\"", json);
 		Assert.Contains("\"mode\": \"playing\"", json);
 		Assert.Contains("\"selectedVerb\": \"look\"", json);
@@ -357,6 +363,16 @@ public class SaveCodecTests
 		{
 			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing","mana":31,{{ValidCharacterJson}}}""",
 			"mana",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing","experience":-1,{{ValidCharacterJson}}}""",
+			"experience",
+		};
+		yield return new object[]
+		{
+			$$"""{"version":2,"savedAt":"2026-12-23T18:00:00Z","locationId":"village-square","heroX":1,"heroY":2,"inventory":[],"flags":[],"narration":"","mode":"playing","coins":-1,{{ValidCharacterJson}}}""",
+			"coins",
 		};
 	}
 

@@ -97,5 +97,10 @@ public static class ItemLoader
 		{
 			throw new InvalidDataException($"Item is missing required field(s): {string.Join(", ", missingFields)}.");
 		}
+
+		if (item.CombatHeal < 0)
+		{
+			throw new InvalidDataException($"Item '{item.Id}' combatHeal must be non-negative.");
+		}
 	}
 }

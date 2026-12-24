@@ -25,6 +25,10 @@ public sealed class AdventureState
 
 	public int Mana { get; private set; }
 
+	public int Experience { get; private set; }
+
+	public int Coins { get; private set; }
+
 	public int MaxHealth => Character is null ? 0 : CharacterResources.MaxHealth(Character.Attributes);
 
 	public int MaxMana => Character is null ? 0 : CharacterResources.MaxMana(Character.Attributes);
@@ -260,7 +264,59 @@ public sealed class AdventureState
 		Character = null;
 		Health = 0;
 		Mana = 0;
+		Experience = 0;
+		Coins = 0;
 		Changed?.Invoke(this, EventArgs.Empty);
+	}
+
+	public bool AddExperience(int amount)
+	{
+		ValidateAmount(amount, nameof(amount));
+		RequireCharacter();
+
+		if (amount == 0)
+		{
+			return false;
+		}
+
+		Experience += amount;
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
+
+	public bool AddCoins(int amount)
+	{
+		ValidateAmount(amount, nameof(amount));
+		RequireCharacter();
+
+		if (amount == 0)
+		{
+			return false;
+		}
+
+		Coins += amount;
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
+
+	public bool SpendCoins(int amount)
+	{
+		ValidateAmount(amount, nameof(amount));
+		RequireCharacter();
+
+		if (amount > Coins)
+		{
+			return false;
+		}
+
+		if (amount == 0)
+		{
+			return true;
+		}
+
+		Coins -= amount;
+		Changed?.Invoke(this, EventArgs.Empty);
+		return true;
 	}
 
 	private static void ValidateAmount(int amount, string parameterName)

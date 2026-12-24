@@ -172,7 +172,7 @@ public static class DialogueLoader
 
 			foreach (var effect in node.Effects)
 			{
-				RuleValidator.ValidateEffect(effect, $"{nodeContext} effect", allowStartDialogue: false);
+				RuleValidator.ValidateEffect(effect, $"{nodeContext} effect", allowStartDialogue: false, allowStartCombat: false);
 			}
 
 			foreach (var choice in node.Choices)
@@ -205,7 +205,7 @@ public static class DialogueLoader
 
 				foreach (var effect in choice.Effects)
 				{
-					RuleValidator.ValidateEffect(effect, choiceContext, allowStartDialogue: false);
+					RuleValidator.ValidateEffect(effect, choiceContext, allowStartDialogue: false, allowStartCombat: false);
 				}
 
 				if (choice.Next is not null)

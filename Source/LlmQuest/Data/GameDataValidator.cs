@@ -9,7 +9,8 @@ public static class GameDataValidator
 		IReadOnlyCollection<Item> items,
 		IReadOnlyList<Quest> quests,
 		IReadOnlyList<Dialogue>? dialogues = null,
-		AudioCatalog? audio = null)
+		AudioCatalog? audio = null,
+		IReadOnlyCollection<Monster>? monsters = null)
 	{
 		ArgumentNullException.ThrowIfNull(locations);
 		ArgumentNullException.ThrowIfNull(items);
@@ -50,7 +51,7 @@ public static class GameDataValidator
 				var context = $"Hotspot '{hotspot.Id}'";
 				foreach (var rule in hotspot.Interactions)
 				{
-					ValidateRuleReferences(rule, context, itemIds, questIds, locationIds, dialogueIds, audio);
+					ValidateRuleReferences(rule, context, itemIds, questIds, locationIds, dialogueIds, audio, monsters);
 				}
 			}
 		}
@@ -63,7 +64,7 @@ public static class GameDataValidator
 
 				foreach (var effect in node.Effects)
 				{
-					ValidateEffectReferences(effect, nodeContext, itemIds, questIds, locationIds, dialogueIds, audio);
+					ValidateEffectReferences(effect, nodeContext, itemIds, questIds, locationIds, dialogueIds, audio, monsters);
 				}
 
 				foreach (var choice in node.Choices)
@@ -76,7 +77,8 @@ public static class GameDataValidator
 						questIds,
 						locationIds,
 						dialogueIds,
-						audio);
+						audio,
+						monsters);
 				}
 			}
 		}
@@ -89,9 +91,10 @@ public static class GameDataValidator
 		IReadOnlySet<string> questIds,
 		IReadOnlySet<string> locationIds,
 		IReadOnlySet<string> dialogueIds,
-		AudioCatalog? audio)
+		AudioCatalog? audio,
+		IReadOnlyCollection<Monster>? monsters)
 	{
-		ValidateRuleReferences(rule.Conditions, rule.Effects, context, itemIds, questIds, locationIds, dialogueIds, audio);
+		ValidateRuleReferences(rule.Conditions, rule.Effects, context, itemIds, questIds, locationIds, dialogueIds, audio, monsters);
 	}
 
 	private static void ValidateRuleReferences(
@@ -102,7 +105,8 @@ public static class GameDataValidator
 		IReadOnlySet<string> questIds,
 		IReadOnlySet<string> locationIds,
 		IReadOnlySet<string> dialogueIds,
-		AudioCatalog? audio)
+		AudioCatalog? audio,
+		IReadOnlyCollection<Monster>? monsters)
 	{
 		foreach (var condition in conditions)
 		{
@@ -116,7 +120,7 @@ public static class GameDataValidator
 
 		foreach (var effect in effects)
 		{
-			ValidateEffectReferences(effect, context, itemIds, questIds, locationIds, dialogueIds, audio);
+			ValidateEffectReferences(effect, context, itemIds, questIds, locationIds, dialogueIds, audio, monsters);
 		}
 	}
 
@@ -127,7 +131,8 @@ public static class GameDataValidator
 		IReadOnlySet<string> questIds,
 		IReadOnlySet<string> locationIds,
 		IReadOnlySet<string> dialogueIds,
-		AudioCatalog? audio)
+		AudioCatalog? audio,
+		IReadOnlyCollection<Monster>? monsters)
 	{
 		switch (effect.Type)
 		{
@@ -161,6 +166,15 @@ public static class GameDataValidator
 				{
 					throw new InvalidDataException(
 						$"{context} effect references unknown dialogue '{effect.DialogueId}'.");
+				}
+				break;
+
+			case EffectKind.StartCombat:
+				if (monsters is not null
+					&& !monsters.Any(monster => string.Equals(monster.Id, effect.MonsterId, StringComparison.OrdinalIgnoreCase)))
+				{
+					throw new InvalidDataException(
+						$"{context} effect references unknown monster '{effect.MonsterId}'.");
 				}
 				break;
 

@@ -9,4 +9,6 @@ public sealed class Item
 	public string Description { get; init; } = string.Empty;
 
 	public string Icon { get; init; } = string.Empty;
+
+	public int CombatHeal { get; init; }
 }

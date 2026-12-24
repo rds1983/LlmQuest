@@ -40,6 +40,18 @@ public class ItemLoaderTests : IDisposable
 		Assert.Equal("rope", item.Id);
 		Assert.Equal(string.Empty, item.Description);
 		Assert.Equal(string.Empty, item.Icon);
+		Assert.Equal(0, item.CombatHeal);
+	}
+
+	[Fact]
+	public void Parse_CombatHeal_ParsesAndRejectsNegative()
+	{
+		var item = ItemLoader.Parse("""{"id":"herb","name":"Herb","combatHeal":15}""");
+		Assert.Equal(15, item.CombatHeal);
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			ItemLoader.Parse("""{"id":"herb","name":"Herb","combatHeal":-1}"""));
+		Assert.Contains("combatHeal", ex.Message, StringComparison.OrdinalIgnoreCase);
 	}
 
 	[Fact]

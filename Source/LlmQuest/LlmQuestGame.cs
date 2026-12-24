@@ -39,6 +39,7 @@ public class LlmQuestGame : Game
 	private SettingsScreen? _settingsScreen;
 	private JournalScreen? _journalScreen;
 	private CharacterCreationScreen? _characterCreationScreen;
+	private CombatScreen? _combatScreen;
 	private SettingsStore _settingsStore = null!;
 	private GameSettings _settings = null!;
 	private SaveStore _saveStore = null!;
@@ -51,6 +52,7 @@ public class LlmQuestGame : Game
 	private Dictionary<string, Dialogue> _dialogues = null!;
 	private Dictionary<string, Quest> _quests = null!;
 	private Dictionary<string, Archetype> _archetypes = null!;
+	private Dictionary<string, Monster> _monsters = null!;
 	private InteractionEngine _interactions = null!;
 	private Dictionary<string, Texture2D> _itemIcons = null!;
 	private Texture2D _background = null!;
@@ -152,13 +154,27 @@ public class LlmQuestGame : Game
 			_archetypes[archetype.Id] = archetype;
 		}
 
-		GameDataValidator.Validate(locations, items, quests, dialogues, audioCatalog);
+		var monstersDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Json", "Monsters");
+		var monsters = MonsterLoader.LoadDirectory(monstersDirectory);
+		if (monsters.Count == 0)
+		{
+			throw new InvalidOperationException($"No monsters found in '{monstersDirectory}'.");
+		}
+
+		_monsters = new Dictionary<string, Monster>(StringComparer.OrdinalIgnoreCase);
+		foreach (var monster in monsters)
+		{
+			_monsters[monster.Id] = monster;
+		}
+
+		GameDataValidator.Validate(locations, items, quests, dialogues, audioCatalog, monsters);
 		_quest = quests[0];
 		_interactions = new InteractionEngine(
 			_items,
 			playSound: PlaySound,
 			goToLocation: TravelToLocation,
-			startDialogue: StartDialogue);
+			startDialogue: StartDialogue,
+			startCombat: StartCombat);
 		_saveStore = new SaveStore(Path.Combine(AppContext.BaseDirectory, "Saves"));
 
 		_itemIcons = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
@@ -265,6 +281,9 @@ public class LlmQuestGame : Game
 			if (_dialogueScreen is not null)
 			{
 				CloseDialogue();
+			}
+			else if (_combatScreen is not null)
+			{
 			}
 			else if (_journalScreen is not null)
 			{
@@ -388,6 +407,44 @@ public class LlmQuestGame : Game
 		_audio?.PlayMusic(location.Music);
 	}
 
+	private void StartCombat(string monsterId)
+	{
+		if (_flow.Mode != GameMode.Playing || IsModalOpen)
+		{
+			return;
+		}
+
+		if (!_monsters.TryGetValue(monsterId, out var monster))
+		{
+			throw new InvalidOperationException($"Cannot start combat with unknown monster '{monsterId}'.");
+		}
+
+		_hoveredHotspot = null;
+		_pendingArrivalHotspot = null;
+		_hud.SetHoverName(null);
+		var encounter = new CombatEncounter(monster, _state);
+		_combatScreen = new CombatScreen(encounter, CloseCombatScreen, DefeatCombat);
+		_desktop.Root = _combatScreen;
+	}
+
+	private void CloseCombatScreen()
+	{
+		if (_combatScreen is null)
+		{
+			return;
+		}
+
+		_combatScreen = null;
+		_desktop.Root = _hud;
+	}
+
+	private void DefeatCombat()
+	{
+		_combatScreen = null;
+		_desktop.Root = _hud;
+		ReturnToTitle();
+	}
+
 	private void StartDialogue(string dialogueId)
 	{
 		if (!_dialogues.TryGetValue(dialogueId, out var dialogue))
@@ -459,7 +516,8 @@ public class LlmQuestGame : Game
 		|| _confirmScreen is not null
 		|| _settingsScreen is not null
 		|| _journalScreen is not null
-		|| _characterCreationScreen is not null;
+		|| _characterCreationScreen is not null
+		|| _combatScreen is not null;
 
 	private void ShowTitle()
 	{
@@ -703,6 +761,8 @@ public class LlmQuestGame : Game
 			Character = _state.Character,
 			Health = _state.Health,
 			Mana = _state.Mana,
+			Experience = _state.Experience,
+			Coins = _state.Coins,
 			LocationId = _location.Id,
 			HeroX = _movement.Position.X,
 			HeroY = _movement.Position.Y,
@@ -760,6 +820,7 @@ public class LlmQuestGame : Game
 		_settingsScreen = null;
 		_journalScreen = null;
 		_characterCreationScreen = null;
+		_combatScreen = null;
 	}
 
 	private string ResolveLocationName(string locationId)
@@ -779,6 +840,11 @@ public class LlmQuestGame : Game
 		ClearModals();
 		_state.Reset();
 		_state.SetCharacter(character);
+		if (_items.TryGetValue("healing-herb", out var herb))
+		{
+			_state.AddItem(herb);
+		}
+
 		_quest = _quests.Values.First();
 		_location = _catalog.Get(StartingLocationId);
 		_background = _backgrounds[_location.Id];

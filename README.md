@@ -28,15 +28,15 @@ dotnet run --project Source/LlmQuest -- --audio-log audio.log
 ## Screenshots
 
 ![Title screen](Documentation/images/title.png)
-![Gameplay HUD with character stats](Documentation/images/gameplay.png)
+![Turn-based combat](Documentation/images/combat.png)
 
 ## Code Metrics
 
 | Project | Size | LOC |
 | --- | ---: | ---: |
-| LlmQuest | 197,990 B | 6,256 |
-| LlmQuest.Tests | 179,156 B | 5,248 |
-| **Total** | **377,146 B** | **11,504** |
+| LlmQuest | 221,425 B | 7,015 |
+| LlmQuest.Tests | 203,522 B | 5,923 |
+| **Total** | **424,947 B** | **12,938** |
 
 Counts source/data files in project directories (`.cs`, `.csproj`, `.xmmp`, `.xmms`, `.json`; excludes `bin/`, `obj/`, and binary assets); LOC counts non-blank lines.
 

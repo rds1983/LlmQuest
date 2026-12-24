@@ -31,7 +31,7 @@
       "type": "object",
       "properties": {
         "type": {
-          "enum": ["say", "giveItem", "takeItem", "setFlag", "clearFlag", "completeQuest", "goToLocation", "playSound", "startDialogue"]
+          "enum": ["say", "giveItem", "takeItem", "setFlag", "clearFlag", "completeQuest", "goToLocation", "playSound", "startDialogue", "startCombat"]
         },
         "text": {
           "type": "string",
@@ -58,6 +58,10 @@
           "minLength": 1
         },
         "dialogueId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "monsterId": {
           "type": "string",
           "minLength": 1
         }

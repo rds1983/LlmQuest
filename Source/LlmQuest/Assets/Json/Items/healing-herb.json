@@ -1,0 +1,6 @@
+{
+  "id": "healing-herb",
+  "name": "Healing Herb",
+  "description": "A fragrant herb that restores 15 health when used in combat.",
+  "combatHeal": 15
+}

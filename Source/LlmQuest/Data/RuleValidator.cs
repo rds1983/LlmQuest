@@ -71,7 +71,7 @@ public static class RuleValidator
 		}
 	}
 
-	public static void ValidateEffect(RuleEffect? effect, string context, bool allowStartDialogue = true)
+	public static void ValidateEffect(RuleEffect? effect, string context, bool allowStartDialogue = true, bool allowStartCombat = true)
 	{
 		if (effect is null)
 		{
@@ -133,6 +133,18 @@ public static class RuleValidator
 				if (string.IsNullOrWhiteSpace(effect.DialogueId))
 				{
 					throw new InvalidDataException($"{context} has a 'startDialogue' effect without dialogueId.");
+				}
+				break;
+
+			case EffectKind.StartCombat:
+				if (!allowStartCombat)
+				{
+					throw new InvalidDataException($"{context} cannot use a 'startCombat' effect inside a dialogue.");
+				}
+
+				if (string.IsNullOrWhiteSpace(effect.MonsterId))
+				{
+					throw new InvalidDataException($"{context} has a 'startCombat' effect without monsterId.");
 				}
 				break;
 

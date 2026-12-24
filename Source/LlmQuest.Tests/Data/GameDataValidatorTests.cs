@@ -505,6 +505,68 @@ public class GameDataValidatorTests
 			new[] { quest });
 	}
 
+	[Fact]
+	public void Validate_StartCombatKnownMonster_DoesNotThrow()
+	{
+		var location = MakeLocation(
+			"forest",
+			MakeHotspot(
+				"rocks",
+				MakeRule(
+					new RuleCondition[] { VerbCondition(Verb.Talk) },
+					new RuleEffect[] { StartCombatEffect("moss-golem") })));
+
+		GameDataValidator.Validate(
+			new[] { location },
+			new[] { MakeItem() },
+			new[] { MakeQuest() },
+			Array.Empty<Dialogue>(),
+			null,
+			new[] { MakeMonster("moss-golem") });
+	}
+
+	[Fact]
+	public void Validate_StartCombatUnknownMonster_ThrowsInvalidDataException()
+	{
+		var location = MakeLocation(
+			"forest",
+			MakeHotspot(
+				"rocks",
+				MakeRule(
+					new RuleCondition[] { VerbCondition(Verb.Talk) },
+					new RuleEffect[] { StartCombatEffect("missing-monster") })));
+
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			GameDataValidator.Validate(
+				new[] { location },
+				new[] { MakeItem() },
+				new[] { MakeQuest() },
+				Array.Empty<Dialogue>(),
+				null,
+				new[] { MakeMonster("moss-golem") }));
+
+		Assert.Contains("missing-monster", ex.Message);
+	}
+
+	private static RuleEffect StartCombatEffect(string monsterId) =>
+		new() { Type = EffectKind.StartCombat, MonsterId = monsterId };
+
+	private static Monster MakeMonster(string id = "moss-golem")
+	{
+		return new Monster
+		{
+			Id = id,
+			Name = id,
+			Description = "Monster.",
+			MaxHealth = 10,
+			Attack = 2,
+			Defense = 0,
+			Speed = 1,
+			RewardXp = 1,
+			RewardCoins = 1,
+		};
+	}
+
 	private static AudioCatalog MakeAudioCatalog()
 	{
 		return new AudioCatalog(new[] { "Music/village-square.wav" }, new[] { "pickup" });

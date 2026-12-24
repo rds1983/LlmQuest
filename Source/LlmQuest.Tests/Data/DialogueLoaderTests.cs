@@ -224,6 +224,16 @@ public class DialogueLoaderTests : IDisposable
 		Assert.Contains("startDialogue", ex.Message, StringComparison.OrdinalIgnoreCase);
 	}
 
+	[Fact]
+	public void Parse_StartCombatEffectInsideDialogue_ThrowsInvalidDataException()
+	{
+		var ex = Assert.Throws<InvalidDataException>(() =>
+			DialogueLoader.Parse(SingleNodeDialogue(
+				"""{"id":"a","speaker":"S","text":"Hi","choices":[{"text":"Go","effects":[{"type":"startCombat","monsterId":"moss-golem"}]}]}""")));
+
+		Assert.Contains("startCombat", ex.Message, StringComparison.OrdinalIgnoreCase);
+	}
+
 	[Theory]
 	[InlineData("""{"id":"a","speaker":"S","text":"Hi","choices":[{"text":"Go","conditions":[{"type":"dance"}]}]}""")]
 	[InlineData("""{"id":"a","speaker":"S","text":"Hi","choices":[{"text":"Go","effects":[{"type":"dance"}]}]}""")]

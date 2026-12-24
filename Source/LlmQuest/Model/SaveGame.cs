@@ -14,6 +14,10 @@ public sealed class SaveGame
 
 	public int? Mana { get; init; }
 
+	public int? Experience { get; init; }
+
+	public int? Coins { get; init; }
+
 	public string LocationId { get; init; } = string.Empty;
 
 	public float HeroX { get; init; }

@@ -107,6 +107,13 @@
           "effects": [
             { "type": "say", "text": "Nothing here seems worth taking." }
           ]
+        },
+        {
+          "conditions": [ { "type": "verb", "verb": "talk" } ],
+          "effects": [
+            { "type": "say", "text": "The mossy boulder shifts, and a Moss Golem rises to block the path!" },
+            { "type": "startCombat", "monsterId": "moss-golem" }
+          ]
         }
       ]
     }

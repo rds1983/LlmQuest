@@ -66,6 +66,36 @@ public class SchemaValidationTests
 	}
 
 	[Fact]
+	public void ShippedMonsters_ConformToMonsterSchema()
+	{
+		var schemas = BuildSchemas();
+		AssertDirectoryValid("Monsters", schemas.Monster);
+	}
+
+	[Fact]
+	public void MonsterSchema_AcceptsValidMonsterAndRejectsInvalidValues()
+	{
+		var schemas = BuildSchemas();
+
+		AssertValid(
+			schemas.Monster,
+			"""{"id":"m","name":"Monster","description":"Dangerous.","maxHealth":20,"attack":6,"defense":1,"speed":5,"rewardXp":10,"rewardCoins":3}""",
+			"valid monster");
+		AssertInvalid(
+			schemas.Monster,
+			"""{"id":"m","name":"Monster","description":"Dangerous.","maxHealth":0,"attack":6,"defense":1,"speed":5,"rewardXp":10,"rewardCoins":3}""");
+		AssertInvalid(
+			schemas.Monster,
+			"""{"id":"m","name":"Monster","description":"Dangerous.","maxHealth":20,"attack":6,"defense":-1,"speed":5,"rewardXp":10,"rewardCoins":3}""");
+		AssertInvalid(
+			schemas.Monster,
+			"""{"id":"m","name":"Monster","description":"Dangerous.","maxHealth":20,"attack":6,"defense":1,"speed":5,"rewardXp":10}""");
+		AssertInvalid(
+			schemas.Monster,
+			"""{"id":"m","name":"Monster","description":"Dangerous.","maxHealth":20,"attack":6,"defense":1,"speed":5,"rewardXp":10,"rewardCoins":3,"extra":true}""");
+	}
+
+	[Fact]
 	public void ArchetypeSchema_AcceptsValidArchetypeAndRejectsInvalidValues()
 	{
 		var schemas = BuildSchemas();
@@ -172,9 +202,11 @@ public class SchemaValidationTests
 	{
 		var schemas = BuildSchemas();
 
+		AssertValid(schemas.Item, """{"id":"herb","name":"Herb","combatHeal":15}""", "item with combatHeal");
 		AssertInvalid(schemas.Item, """{"id":"key"}""");
 		AssertInvalid(schemas.Item, """{"id":"key","name":"Key","extra":1}""");
 		AssertInvalid(schemas.Item, """{"id":"key","name":"Key","description":""}""");
+		AssertInvalid(schemas.Item, """{"id":"herb","name":"Herb","combatHeal":0}""");
 	}
 
 	[Fact]
@@ -260,8 +292,10 @@ public class SchemaValidationTests
 		registry.Register(dialogue);
 		var archetype = JsonSchema.FromFile(Path.Combine(schemasDirectory, "archetype.schema.json"), options);
 		registry.Register(archetype);
+		var monster = JsonSchema.FromFile(Path.Combine(schemasDirectory, "monster.schema.json"), options);
+		registry.Register(monster);
 
-		return new Schemas(location, hotspot, item, quest, dialogue, archetype);
+		return new Schemas(location, hotspot, item, quest, dialogue, archetype, monster);
 	}
 
 	private static void AssertDirectoryValid(string category, JsonSchema schema)
@@ -296,5 +330,5 @@ public class SchemaValidationTests
 		Assert.False(result.IsValid, $"Expected schema validation to fail for: {json}");
 	}
 
-	private sealed record Schemas(JsonSchema Location, JsonSchema Hotspot, JsonSchema Item, JsonSchema Quest, JsonSchema Dialogue, JsonSchema Archetype);
+	private sealed record Schemas(JsonSchema Location, JsonSchema Hotspot, JsonSchema Item, JsonSchema Quest, JsonSchema Dialogue, JsonSchema Archetype, JsonSchema Monster);
 }

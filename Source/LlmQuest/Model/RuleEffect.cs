@@ -17,4 +17,6 @@ public sealed class RuleEffect
 	public string? SoundId { get; init; }
 
 	public string? DialogueId { get; init; }
+
+	public string? MonsterId { get; init; }
 }

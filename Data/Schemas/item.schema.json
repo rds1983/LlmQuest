@@ -19,6 +19,10 @@
     "icon": {
       "type": "string",
       "minLength": 1
+    },
+    "combatHeal": {
+      "type": "integer",
+      "minimum": 1
     }
   },
   "required": ["id", "name"],

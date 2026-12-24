@@ -42,6 +42,16 @@ public static class SaveGameValidator
 				$"Save 'mana' must be between 0 and {CharacterResources.MaxMana(character.Attributes)}.");
 		}
 
+		if (save.Experience is int experience && experience < 0)
+		{
+			throw new InvalidDataException("Save 'experience' must be non-negative.");
+		}
+
+		if (save.Coins is int coins && coins < 0)
+		{
+			throw new InvalidDataException("Save 'coins' must be non-negative.");
+		}
+
 		if (string.IsNullOrWhiteSpace(save.LocationId))
 		{
 			throw new InvalidDataException("Save is missing required field 'locationId'.");

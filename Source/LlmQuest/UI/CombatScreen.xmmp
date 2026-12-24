@@ -1,0 +1,30 @@
+<Project>
+  <Project.ExportOptions Namespace="LlmQuest.UI" Class="CombatScreen" OutputPath="Source/LlmQuest/UI" FieldsVisibility="Private" />
+  <Panel Background="#1E2235F2">
+    <VerticalStackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="1040" Spacing="12" Padding="24" Background="#1E2235">
+      <Label Id="_labelTitle" Text="Combat" HorizontalAlignment="Center" TextColor="Gold" />
+      <Label Id="_labelMonster" HorizontalAlignment="Center" />
+      <Label Id="_labelPlayer" HorizontalAlignment="Center" />
+      <Panel Id="_panelLog" HorizontalAlignment="Stretch" Background="#111420" Padding="12, 10" Height="260">
+        <Label Id="_labelLog" HorizontalAlignment="Stretch" VerticalAlignment="Top" Wrap="true" />
+      </Panel>
+      <HorizontalStackPanel Id="_panelActions" HorizontalAlignment="Center" Spacing="12">
+        <Button Id="_buttonAttack">
+          <Label Text="Attack" />
+        </Button>
+        <Button Id="_buttonSpell">
+          <Label Text="Spell" />
+        </Button>
+        <Button Id="_buttonItem">
+          <Label Text="Item" />
+        </Button>
+        <Button Id="_buttonFlee">
+          <Label Text="Flee" />
+        </Button>
+      </HorizontalStackPanel>
+      <Button Id="_buttonContinue" HorizontalAlignment="Center" Visible="false">
+        <Label Text="Continue" />
+      </Button>
+    </VerticalStackPanel>
+  </Panel>
+</Project>
